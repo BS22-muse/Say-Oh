@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 3-8 | File: engine.js ===
+// === SAO-RPG | Version: Build 4-0 | File: engine.js ===
 // js/core/engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
 export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,showSpriteBaseline:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
@@ -92,7 +92,7 @@ export function drawLandmark(p){const c=screenPos(p.x,p.y),cx=c.x,cy=c.y,img=Lan
  ctx.save();ctx.globalAlpha=alpha;
  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(cx,cy,size.w*0.34,Math.max(9,size.w*0.09),0,0,7);ctx.fill();
  ctx.drawImage(img,cx-size.w/2,cy-size.h,size.w,size.h);
- if(p.label||p.name)drawLabel(p.label||p.name,cx,cy-size.h-12,p.kind==='portal'?'#dff6ff':'#fff2d8',13);
+ if(p.kind!=='portal'&&(p.label||p.name))drawLabel(p.label||p.name,cx,cy-size.h-12,'#fff2d8',13); // 6-10：移除舊中央轉移門（E）浮動標籤（與道具商希爾薇文字重疊），E 互動提示保留
  ctx.restore();ctx.textAlign='left';
  return{mode:'image',x:cx-size.w/2,y:cy-size.h,w:size.w,h:size.h,anchorX:cx,anchorY:cy,alpha};}
 // 地板磚繪製參數：圖片中心對齊格子螢幕座標，寬高各 +seamPx(1.5) 消亞像素白線接縫
@@ -161,7 +161,7 @@ export function charSpriteConfig(id){return ASSET_CONFIG.CHARS[charSpriteKey(id)
 export function bossSpriteFloor(e){const m=e&&e.cfg&&String(e.cfg.id||'').match(/^BOSS_F(\d+)_/);return m?+m[1]:((S.player&&S.player.floor)||1);}
 export function bossSpriteConfig(e){return ASSET_CONFIG.BOSSES[bossSpriteFloor(e)]||null;}
 export const SpriteAssets={images:{},status:{},started:false,
- entries(){const out=[];for(const k of Object.keys(ASSET_CONFIG.CHARS))out.push(['char:'+k,ASSET_CONFIG.CHARS[k]]);for(const k of Object.keys(ASSET_CONFIG.BOSSES))out.push(['boss:'+k,ASSET_CONFIG.BOSSES[k]]);return out;},
+ entries(){const out=[];for(const k of Object.keys(ASSET_CONFIG.CHARS))out.push(['char:'+k,ASSET_CONFIG.CHARS[k]]);for(const k of Object.keys(ASSET_CONFIG.BOSSES))out.push(['boss:'+k,ASSET_CONFIG.BOSSES[k]]);for(const k of Object.keys(ASSET_CONFIG.NPCS||{}))out.push(['npc:'+k,ASSET_CONFIG.NPCS[k]]);return out;},
  loadAll(){if(this.started)return false;this.started=true;for(const [k,cfg] of this.entries())this.loadOne(k,cfg);return true;},
  loadOne(key,cfg){if(!cfg||!cfg.src||this.status[key]==='loading'||this.status[key]==='ready')return false;this.status[key]='loading';
   try{const img=new Image();let settled=false;const timer=setTimeout(()=>{if(!settled&&this.status[key]==='loading')this.status[key]='timeout';},ASSET_CONFIG.timeoutMs);
@@ -170,6 +170,7 @@ export const SpriteAssets={images:{},status:{},started:false,
   }catch(e){this.status[key]='error';}return true;},
  getChar(id){const k='char:'+charSpriteKey(id);return this.status[k]==='ready'?(this.images[k]||null):null;},
  getBoss(e){const k='boss:'+bossSpriteFloor(e);return this.status[k]==='ready'?(this.images[k]||null):null;},
+ getNpc(kind){const k='npc:'+kind;return this.status[k]==='ready'?(this.images[k]||null):null;},
  reset(){this.images={};this.status={};this.started=false;}};
 export function spriteFlip(e,cfg){const left=Math.cos(e&&e.face||0)<0;return left!==!!(cfg&&cfg.flipDefault);}
 export function spriteDrawRect(e,cfg,r,cx,cy,kind){const base=kind==='boss'?r*4:r*4.5,w=base*((cfg&&cfg.scale)||1),h=w,anchorY=cy+((cfg&&cfg.offsetY)||0);return{x:cx-w/2,y:anchorY-h,w,h,anchorX:cx,anchorY,flip:spriteFlip(e,cfg)};}
@@ -259,6 +260,26 @@ export function drawEntity(e,color,r,label,isPlayer){const s=worldToScreen(e.x,e
  if(isPlayer&&(S.player.swing>0||S.player.state==='sonicDash')){ctx.save();ctx.globalCompositeOperation='lighter';const _vc=S.player._vfxCfg;ctx.strokeStyle=(S.player.swingKind==='skill2'||S.player.state==='sonicDash')&&_vc?_vc.trailColor:(weaponGlowColor()||'#dfe8ff');ctx.shadowBlur=16;ctx.shadowColor=ctx.strokeStyle;ctx.lineWidth=4;
   const wt2=weaponType(),sp2=S.player.swingKind==='skill2'?wt2.skill2:wt2;if(S.player.swingKind==='skill2'&&WEAPON_TYPE_OF[S.player.equip.WEAPON]==='RAPIER'){for(let t2=0;t2<6;t2++){const a3=S.player.face+(t2-2.5)*0.09;const pp2=worldToScreen(S.player.x+Math.cos(a3)*sp2.range,S.player.y+Math.sin(a3)*sp2.range);ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(pp2.x+S.W/2+S.cam.x,pp2.y+S.H/2+S.cam.y-r);ctx.stroke();}}ctx.beginPath();for(let i=0;i<=24;i++){const a2=S.player.face-sp2.angle+2*sp2.angle*i/24;const pp=worldToScreen(S.player.x+Math.cos(a2)*sp2.range,S.player.y+Math.sin(a2)*sp2.range);const px=pp.x+S.W/2+S.cam.x,py=pp.y+S.H/2+S.cam.y-r;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.stroke();ctx.restore();}
  if(label){ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(label,cx,cy-r*2.6-(e.z||0)*40);}}
+// ===== 6-10（Build 3-9）城鎮/劇情 NPC 貼圖（底部中心錨點、容錯退回幾何） =====
+export const NPC_PROP_SPRITE={questBlack:'BLACK_SWORDSMAN',storyRapier:'FLASH_RAPIER',storyElf:'DARK_ELF_KNIGHT',questElf9:'DARK_ELF_KNIGHT',storyAxe:'HEAVY_AXE',questAxe6:'AGIL_AXE',questSilica:'SILICA_TAMER'};
+export function npcSpriteFor(p){if(!p)return null;
+ const npcCfg=(ASSET_CONFIG.NPCS||{})[p.kind];
+ if(npcCfg)return{cfg:npcCfg,img:SpriteAssets.getNpc(p.kind),source:'npc'};
+ const charId=NPC_PROP_SPRITE[p.kind];
+ if(charId)return{cfg:charSpriteConfig(charId),img:SpriteAssets.getChar(charId),source:'char',charId};
+ return null;}
+export function npcDrawRect(p,cfg,cx,cy){const w=68*((cfg&&cfg.scale)||1),h=w,anchorY=cy+((cfg&&cfg.offsetY)||0);
+ return{x:cx-w/2,y:anchorY-h,w,h,anchorX:cx,anchorY,flip:!!(cfg&&cfg.flipDefault)};}
+export function drawNpcProp(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
+ const sp=npcSpriteFor(p);
+ if(sp&&sp.img&&sp.cfg){const rect=npcDrawRect(p,sp.cfg,cx,cy);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,17,8.5,0,0,7);ctx.fill();
+  const bob=Math.sin(S.time*2.4+(p.x+p.y)*1.7)*1.2;rect.y+=bob;rect.anchorY+=bob;
+  drawSpriteImage(sp.img,rect,false);drawSpriteBaseline(rect);
+  if(p.label){ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,rect.y-6);ctx.textAlign='left';}
+  return{mode:'image',source:sp.source,rect};}
+ drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
+ return{mode:'geometry',source:sp?sp.source:null};}
 export function hpColor(p){return p>0.5?'#3ddc5a':p>0.2?'#ffd23d':'#ff4d4d';}
 
 // 6-4：城鎮中央大型 2.5D 立體傳送門（石柱＋石拱門＋旋轉電光藍漩渦，Y-Sorting 遮擋半透明）
@@ -273,7 +294,7 @@ export function drawCentralPortal(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2
  // 頂部石拱門
  ctx.fillStyle='#7d8ca8';ctx.beginPath();ctx.moveTo(cx-58,cy-112);ctx.quadraticCurveTo(cx,cy-162,cx+58,cy-112);ctx.lineTo(cx+58,cy-96);ctx.quadraticCurveTo(cx,cy-140,cx-58,cy-96);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#00E5FF';ctx.lineWidth=2;ctx.shadowBlur=10;ctx.shadowColor='#00E5FF';ctx.beginPath();ctx.moveTo(cx-58,cy-112);ctx.quadraticCurveTo(cx,cy-162,cx+58,cy-112);ctx.stroke();ctx.shadowBlur=0;
- ctx.fillStyle='#dff6ff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,cy-184);ctx.restore();ctx.textAlign='left';}
+ ctx.restore();ctx.textAlign='left';} // 6-10：幾何轉移門亦移除舊浮動標籤
 
 // ===== 6-6（Build 3-4）城鎮/野外景觀、迷宮氛圍與視野規則 =====
 // 視野鐵則：TOWN/FIELD/BOSS 全亮無遮罩；僅 LABYRINTH 啟用戰爭迷霧（主畫面＋小地圖）。
@@ -593,7 +614,7 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
    if(ph.phase==='spike'){ctx.fillStyle='#c8ccd8';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const sx=c0.x+i*13,sy=c0.y+j*6;ctx.beginPath();ctx.moveTo(sx-4,sy);ctx.lineTo(sx,sy-26);ctx.lineTo(sx+4,sy);ctx.closePath();ctx.fill();}}
    ctx.restore();}});
  for(const p of(S.map.landmarks||[]))if(p.kind==='landmark')drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>drawLandmark(p)}); // 6-8 地標加入 Y-Sorting
- for(const p of S.map.props)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawLandmark(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
+ for(const p of S.map.props)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawLandmark(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else drawNpcProp(p);
   if(p.questMark){const s=worldToScreen(p.x,p.y),mx=s.x+S.W/2+S.cam.x,my=s.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*4;ctx.save();ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.shadowBlur=12;const mc=p.questMark==='!'?'#ffd76a':p.questMark==='★'?'#3ddc5a':'#9aa4b2';ctx.shadowColor=mc;ctx.fillStyle=mc;if(p.questMark==='!')ctx.globalAlpha=0.45+0.55*Math.abs(Math.sin(S.time*4));ctx.fillText(p.questMark==='!'?'[!]':p.questMark,mx,my);ctx.restore();ctx.textAlign='left';}
   if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const s=worldToScreen(p.x,p.y),gx=s.x+S.W/2+S.cam.x,gy=s.y+S.H/2+S.cam.y;ctx.save();ctx.globalAlpha=0.45+0.4*Math.sin(S.time*7);ctx.shadowBlur=26;ctx.shadowColor='#ffd76a';ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(gx,gy,34,17,0,0,7);ctx.stroke();ctx.fillStyle='#ffd76a';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('▼',gx,gy-74+Math.sin(S.time*5)*6);ctx.restore();ctx.textAlign='left';}}});
  if(S.map.chest&&!S.map.chest.opened)drawables.push({x:S.map.chest.x,y:S.map.chest.y,d:S.map.chest.x+S.map.chest.y,fn:()=>drawTreasureChest(S.map.chest)});
@@ -658,7 +679,80 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
  // 補丁六：消耗品改右側直排 DOM（#itemBar），canvas 道具列移除
  const cs2=getComputedStats();document.getElementById('dvInfo').textContent='FPS '+Math.round(S.fps)+' 怪物 '+S.monsters.filter(m=>m.hp>0).length+' 攻'+cs2.atk+' 速'+cs2.moveSpeed.toFixed(2)+' 硬直'+cs2.recovery.toFixed(2)+'s 自由點'+(S.player.freePoints||0);}
 /* 補丁十二：[8-9] 開局登入與新手流程（衝突以使用者訊息為準：光束1.2秒、F閃避/Space普攻/K·R劍技） */
-export function unlockAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!S.audioCtx)S.audioCtx=new AC();if(S.audioCtx.state==='suspended'&&S.audioCtx.resume)S.audioCtx.resume();const o=S.audioCtx.createOscillator(),g=S.audioCtx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.12,S.audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,S.audioCtx.currentTime+0.35);o.connect(g);g.connect(S.audioCtx.destination);o.start();o.stop(S.audioCtx.currentTime+0.4);return true;}catch(e){return false;}}
+// ===== 6-11（Build 4-0 Release）SoundSynth：Web Audio API 純程式碼合成音效（零外部音檔） =====
+// 振盪器（Oscillator）＋濾波白噪音（White Noise）即時合成；LINK START 點擊時初始化並喚醒 AudioContext（與既有解鎖整合、共用 S.audioCtx 不重複建立）。
+// 音量適中（單音增益 <=0.22）、同音效連發節流防疊加爆音、AudioContext 不可用/被封鎖時靜默容錯不崩。
+export const SOUND_SETTING_KEY='sao_sound_enabled_v1';
+function _soundSettingLoad(){try{const v=localStorage.getItem(SOUND_SETTING_KEY);return v===null?true:v==='1';}catch(e){return true;}}
+export const SoundSynth={
+ enabled:_soundSettingLoad(),_last:{},_noiseBuf:null,
+ get ctx(){return S.audioCtx;},
+ unlock(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   if(!S.audioCtx)S.audioCtx=new AC();
+   if(S.audioCtx.state==='suspended'&&S.audioCtx.resume){const pr=S.audioCtx.resume();if(pr&&pr.catch)pr.catch(()=>{});}
+   return true;}catch(e){return false;}},
+ setEnabled(v){this.enabled=!!v;try{localStorage.setItem(SOUND_SETTING_KEY,this.enabled?'1':'0');}catch(e){}return this.enabled;},
+ toggle(){return this.setEnabled(!this.enabled);},
+ _gate(name,minMs){if(!this.enabled)return false;const now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+   if(now-(this._last[name]||-1e9)<minMs)return false;this._last[name]=now;return true;},
+ _ready(name,minMs){if(!this._gate(name,minMs))return null;
+   try{if(!S.audioCtx&&!this.unlock())return null;const ctx=S.audioCtx;
+     if(ctx.state==='suspended'&&ctx.resume){const pr=ctx.resume();if(pr&&pr.catch)pr.catch(()=>{});}
+     return ctx;}catch(e){return null;}},
+ _tone(ctx,o){const t0=ctx.currentTime+(o.delay||0),osc=ctx.createOscillator(),g=ctx.createGain();
+   osc.type=o.type||'sine';osc.frequency.setValueAtTime(Math.max(20,o.f0),t0);
+   if(o.f1)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1),t0+o.dur);
+   g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(o.vol||0.1,t0+Math.min(0.012,o.dur*0.3));
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+o.dur);
+   let node=osc;
+   if(o.filterFreq){const fl=ctx.createBiquadFilter();fl.type=o.filterType||'lowpass';fl.frequency.setValueAtTime(o.filterFreq,t0);osc.connect(fl);node=fl;}
+   node.connect(g);g.connect(ctx.destination);osc.start(t0);osc.stop(t0+o.dur+0.05);},
+ _noise(ctx,o){const t0=ctx.currentTime+(o.delay||0);
+   if(!this._noiseBuf){const len=Math.max(1,Math.floor(ctx.sampleRate*1));this._noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+     const d=this._noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}
+   const src=ctx.createBufferSource();src.buffer=this._noiseBuf;src.loop=true;
+   const fl=ctx.createBiquadFilter();fl.type=o.filterType||'bandpass';fl.Q.value=o.q||1;
+   fl.frequency.setValueAtTime(o.f0,t0);
+   if(o.f1)fl.frequency.exponentialRampToValueAtTime(Math.max(30,o.f1),t0+o.dur);
+   const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t0);
+   g.gain.exponentialRampToValueAtTime(o.vol||0.12,t0+Math.min(0.015,o.dur*0.3));
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+o.dur);
+   src.connect(fl);fl.connect(g);g.connect(ctx.destination);src.start(t0);src.stop(t0+o.dur+0.05);},
+ // 1. SAO 系統選單點擊電子音（高頻短促正弦波）
+ playUiClick(){const ctx=this._ready('ui',40);if(!ctx)return false;
+   try{this._tone(ctx,{type:'sine',f0:1320,f1:1760,dur:0.07,vol:0.08});return true;}catch(e){return false;}},
+ // 2. 普通揮劍風切白噪音（濾波頻率快速下滑）
+ playSlash(){const ctx=this._ready('slash',60);if(!ctx)return false;
+   try{this._noise(ctx,{f0:3400,f1:650,dur:0.16,vol:0.16,q:1.2});return true;}catch(e){return false;}},
+ // 3. 劍技電光蓄力高頻嗡鳴＋能量爆發
+ playSkill(){const ctx=this._ready('skill',120);if(!ctx)return false;
+   try{this._tone(ctx,{type:'sawtooth',f0:440,f1:1560,dur:0.26,vol:0.06,filterFreq:3200});
+     this._tone(ctx,{type:'sine',f0:880,f1:1760,dur:0.22,vol:0.07,delay:0.05});
+     this._noise(ctx,{f0:900,f1:3800,dur:0.3,vol:0.1,q:0.8,delay:0.08});return true;}catch(e){return false;}},
+ // 4. 命中低頻打擊（暴擊疊加清亮金屬高音）
+ playHit(isCrit){const ctx=this._ready('hit',45);if(!ctx)return false;
+   try{this._tone(ctx,{type:'triangle',f0:170,f1:52,dur:0.16,vol:0.22});
+     this._noise(ctx,{f0:900,f1:220,dur:0.1,vol:0.1,filterType:'lowpass'});
+     if(isCrit)this._tone(ctx,{type:'sine',f0:2093,f1:1568,dur:0.24,vol:0.09,delay:0.01});
+     return true;}catch(e){return false;}},
+ // 5. 閃避／疾跑空氣破風聲
+ playDodge(){const ctx=this._ready('dodge',120);if(!ctx)return false;
+   try{this._noise(ctx,{f0:550,f1:1900,dur:0.22,vol:0.1,q:0.7});return true;}catch(e){return false;}},
+ // 6. Switch 雙音階電子轉換音
+ playSwitch(){const ctx=this._ready('switch',150);if(!ctx)return false;
+   try{this._tone(ctx,{type:'sine',f0:784,dur:0.11,vol:0.1});
+     this._tone(ctx,{type:'sine',f0:1175,dur:0.16,vol:0.1,delay:0.09});return true;}catch(e){return false;}},
+ // 7. 升級／主線完成明亮上升三連音
+ playLevelUp(){const ctx=this._ready('levelup',400);if(!ctx)return false;
+   try{[523.25,659.25,783.99].forEach((f,i)=>this._tone(ctx,{type:'triangle',f0:f,dur:0.32,vol:0.11,delay:i*0.11}));
+     return true;}catch(e){return false;}},
+ // 8. 領主房低沉警報蜂鳴（伴隨紅色警告橫幅）
+ playBossWarning(){const ctx=this._ready('boss',1000);if(!ctx)return false;
+   try{for(let i=0;i<3;i++)this._tone(ctx,{type:'sawtooth',f0:i%2?98:110,dur:0.34,vol:0.13,delay:i*0.38,filterFreq:520});
+     return true;}catch(e){return false;}},
+};
+// LINK START 點擊瞬間初始化並喚醒 AudioContext（瀏覽器安全解鎖鐵則），並播放系統點擊音確認解鎖。
+export function unlockAudio(){const ok=SoundSynth.unlock();if(ok)SoundSynth.playUiClick();return ok;}
 export function peekSave(){try{if(localStorage.getItem(CONFIG.DEATH_KEY))return null;const raw=localStorage.getItem(CONFIG.SAVE_KEY)||localStorage.getItem('sao_manual_save_v1');if(!raw)return null;const s=JSON.parse(raw);if(!s||s.v!==2||!s.player||checksum(JSON.stringify(s.player))!==s.ck)return null;return{floor:clamp(Math.floor(+s.player.floor)||1,1,10),level:clamp(Math.floor(+s.player.level)||1,1,99),playerName:(typeof s.player.playerName==='string'&&s.player.playerName.trim())?s.player.playerName.trim().slice(0,12):'無名攻略者'};}catch(e){return null;}}
 export function clearAllSaves(){try{localStorage.removeItem(CONFIG.SAVE_KEY);localStorage.removeItem(CONFIG.DEATH_KEY);localStorage.removeItem('sao_manual_save_v1');}catch(e){}}
 export function initEngine(){
@@ -667,7 +761,7 @@ resize();
 AssetLoader.load();
 TileAssets.loadAll(); // 6-5：背景預載 1~3 層貼圖（非阻塞，失敗退回幾何）
 LandmarkAssets.loadAll(); // 6-8：背景預載十層地標（非阻塞，WebP→PNG→幾何容錯）
-SpriteAssets.loadAll(); // 6-9：背景預載 7 角色＋10 領主精靈（非阻塞，失敗退回幾何）
+SpriteAssets.loadAll(); // 6-9/6-10：背景預載 7 角色＋10 領主＋5 城鎮 NPC 精靈（非阻塞，失敗退回幾何）
 window.addEventListener('storage',e=>{if(e.key===CONFIG.SAVE_KEY||e.key==='sao_manual_save_v1')S._staleTab=true;});
 }
 
