@@ -1,8 +1,8 @@
-// === SAO-RPG | Version: Build 3-4 | File: ui.js ===
-// js/systems/ui.js — 介面系統（Build 3-4）：LINK START、茅場晶彥開場白＋導覽、初始主線導引追蹤、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
-import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
+// === SAO-RPG | Version: Build 3-6 | File: ui.js ===
+// js/systems/ui.js — 介面系統（Build 3-6）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
+import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
 import { S, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../core/engine.js';
-import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, currentQuest, questProgressText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv } from './gameplay.js';
+import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv } from './gameplay.js';
 export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.banner='小隊編制所只能在城鎮使用（P或編隊鈕）';S.bannerT=2;return;}
  const _bc=S.player.bossCleared||{},_tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!_bc[f])||10;
  const _pc=S.player.partnerId?CHARACTER_ROSTER[S.player.partnerId]:null;
@@ -28,8 +28,8 @@ export function questText(){const bc=S.player.bossCleared||{};const sceneName=({
  // 6-5：初始主線導引——未接當前主線時左上角一開局即指引尋找發布 NPC（第 1 層為攻略組情報官）
  ensureQuestState();const q=currentQuest();const qst=q?S.player.mainQuests[q.floor].state:null;
  if(q&&qst==='available')main=(q.floor===INITIAL_QUEST_GUIDE.floor)?INITIAL_QUEST_GUIDE.text:'【主線導引】尋找「'+q.npcName+'」接取第 '+q.floor+' 層任務';
- else if(q&&qst==='active')main='【主線】《'+q.title+'》'+questProgressText(q);
- else if(q&&qst==='ready')main='【主線】《'+q.title+'》目標完成，回去找「'+q.npcName+'」回報領獎';
+ else if(q&&qst==='active')main='【主線】《'+q.title+'》'+questStepText(q);
+ else if(q&&qst==='ready')main='【主線】《'+q.title+'》目標完成，回去找「'+(q.returnName||q.npcName)+'」回報領獎';
  else{const tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!bc[f]);if(!tf)main='【前十層全破】《前線攻略組英雄》自由探索、打寶強化或重刷領主';else main='【第 '+tf+' 層目標】擊敗'+BOSS_CONFIG[tf].name+' → '+(tf<10?'挑戰迷宮領主、解鎖第 '+(tf+1)+' 層':'完成前十層攻略、獲得《前線攻略組英雄》稱號');}
  return '<b>任務追蹤</b> '+main+'<br>目前：第 '+S.player.floor+' 層・'+sceneName+'・累計擊殺 '+(S.player.kills||0)+'・已解鎖至第 '+S.player.unlocked+' 層';}
 export function nearInteractable(){if(S.player.dead||S.paused)return false;for(const p of S.map.props)if(dist(S.player,p)<1.6&&hasLOS(S.player,p))return true;if(S.map.chest&&!S.map.chest.opened&&dist(S.player,S.map.chest)<1.4)return true;if(S.map.bossDoor&&dist(S.player,S.map.bossDoor)<1.6)return true;return false;}
@@ -45,7 +45,7 @@ export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fi
  const pb=document.querySelector('#itemBar button[data-item=potion]');if(pb)pb.style.background=S.player.potionCd>0?'conic-gradient(rgba(0,60,100,.85) '+(Math.min(1,S.player.potionCd/8)*360)+'deg, rgba(10,15,25,.82) 0deg)':'rgba(10,15,25,.82)';
  const ib=document.querySelector('#combat button[data-act=interact]');if(ib)ib.classList.toggle('ready',nearInteractable());
  if(S.banner&&S.bannerT>0&&S.banner!==S._lastBannerLogged){S._lastBannerLogged=S.banner;logMsg(/雜燴兔|警告|狂暴/.test(S.banner)?'monster':'system',S.banner);}if(S.bannerT<=0)S._lastBannerLogged='';
- for(const _n of NPC_CONFIG.TOWN_NPCS)npcLines[_n.kind]=_n.name+'：'+_n.greeting;npcLines.storyRapier='受困的細劍使：救命……蜥蜴人把我困在這裡了！';npcLines.storyAxe='孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！';npcLines.storyElf='黑精靈騎士：水都的運河由我守護，攻略者。';
+ for(const _n of NPC_CONFIG.TOWN_NPCS)npcLines[_n.kind]=_n.name+'：'+_n.greeting;npcLines.storyRapier='受困的細劍使：救命……蜥蜴人把我困在這裡了！';npcLines.storyAxe='孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！';npcLines.storyElf='黑精靈騎士：水都的運河由我守護，攻略者。';npcLines.questBlack='黑衣劍士：跟緊我的劍。';npcLines.questElf9='黑精靈騎士：精靈戰爭的終點就在前方。';
  for(const pr of S.map.props){if(npcLines[pr.kind]&&dist(S.player,pr)<2.4&&hasLOS(S.player,pr)){const now=Date.now();if(!S._npcLogAt[pr.kind]||now-S._npcLogAt[pr.kind]>20000){S._npcLogAt[pr.kind]=now;logMsg('npc',npcLines[pr.kind]);}break;}}}
 export function showPanel(html){S.paused=true;const o=document.getElementById('overlay');o.style.display='flex';
  document.getElementById('panel').innerHTML=html;}
@@ -204,7 +204,7 @@ export function sendChatMessage(raw){const inp=document.getElementById('chatInpu
 export function dismissIntroWarning(){if(!S.introWarnOpen)return false;S.introWarnOpen=false;document.getElementById('introWarn').hidden=true;S.player.hasSeenIntro=true;S.paused=false;save(true);return true;}
 export function syncSaoMenuLocks(){const locked=S.player.scene!=='TOWN';document.querySelectorAll('#saoMenu button[data-menu]').forEach(b=>{if(b.dataset.menu!=='save'&&b.dataset.menu!=='load')return;if(!b.dataset.baseText)b.dataset.baseText=b.textContent;b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));b.title=locked?'僅限城鎮安全區使用':'';b.textContent=b.dataset.baseText+(locked?' 🔒 僅限城鎮安全區使用':'');});return locked;}
 export function drawMiniMap(force){const cv=document.getElementById('miniMap');if(!cv||!cv.getContext)return;const now=performance.now();if(!force&&now-S._lastMiniDraw<90)return;S._lastMiniDraw=now;const g=cv.getContext('2d');if(!g)return;const SZ=cv.width;g.fillStyle='#000';g.fillRect(0,0,SZ,SZ);const sc=SZ/Math.max(S.map.w,S.map.h),ox=(SZ-S.map.w*sc)/2,oy=(SZ-S.map.h*sc)/2;const fog=fogActive()&&!(document.getElementById('minimap')&&document.getElementById('minimap').checked);if(fog) /* 6-6：僅迷宮小地圖迷霧，城鎮/野外全亮 */revealFog();const seen=(x,y)=>!fog||S.fogSeen.has(Math.floor(x)+','+Math.floor(y));
- for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(fog&&!S.fogSeen.has(x+','+y))continue;const wall=S.map.walls&&S.map.walls[y][x]===1;g.fillStyle=wall?'#4a4a66':(S.player.scene==='TOWN'?'#1d3461':S.player.scene==='FIELD'?'#1c4429':S.player.scene==='BOSS'?'#3a1c4d':'#26324f');g.fillRect(ox+x*sc,oy+y*sc,Math.ceil(sc),Math.ceil(sc));}
+ for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(fog&&!S.fogSeen.has(x+','+y))continue;const wall=S.map.walls&&S.map.walls[y][x]===1;g.fillStyle=wall?'#4a4a66':(S.player.scene==='TOWN'?'#1d3461':S.player.scene==='FIELD'?((FLOOR_THEMES[S.player.floor]||{}).tileMainColor||'#1c4429'):S.player.scene==='BOSS'?'#3a1c4d':((FLOOR_THEMES[S.player.floor]||{}).dungeonMainColor||'#26324f'));g.fillRect(ox+x*sc,oy+y*sc,Math.ceil(sc),Math.ceil(sc));}
  const dot=(x,y,color,r)=>{g.fillStyle=color;g.beginPath();g.arc(ox+x*sc,oy+y*sc,r,0,7);g.fill();};
  for(const p of S.map.props){if(!seen(p.x,p.y))continue;if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const _bl=Math.floor(Date.now()/350)%2===0;dot(p.x,p.y,_bl?'#ff3b30':'#ffd76a',_bl?10:7);continue;}dot(p.x,p.y,p.kind==='lab'?'#c77dff':p.kind==='town'||p.kind==='exit'?'#ffd76a':p.kind==='lost'?'#ffd76a':'#5cff7a',p.kind==='lab'||p.kind==='exit'?6:5);}
  if(S.map.chest&&!S.map.chest.opened&&seen(S.map.chest.x,S.map.chest.y))dot(S.map.chest.x,S.map.chest.y,'#ffd76a',5);
@@ -254,6 +254,7 @@ document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{const a=b.datas
   for(let i=0;i<15&&S.monsters.length<60;i++)S.monsters.push(makeMonster(pool[i%pool.length],S.player.x+3+Math.random()*4,S.player.y+Math.random()*4-2));}
  if(a==='heal')S.player.hp=maxHp();
   if(a==='questdone')gmCompleteQuest();
+  if(a==='queststep')gmAdvanceQuestStep();
  if(a==='weapons'){addItem('WPN_STEEL_SWORD',1);addItem('WPN_KNIGHT_RAPIER',1);addItem('WPN_HEAVY_BATTLEAXE',1);S.bannerColor=null;S.banner='三武器已發放（背包切換）';S.bannerT=2;}
  if(a==='rabbit')spawnRabbit(S.player.x+3,S.player.y);
  if(a==='loot100'){const stat={};for(let i=0;i<100;i++)for(const k in LOOT_TABLES)for(const l of LOOT_TABLES[k])if(Math.random()<l.chance)stat[l.itemId]=(stat[l.itemId]||0)+1;
