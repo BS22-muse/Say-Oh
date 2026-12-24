@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 #hudSub{font-size:12px;margin-top:3px;white-space:nowrap;color:#bfeaff}
 #questPanel{position:fixed;left:12px;top:104px;z-index:8;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box}
 #questPanel b{color:#ffd76a}
-#itemBar{position:fixed;right:20px;top:36%;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;gap:8px}
+#itemBar{position:fixed;right:20px;bottom:285px;top:auto;transform:none;z-index:7;display:flex;flex-direction:column;gap:8px}
 #itemBar button{position:relative;width:54px;height:54px;border-radius:12px;background:rgba(10,15,25,.82);border:1.5px solid #00E5FF;color:#dff6ff;cursor:pointer;backdrop-filter:blur(6px);touch-action:manipulation;padding:2px;font-size:11px;line-height:1.25}
 #itemBar button .cnt{color:#ffd76a;font-weight:bold;font-size:13px}
 #itemBar button .key{position:absolute;top:2px;left:5px;font-size:10px;color:#8fd8ff}
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 @keyframes interactBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.08)}}
 #touch>div:last-child{display:none!important}
 @media(max-width:760px){#chatLog{width:min(480px,calc(100vw - 250px));height:88px}}
-@media(max-width:560px){#chatLog{width:calc(100vw - 24px);height:76px;bottom:238px}#hudTL{max-width:calc(100vw - 24px)}#questPanel{top:100px;font-size:11px}#itemBar{top:32%}#itemBar button{width:48px;height:48px}}
+@media(max-width:560px){#chatLog{width:calc(100vw - 24px);height:76px;bottom:238px}#hudTL{max-width:calc(100vw - 24px)}#questPanel{top:100px;font-size:11px}#itemBar{bottom:285px}#itemBar button{width:48px;height:48px}}
 @media(pointer:coarse),(max-width:479px){#touch{align-items:flex-end!important;padding-bottom:8px!important}}
 /* 補丁八：搖桿常駐顯示（修復桌面 hover 隱藏整組 #touch 連搖桿一起消失）、齒輪層級、輪盤重排 */
 #touch{display:block!important}
@@ -155,3 +155,30 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 .linkSeq{font-size:clamp(16px,3.4vw,26px);letter-spacing:.18em;color:#dff6ff;text-shadow:0 0 18px rgba(0,229,255,.95);background:rgba(0,10,25,.55);border:1px solid rgba(0,229,255,.65);border-radius:10px;padding:14px 22px}
 #locWatermark{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;opacity:0;transition:opacity .6s ease;color:#bffcff;background:rgba(6,24,44,.42);border-top:1px solid rgba(0,229,255,.75);border-bottom:1px solid rgba(0,229,255,.75);padding:10px 34px;font-size:clamp(15px,2.6vw,24px);letter-spacing:.22em;text-shadow:0 0 14px rgba(0,229,255,.9);white-space:nowrap}
 #locWatermark.show{opacity:1}
+
+/* ===== 6-3（Build 3-0）：聊天輸入/GM 密技/茅場晶彥導覽 ===== */
+#chatLog{padding-right:86px}
+#chatEnterBtn{position:absolute;right:8px;bottom:8px;min-height:34px;padding:4px 10px;border-radius:8px;background:rgba(0,60,90,.75);border:1.5px solid #00E5FF;color:#dff6ff;font-size:13px;font-weight:bold;cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:3}
+#chatEnterBtn:hover{background:rgba(0,110,150,.9)}
+#chatInputWrap{position:absolute;left:40px;right:8px;bottom:8px;display:flex;gap:6px;pointer-events:auto;z-index:4}
+#chatInputWrap[hidden]{display:none}
+#chatInput{flex:1;min-width:0;min-height:36px;box-sizing:border-box;padding:6px 10px;border-radius:8px;border:1.5px solid #ffd76a;background:rgba(5,10,22,.95);color:#fff;font-size:15px}
+#chatSendBtn{min-height:36px;padding:4px 14px;border-radius:8px;background:#8a6d1a;border:1.5px solid #ffd76a;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+#chatLines .log-player{color:#ffffff}
+#chatLines .log-gm{color:#ffd76a;font-weight:bold;text-shadow:0 0 8px rgba(255,215,106,.9)}
+#dv button.gmOn{background:#8a6d1a;border-color:#ffd76a;color:#fff}
+#guideBox{position:fixed;left:50%;transform:translateX(-50%);bottom:132px;width:min(560px,94vw);z-index:26;box-sizing:border-box;background:rgba(10,8,24,.94);border:2px solid #ffd76a;border-radius:14px;padding:16px 20px;color:#fff3d6;box-shadow:0 0 28px rgba(255,215,106,.55);line-height:1.65}
+#guideBox[hidden]{display:none}
+#guideTitle{font-weight:bold;color:#ffd76a;margin-bottom:6px}
+#guideNext{display:block;width:100%;min-height:46px;margin-top:12px;background:#8a6d1a;color:#fff;border:1.5px solid #ffd76a;border-radius:9px;font-size:15px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+#guideSkip{position:fixed;right:16px;bottom:16px;z-index:27;min-height:48px;padding:8px 18px;border-radius:10px;background:rgba(20,4,8,.92);border:2px solid #ff5c5c;color:#ffe8e8;font-size:15px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+#guideSkip[hidden]{display:none}
+.guideHighlight{outline:3px solid #ffd76a!important;outline-offset:3px;box-shadow:0 0 22px rgba(255,215,106,.95)!important;animation:guidePulse .6s ease-in-out infinite alternate}
+@keyframes guidePulse{from{outline-color:#ffd76a}to{outline-color:#fff3d6}}
+@media(max-width:560px){#guideBox{bottom:318px}#chatLog{padding-right:80px}}
+
+/* 6-4 藥水欄下移至 E 互動正上方，避開 GM 面板 */
+@media(max-height:700px){#itemBar{bottom:285px;gap:5px}#itemBar button{width:46px;height:46px;font-size:10px}}
+.storyModal p{line-height:1.7;text-align:left}
+/* 6-4：GM 面板限高捲動，與下移藥水欄（bottom:285px，總高240px）零重疊 */
+#dv{max-height:calc(100vh - 541px);overflow-y:auto}
