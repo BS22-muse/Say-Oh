@@ -1,0 +1,157 @@
+html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+#game{display:block;width:100vw;height:100vh}
+#dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
+#dv button{background:#22305c;color:#e8ecf8;border:1px solid #4a5f9e;border-radius:6px;padding:2px 7px;margin:2px;cursor:pointer}
+#overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,14,.72);z-index:9}
+#panel{background:rgba(10,15,25,.8)!important;border:1px solid #00E5FF!important;backdrop-filter:blur(8px);background:#121a33;border:1px solid #4a5f9e;border-radius:14px;padding:20px 24px;max-width:520px;width:92vw;max-height:88vh;overflow:auto}
+#panel h2{margin:0 0 10px}#panel button{min-height:44px;display:block;width:100%;text-align:left;background:#1c2a52;color:#e8ecf8;border:1px solid #4a5f9e;border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px}#panel input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+#panel button:hover{background:#27396e}.warn{color:#ff7b7b}.gold{color:#ffd76a}
+@media(hover:hover) and (pointer:fine){#touch{display:none!important}}
+@media(max-width:479px){#touch{padding:0 6px 40px!important}#joy{width:84px!important;height:84px!important}#joyKnob{left:20px!important;top:20px!important}#touch button{background:rgba(10,15,25,.8);border:1.5px solid #00E5FF;color:#dff6ff;backdrop-filter:blur(6px);width:44px!important;height:44px!important;font-size:11px!important}#touch>div:last-child{max-width:78vw!important;gap:4px!important}.secondary{display:none!important}#menuBtn{display:block!important;width:44px!important;height:44px!important}#touch{padding:0 6px 8px!important}}#touch{box-sizing:border-box}#touch>div:last-child{gap:6px!important}@media(min-width:480px){#touch{padding:0 14px 44px 14px!important}#touch>div:last-child{max-width:204px!important}}@media(max-width:340px){#touch button[data-act=potion],#touch button[data-act=interact]{display:none!important}}@media(max-width:479px){#touch{padding:0 10px 8px 10px!important}#touch>div:last-child{max-width:72vw!important}}#touch button{box-sizing:border-box;width:44px!important;height:44px!important;flex:0 0 auto;background:rgba(10,15,25,.8);border:1.5px solid #00E5FF;color:#dff6ff;backdrop-filter:blur(6px)}#touch button[data-act=atk]{width:56px!important;height:56px!important}#dv{background:rgba(10,15,25,.8);border:1px solid #00E5FF}#sysbar{position:fixed;top:8px;right:248px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;z-index:10;max-width:min(560px,96vw)}#combat{position:fixed;right:20px;bottom:20px;display:grid;grid-template-columns:repeat(3,56px);gap:8px;z-index:6}#combat button{width:56px;height:56px;border-radius:50%;background:rgba(10,15,25,.85);border:1.5px solid #00E5FF;color:#dff6ff;font-size:11px;cursor:pointer;backdrop-filter:blur(6px)}#combat button[data-act=atk]{width:56px;height:56px;font-size:13px}#touch button[data-act=sonic],#touch button[data-act=skill2],#touch button[data-act=ult],#touch button[data-act=switch],#touch button[data-act=dodge],#touch button[data-act=atk]{display:none!important}#sysbar button{background:rgba(10,15,25,.85);border:1.5px solid #00E5FF;color:#dff6ff;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;backdrop-filter:blur(6px)}#sysbar button:hover{background:rgba(0,80,110,.9)}@media(max-width:1150px){#sysbar{right:8px;top:52px;max-width:96vw}#sysbar button{padding:6px 7px;font-size:11px}}@media(max-width:479px){#combat{right:10px;bottom:118px;grid-template-columns:repeat(3,48px)}#combat button{width:48px;height:48px}}#sysbar button{min-height:44px;touch-action:manipulation}@media(max-width:1150px){#sysbar{top:8px;right:8px;flex-wrap:nowrap}#sysbar button{width:44px;padding:6px 0;font-size:0;overflow:hidden;white-space:nowrap}#sysbar button::first-letter{font-size:18px}}@media(hover:none) and (min-width:480px),(pointer:coarse) and (min-width:480px){#touch{padding-bottom:150px!important}}@media(max-width:1150px){#dv{top:72px}}@media(max-width:600px){#dv{top:118px}}
+/* 補丁六：MMORPG 介面重構（左上頭像HUD／任務追蹤／右側道具直排／系統頻道／雙層戰鬥輪盤） */
+.glass{background:rgba(10,15,25,.82);border:1.5px solid #00E5FF;backdrop-filter:blur(8px);color:#dff6ff}
+#hudTL{position:fixed;left:12px;top:12px;z-index:8;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;border-radius:12px;max-width:min(430px,calc(100vw - 24px));box-sizing:border-box}
+#avatarBtn{position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:10px;border:2px solid #00E5FF;background:rgba(0,60,90,.65);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 0 10px rgba(0,229,255,.65);touch-action:manipulation;padding:0}
+#freeDot{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 4px;display:none;box-shadow:0 0 8px rgba(255,59,48,.9)}
+#hudMain{min-width:0;flex:1}
+#hudName{font-size:14px;font-weight:bold;color:#fff;white-space:nowrap;overflow:hidden}
+#hpBarWrap{position:relative;width:min(280px,52vw);height:20px;margin-top:3px;background:rgba(0,0,0,.55);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+#hpFill{height:100%;width:100%;background:#3ddc5a;transition:width .15s}
+#hpText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000}
+#expBarWrap{width:min(230px,44vw);height:6px;margin-top:4px;background:rgba(0,0,0,.55);border:1px solid rgba(0,229,255,.6)}
+#expFill{height:100%;width:0;background:#2ea8ff}
+#hudSub{font-size:12px;margin-top:3px;white-space:nowrap;color:#bfeaff}
+#questPanel{position:fixed;left:12px;top:104px;z-index:8;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box}
+#questPanel b{color:#ffd76a}
+#itemBar{position:fixed;right:20px;top:36%;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;gap:8px}
+#itemBar button{position:relative;width:54px;height:54px;border-radius:12px;background:rgba(10,15,25,.82);border:1.5px solid #00E5FF;color:#dff6ff;cursor:pointer;backdrop-filter:blur(6px);touch-action:manipulation;padding:2px;font-size:11px;line-height:1.25}
+#itemBar button .cnt{color:#ffd76a;font-weight:bold;font-size:13px}
+#itemBar button .key{position:absolute;top:2px;left:5px;font-size:10px;color:#8fd8ff}
+#chatLog{position:fixed;left:50%;transform:translateX(-50%);bottom:15px;width:min(480px,92vw);height:105px;z-index:4;border-radius:12px;padding:6px 10px 6px 40px;box-sizing:border-box;pointer-events:none;display:flex;flex-direction:column}
+#chatLog .chatTitle{font-size:11px;color:#8fd8ff;border-bottom:1px solid rgba(0,229,255,.35);padding-bottom:2px;margin-bottom:3px}
+#chatLines{overflow-y:auto;flex:1;font-size:12.5px;line-height:1.45;scrollbar-width:thin}
+#chatLines .log-npc{color:#5cff7a}#chatLines .log-monster{color:#ff5c5c}#chatLines .log-system{color:#ffd76a}#chatLines .log-drop{color:#00E5FF}
+#chatGear{position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(10,15,25,.55);border:1px solid rgba(0,229,255,.6);color:#dff6ff;font-size:14px;line-height:1;cursor:pointer;pointer-events:auto;touch-action:manipulation;padding:0;z-index:2}
+#chatLog.collapsed{height:34px}
+#chatLog.collapsed .chatTitle{display:none}
+#chatLog.collapsed #chatLines{overflow:hidden}
+#combat{position:fixed!important;right:22px!important;bottom:22px!important;width:210px;height:210px;display:block!important;z-index:7}
+#combat button{position:absolute;width:46px!important;height:46px!important;border-radius:50%;padding:0;font-size:10px;line-height:1.1;touch-action:manipulation}
+#combat button[data-act=atk]{right:0;bottom:0;width:68px!important;height:68px!important;font-size:15px;font-weight:bold;border:3px solid #00E5FF;box-shadow:0 0 14px rgba(0,229,255,.85)}
+#combat button[data-act=dodge]{left:98px;top:126px;width:40px!important;height:40px!important;font-size:10px;border:2px solid #7be495}
+#combat button[data-act=interact]{left:0px;top:110px}
+#combat button[data-act=sonic]{left:52px;top:106px}
+#combat button[data-act=skill2]{left:97px;top:56px}
+#combat button[data-act=ult]{left:153px;top:41px}
+#combat button[data-act=switch]{left:0px;top:164px}
+#combat button[data-act=interact].ready{border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 16px rgba(255,215,106,.95);animation:interactBounce .55s ease-in-out infinite alternate}
+@keyframes interactBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.08)}}
+#touch>div:last-child{display:none!important}
+@media(max-width:760px){#chatLog{width:min(480px,calc(100vw - 250px));height:88px}}
+@media(max-width:560px){#chatLog{width:calc(100vw - 24px);height:76px;bottom:238px}#hudTL{max-width:calc(100vw - 24px)}#questPanel{top:100px;font-size:11px}#itemBar{top:32%}#itemBar button{width:48px;height:48px}}
+@media(pointer:coarse),(max-width:479px){#touch{align-items:flex-end!important;padding-bottom:8px!important}}
+/* 補丁八：搖桿常駐顯示（修復桌面 hover 隱藏整組 #touch 連搖桿一起消失）、齒輪層級、輪盤重排 */
+#touch{display:block!important}
+#joy{position:fixed!important;left:35px;bottom:35px;width:100px!important;height:100px!important;z-index:6;background:radial-gradient(circle,rgba(0,229,255,.10) 0 55%,rgba(10,15,25,.55) 72%);border:2px solid rgba(0,229,255,.65)!important;box-shadow:0 0 14px rgba(0,229,255,.35),inset 0 0 18px rgba(0,229,255,.18);backdrop-filter:blur(4px)}
+#joyKnob{width:42px!important;height:42px!important;left:29px;top:29px;box-sizing:border-box;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(0,229,255,.55) 55%,rgba(10,40,70,.85))!important;border:2px solid #00E5FF;box-shadow:0 0 12px rgba(0,229,255,.8)}
+#chatLog{z-index:8}
+#chatGear{z-index:3}
+#combat{height:300px}
+#combat button[data-act=dodge]{left:98px;top:214px}
+#combat button[data-act=sonic]{left:39px;top:235px}
+#combat button[data-act=skill2]{left:21px;top:175px}
+#combat button[data-act=ult]{left:47px;top:119px}
+#combat button[data-act=switch]{left:93px;top:79px}
+#combat button[data-act=interact]{left:93px;top:25px}
+#combat button small{font-size:8px;color:#8fd8ff}
+@media(max-width:479px){#joy{left:18px;bottom:18px}}
+
+/* 補丁十：疾跑常駐防遺失（全角色/全樓層，UI重繪不得隱藏） */
+#combat button[data-act=sprint]{display:block!important;visibility:visible!important;opacity:1!important}
+/* 補丁九：疾跑弧形輪盤＋頻道過濾 Switch Box */
+#combat{right:20px!important;bottom:20px!important;width:250px;height:360px;pointer-events:none}
+#combat button{pointer-events:auto}
+#combat button[data-act=dodge]{left:138px;top:248px}
+#combat button[data-act=sprint]{left:53px;top:314px;border:2px solid #4dd0e1}
+#combat button[data-act=sonic]{left:62px;top:254px}
+#combat button[data-act=skill2]{left:95px;top:203px}
+#combat button[data-act=ult]{left:146px;top:171px}
+#combat button[data-act=switch]{left:204px;top:164px}
+#combat button[data-act=interact]{left:204px;top:110px}
+@media(max-width:479px){#combat{transform:scale(.82);transform-origin:bottom right}}
+#switchBox{position:absolute;left:6px;bottom:40px;width:196px;padding:10px 12px;border-radius:12px;background:rgba(10,15,25,.92);border:1.5px solid #00E5FF;backdrop-filter:blur(10px);pointer-events:auto;display:none;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#switchBox.open{display:block}
+#switchBox .sbTitle{font-size:12px;color:#8fd8ff;margin-bottom:6px}
+#switchBox .sbRow{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:none;color:#dff6ff;font-size:13px;padding:6px 0;cursor:pointer}
+#switchBox .sw{flex:0 0 auto;width:42px;height:22px;border-radius:11px;background:#33415e;position:relative;transition:background .15s}
+#switchBox .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfe0ff;transition:left .15s}
+#switchBox .sbRow[aria-pressed=true] .sw{background:#00a8c8}
+#switchBox .sbRow[aria-pressed=true] .sw::after{left:23px;background:#fff}
+/* 補丁十一：SAO 垂直系統選單（頭像展開）＋疾跑左移45px貼底獨立 */
+#saoMenu{position:fixed;left:12px;top:172px;z-index:9;width:min(248px,calc(100vw - 24px));border-radius:12px;padding:8px;box-sizing:border-box;display:none}
+#saoMenu.open{display:block}
+#saoMenu button{position:relative;display:block;width:100%;text-align:left;background:rgba(0,60,90,.45);border:1px solid rgba(0,229,255,.55);color:#dff6ff;border-radius:8px;padding:10px 12px;margin:5px 0;font-size:14px;cursor:pointer;touch-action:manipulation;min-height:44px}
+#saoMenu button:hover{background:rgba(0,110,150,.65)}
+#menuDot{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px rgba(255,59,48,.95);display:none;animation:menuDotBlink .7s ease-in-out infinite alternate}
+@keyframes menuDotBlink{from{opacity:1}to{opacity:.25}}
+#menuVer{text-align:center;font-size:11px;color:#8fd8ff;padding:4px 0 2px}
+#combat button[data-act=sprint]{left:8px;top:314px}
+@media(max-width:560px){#saoMenu{top:168px}}
+
+/* 補丁十二：LINK START 開局／編隊卡片／全場景小地圖／存檔鎖定／輪盤貼邊擴張 */
+#onboard{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
+#onboard[hidden]{display:none}
+#onboard .obTitle{font-size:15px;letter-spacing:.35em;color:#8fd8ff}
+#linkStartBtn{width:190px;height:190px;border-radius:50%;border:3px solid #00E5FF;background:radial-gradient(circle,rgba(0,90,140,.55) 0 42%,rgba(0,20,50,.9) 68%,#000 72%);color:#fff;font-size:25px;font-weight:bold;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 34px rgba(0,229,255,.95),inset 0 0 34px rgba(0,229,255,.75);animation:linkPulse 1.6s ease-in-out infinite alternate;touch-action:manipulation}
+@keyframes linkPulse{from{box-shadow:0 0 20px rgba(0,229,255,.7),inset 0 0 24px rgba(0,229,255,.55)}to{box-shadow:0 0 46px rgba(0,229,255,1),inset 0 0 44px rgba(0,229,255,.95)}}
+#onboard.beam{background:repeating-conic-gradient(from 0deg at 50% 50%,#00E5FF 0 3deg,#7b2eff 3deg 6deg,#ff2e88 6deg 9deg,#ffd23d 9deg 12deg,#00ff9d 12deg 15deg,#000 15deg 22deg);animation:beamZoom 1.2s linear forwards}
+@keyframes beamZoom{from{background-size:100% 100%;filter:brightness(.7)}to{background-size:340% 340%;filter:brightness(1.7)}}
+.obPanel{background:rgba(10,15,25,.92);border:1.5px solid #00E5FF;border-radius:14px;padding:22px 24px;width:min(440px,92vw);box-sizing:border-box;box-shadow:0 0 24px rgba(0,229,255,.45)}
+.obPanel h2{margin:0 0 14px}.obPanel button{display:block;width:100%;min-height:48px;margin:8px 0;background:#1c2a52;color:#e8ecf8;border:1px solid #4a5f9e;border-radius:9px;font-size:15px;cursor:pointer;padding:10px}
+.obPanel button:hover{background:#27396e}.obPanel input{width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 12px;border-radius:8px;border:1.5px solid #00E5FF;background:#0a1428;color:#fff;text-align:center}
+.capeRow{display:flex;gap:8px}.capeRow button{flex:1}.capeRow button.sel{outline:3px solid #fff;box-shadow:0 0 16px rgba(255,255,255,.8)}
+#introWarn{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(30,0,0,.55);padding:18px;box-sizing:border-box}
+#introWarn[hidden]{display:none}
+#introWarn .warnBox{background:rgba(20,4,8,.94);border:2px solid #ff3b30;border-radius:14px;padding:22px 26px;max-width:520px;width:92vw;box-shadow:0 0 30px rgba(255,59,48,.8);color:#ffe8e8;line-height:1.7}
+#introWarn h2{color:#ff5c5c;margin:0 0 10px}#introWarn button{min-height:46px;width:100%;background:#5e1420;color:#fff;border:1px solid #ff5c5c;border-radius:9px;font-size:15px;cursor:pointer}
+#miniMap{position:fixed;right:84px;top:56px;width:132px;height:132px;z-index:4;border:1.5px solid rgba(0,229,255,.8);border-radius:10px;background:rgba(0,0,0,.82);box-shadow:0 0 12px rgba(0,229,255,.4);pointer-events:none}
+@media(max-width:1150px){#miniMap{top:120px}}
+@media(max-width:600px){#miniMap{top:166px;right:76px;width:96px;height:96px}}
+.squadTop{display:flex;gap:10px;margin:10px 0}.squadTopCard{flex:1;border-radius:12px;padding:12px;background:rgba(0,40,70,.5);min-width:0}
+.squadTopCard.leaderCard{border:2px solid #ffd76a;box-shadow:0 0 16px rgba(255,215,106,.75)}
+.squadTopCard.partnerCard{border:2px solid #00E5FF;box-shadow:0 0 16px rgba(0,229,255,.75)}
+.squadTopCard .role{font-weight:bold}.leaderCard .role{color:#ffd76a}.partnerCard .role{color:#7be9ff}
+.squadGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.charCard{border:1.5px solid #3a4a7a;border-radius:12px;padding:10px;background:rgba(16,24,48,.65);font-size:12.5px;line-height:1.55;position:relative;min-width:0}
+.charCard.selLeader{border:2px solid #ffd76a;box-shadow:0 0 16px rgba(255,215,106,.85)}
+.charCard.selPartner{border:2px solid #00E5FF;box-shadow:0 0 16px rgba(0,229,255,.85)}
+.charCard .badge{display:inline-block;border-radius:8px;padding:1px 8px;font-size:11px;font-weight:bold;margin-left:6px}
+.badgeLeader{background:#ffd76a;color:#3a2a00}.badgePartner{background:#00E5FF;color:#00303a}
+.charCard button{min-height:40px;font-size:13px}
+#saoMenu button.locked{opacity:.45;filter:grayscale(1);cursor:not-allowed}
+#combat{right:0!important;bottom:0!important;width:300px;height:380px}
+#combat button[data-act=atk]{right:12px;bottom:12px;left:auto;top:auto}
+#combat button[data-act=dodge]{right:80px;bottom:102px;left:auto;top:auto}
+#combat button[data-act=sprint]{left:8px;bottom:12px;right:auto;top:auto}
+#combat button[data-act=sonic]{left:66px;bottom:30px;right:auto;top:auto}
+#combat button[data-act=skill2]{left:128px;bottom:92px;right:auto;top:auto}
+#combat button[data-act=ult]{right:72px;bottom:150px;left:auto;top:auto}
+#combat button[data-act=switch]{right:12px;bottom:150px;left:auto;top:auto}
+#combat button[data-act=interact]{right:12px;bottom:208px;left:auto;top:auto}
+@media(max-width:479px){#combat{transform:scale(.70);transform-origin:bottom right}}
+@media(min-width:561px) and (max-width:900px){#chatLog{width:calc(100vw - 330px)}}
+/* ===== 6-1（Build 1-3）：精算極座標圓弧輪盤（嚴格像素座標）＋登入過場＋區域浮水印 ===== */
+#combat{position:fixed!important;right:0!important;bottom:0!important;width:320px;height:300px;pointer-events:none;z-index:7}
+#combat button{position:absolute!important;left:auto!important;top:auto!important;border-radius:50%;pointer-events:auto;touch-action:manipulation}
+#combat button[data-act=atk]{width:72px!important;height:72px!important;right:16px!important;bottom:16px!important}
+#combat button[data-act=dodge]{width:42px!important;height:42px!important;right:102px!important;bottom:26px!important}
+#combat button[data-act=sonic]{width:48px!important;height:48px!important;right:162px!important;bottom:40px!important}
+#combat button[data-act=skill2]{width:48px!important;height:48px!important;right:142px!important;bottom:98px!important}
+#combat button[data-act=ult]{width:48px!important;height:48px!important;right:95px!important;bottom:145px!important}
+#combat button[data-act=switch]{width:48px!important;height:48px!important;right:28px!important;bottom:163px!important}
+#combat button[data-act=interact]{width:48px!important;height:48px!important;right:28px!important;bottom:222px!important}
+#combat button[data-act=sprint]{width:48px!important;height:48px!important;right:222px!important;bottom:22px!important}
+#onboard.beam{animation:beamZoom 2.8s linear forwards}
+.linkSeq{font-size:clamp(16px,3.4vw,26px);letter-spacing:.18em;color:#dff6ff;text-shadow:0 0 18px rgba(0,229,255,.95);background:rgba(0,10,25,.55);border:1px solid rgba(0,229,255,.65);border-radius:10px;padding:14px 22px}
+#locWatermark{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;opacity:0;transition:opacity .6s ease;color:#bffcff;background:rgba(6,24,44,.42);border-top:1px solid rgba(0,229,255,.75);border-bottom:1px solid rgba(0,229,255,.75);padding:10px 34px;font-size:clamp(15px,2.6vw,24px);letter-spacing:.22em;text-shadow:0 0 14px rgba(0,229,255,.9);white-space:nowrap}
+#locWatermark.show{opacity:1}
