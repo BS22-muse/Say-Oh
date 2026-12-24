@@ -1,11 +1,13 @@
-// === SAO-RPG | Version: Build 3-8 | File: data.js ===
+// === SAO-RPG | Version: Build 4-0 | File: data.js ===
 // js/config/data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v3.8.0',build:'Build 3-8',label:'Build 3-8',changelog:[
+export const VERSION_INFO={version:'v4.0.0',build:'Build 4-0 (Release)',label:'Build 4-0 (Release)',changelog:[
+  {build:'Build 4-0 (Release)',note:'最終封版：Web Audio API 純程式碼合成音效系統 SoundSynth（零外部音檔，AudioContext 振盪器＋濾波白噪音即時合成；LINK START 點擊初始化喚醒；8 種專屬音效：選單點擊/揮劍風切/劍技蓄力爆發/命中打擊含暴擊金屬音/閃避疾跑破風/Switch 雙音階/升級主線三連音/Boss 警報蜂鳴；連發節流防爆音、音訊不可用靜默容錯；頭像選單新增系統音效開啟/靜音切換並以獨立 localStorage key 記憶）；十層內容與畫面全完成，舊存檔相容'},
+  {build:'Build 3-9',note:'城鎮 NPC 貼圖與裝備圖示化（5 位常駐 NPC 96x96 透明 WebP：道具商/武具商/鍛造師/情報官/轉移門管理員，白底合輯圖去背裁切、鞋底貼底、總容量 <40KB；非阻塞預載、失敗退回幾何、底部中心錨點；黑衣劍士與第 3/4/6/8 層劇情救援 NPC 共用 chars 角色貼圖；移除城鎮上方舊中央轉移門（E）浮動標籤消除文字重疊；背包與商店 SVG 向量圖示＋稀有度光框四級：普通灰白/精良電光藍/稀有紫光/傳說金黃發光）；舊存檔相容'},
   {build:'Build 3-8',note:'角色與領主精靈貼圖載入及自動錨點校正（ASSET_CONFIG.CHARS 7 名 128x128＋BOSSES 10 位 220x220 透明 WebP，每筆 src/scale/offsetY/flipDefault；PIL 實測 17 張底部透明留白皆 0px 故 offsetY 校正值皆 0；非阻塞背景預載、失敗退回幾何造型；鞋底底部中心錨點＋橢圓影子、左移/瞄準左半自動水平翻轉結合 flipDefault、強化光暈/劍技光弧/受擊閃白/Boss 紅血氣場疊加保留；頭像框與小隊卡片裁切頭像縮圖；DV 面板鞋底紅點基準線開關。角色池 8 位中 AGIL_AXE 未供圖維持幾何，KLEIN_KATANA 對應 RED_SAMURAI、SILICA_TAMER 對應 BEAST_TAMER，第 9 層雙子共用 boss_f9）；舊存檔相容'},
   {build:'Build 3-7',note:'十層地標貼圖自動掛載與 2.5D 貼模渲染（ASSET_CONFIG.LANDMARKS 註冊 lm_f1~lm_f10 透明 WebP、WebP 失敗自動試同名 PNG、雙失敗無縫退回幾何地標；非阻塞背景預載不卡 LINK START；第 1 層地標取代城鎮中央轉移門幾何繪製並保留 E 傳送，第 2~10 層矗立野外景觀核心點＋底座圓形碰撞；圖片底部正中央錨點、顯示寬 140~160px scale 可調、Y-Sorting 深度排序、角色在後方重疊時 0.35 半透明）；舊存檔相容'},
   {build:'Build 3-6',note:'第 4~10 層專屬場景（FLOOR_THEMES 十層主題表：fieldBgColor/tileMainColor/tileSubColor/wallColor/weatherEffect/地標；水都運河水波紋＋大理石窄橋＋浮動貢多拉、遺跡斷柱＋勇氣之旗祭壇、機關之城黃銅格柵＋旋轉金齒輪＋蒸汽管道、鬥技場沙漠競技圈＋武器架＋沙塵、冰雪凍原冰晶柱＋飄雪＋冰面滑行慣性、精靈聖壇金光脈＋黑白雙聖劍石碑、櫻花城朱紅大鳥居＋櫻花樹＋櫻花花瓣雨＋日式木紋拉門迷宮）；純 Canvas 程式化繪製零額外圖片，天氣粒子池上限回收；FIELD 全亮、DUNGEON 戰爭迷霧鐵則不變；舊存檔相容'},
@@ -242,6 +244,13 @@ export const ASSET_CONFIG={
   HEAVY_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false},
   RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false},
   BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false}},
+ // 6-10（Build 3-9）城鎮 5 位常駐 NPC 貼圖（96x96 去背 WebP，鞋底貼齊畫布底部）；kind 對應 NPC_CONFIG.TOWN_NPCS
+ NPCS:{
+  shopItem:{src:'./assets/npcs/npc_item.webp',scale:1.0,offsetY:0,flipDefault:false,name:'道具商．希爾薇'},
+  shopEquip:{src:'./assets/npcs/npc_equip.webp',scale:1.0,offsetY:0,flipDefault:false,name:'武具商．巴爾特'},
+  forge:{src:'./assets/npcs/npc_smith.webp',scale:1.0,offsetY:0,flipDefault:false,name:'鍛造師．克勞德'},
+  squad:{src:'./assets/npcs/npc_info.webp',scale:1.0,offsetY:0,flipDefault:false,name:'攻略組情報官'},
+  gate:{src:'./assets/npcs/npc_gate.webp',scale:1.0,offsetY:0,flipDefault:false,name:'轉移門管理員'}},
  BOSSES:{
   1:{src:'./assets/bosses/boss_f1.webp',scale:1.0,offsetY:0,flipDefault:false},
   2:{src:'./assets/bosses/boss_f2.webp',scale:1.0,offsetY:0,flipDefault:false},
