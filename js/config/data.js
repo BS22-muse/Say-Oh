@@ -1,11 +1,13 @@
-// === SAO-RPG | Version: Build 3-6 | File: data.js ===
-// js/config/data.js — 集中配置（Build 3-6）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
+// === SAO-RPG | Version: Build 3-8 | File: data.js ===
+// js/config/data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v3.6.0',build:'Build 3-6',label:'Build 3-6',changelog:[
+export const VERSION_INFO={version:'v3.8.0',build:'Build 3-8',label:'Build 3-8',changelog:[
+  {build:'Build 3-8',note:'角色與領主精靈貼圖載入及自動錨點校正（ASSET_CONFIG.CHARS 7 名 128x128＋BOSSES 10 位 220x220 透明 WebP，每筆 src/scale/offsetY/flipDefault；PIL 實測 17 張底部透明留白皆 0px 故 offsetY 校正值皆 0；非阻塞背景預載、失敗退回幾何造型；鞋底底部中心錨點＋橢圓影子、左移/瞄準左半自動水平翻轉結合 flipDefault、強化光暈/劍技光弧/受擊閃白/Boss 紅血氣場疊加保留；頭像框與小隊卡片裁切頭像縮圖；DV 面板鞋底紅點基準線開關。角色池 8 位中 AGIL_AXE 未供圖維持幾何，KLEIN_KATANA 對應 RED_SAMURAI、SILICA_TAMER 對應 BEAST_TAMER，第 9 層雙子共用 boss_f9）；舊存檔相容'},
+  {build:'Build 3-7',note:'十層地標貼圖自動掛載與 2.5D 貼模渲染（ASSET_CONFIG.LANDMARKS 註冊 lm_f1~lm_f10 透明 WebP、WebP 失敗自動試同名 PNG、雙失敗無縫退回幾何地標；非阻塞背景預載不卡 LINK START；第 1 層地標取代城鎮中央轉移門幾何繪製並保留 E 傳送，第 2~10 層矗立野外景觀核心點＋底座圓形碰撞；圖片底部正中央錨點、顯示寬 140~160px scale 可調、Y-Sorting 深度排序、角色在後方重疊時 0.35 半透明）；舊存檔相容'},
   {build:'Build 3-6',note:'第 4~10 層專屬場景（FLOOR_THEMES 十層主題表：fieldBgColor/tileMainColor/tileSubColor/wallColor/weatherEffect/地標；水都運河水波紋＋大理石窄橋＋浮動貢多拉、遺跡斷柱＋勇氣之旗祭壇、機關之城黃銅格柵＋旋轉金齒輪＋蒸汽管道、鬥技場沙漠競技圈＋武器架＋沙塵、冰雪凍原冰晶柱＋飄雪＋冰面滑行慣性、精靈聖壇金光脈＋黑白雙聖劍石碑、櫻花城朱紅大鳥居＋櫻花樹＋櫻花花瓣雨＋日式木紋拉門迷宮）；純 Canvas 程式化繪製零額外圖片，天氣粒子池上限回收；FIELD 全亮、DUNGEON 戰爭迷霧鐵則不變；舊存檔相容'},
   {build:'Build 3-5',note:'初始城鎮 16x16 座標與間距全面重排（中央轉移門 9,10、路燈移至四角 2,2/14,2/2,14/14,14、管理員 11.5,9.5、商店街希爾薇 4,3/巴爾特 8.5,3/克勞德 13,3.5、情報官 3,7.5、木樁 2.5,11.5 與 4,12.5，標籤零重疊）；視窗剔除 Margin 放寬 +350px 修復上方地板變黑；迷宮戰爭迷霧嚴格遮蔽未探索格所有物件（領主大門/火把/寶箱/地刺/怪物/名稱）；故事型多步驟主線（TALK_TO_NPC、1 層 4 步封弊者故事線、2~10 層前置對話劇情、3~5 句連續對白 Story Modal、[!]/[?]/[★] 跟隨當前步驟、舊存檔遷移不倒退、獎勵冪等）'},
  {build:'Build 3-4',note:'初始城鎮主城景觀（大理石廣場/暖磚商店街/攤位工坊/打鐵熔爐/訓練木樁/路燈花圃，管理員移至 10,6、移除擋鍛造師石柱）；野外三段景觀（回城傳送陣圓台路標/草原點綴/迷宮入口幽紫地窖大門）且城鎮與野外主畫面＋小地圖 100% 全亮、僅迷宮啟用戰爭迷霧；迷宮氛圍（暗灰石磚裂紋/壁掛火把/玄關撤退石階藍光燈柱/地刺陷阱走廊/寶藏室紅毯金邊寶箱 12% 擬態/領主青銅符文雙開大門鬼火火盆）；全檔案第一行版本標頭；舊存檔相容'},
@@ -226,7 +228,43 @@ export const ASSET_CONFIG={
  floors:{
   1:{floor:'./assets/tiles/tile_f1_floor.webp',wall:'./assets/tiles/wall_f1_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'起始草原石磚'},
   2:{floor:'./assets/tiles/tile_f2_floor.webp',wall:'./assets/tiles/wall_f2_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'峽谷岩層'},
-  3:{floor:'./assets/tiles/tile_f3_floor.webp',wall:'./assets/tiles/wall_f3_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'迷霧森林苔石'}}};
+  3:{floor:'./assets/tiles/tile_f3_floor.webp',wall:'./assets/tiles/wall_f3_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'迷霧森林苔石'}},
+ // 6-8（Build 3-7）十層專屬地標透明去背圖（160x200 RGBA）；預設 WebP，失敗自動試同名 PNG，雙失敗退回幾何地標
+ LANDMARKS:{
+  1:'./assets/landmarks/lm_f1.webp',2:'./assets/landmarks/lm_f2.webp',3:'./assets/landmarks/lm_f3.webp',4:'./assets/landmarks/lm_f4.webp',5:'./assets/landmarks/lm_f5.webp',
+  6:'./assets/landmarks/lm_f6.webp',7:'./assets/landmarks/lm_f7.webp',8:'./assets/landmarks/lm_f8.webp',9:'./assets/landmarks/lm_f9.webp',10:'./assets/landmarks/lm_f10.webp'},
+ // 6-9（Build 3-8）角色/領主精靈貼圖：PIL 實測底部透明留白皆 0px，offsetY 自動校正值皆 0；flipDefault 待實機朝向校正預設 false
+ CHARS:{
+  NOVICE:{src:'./assets/chars/char_novice.webp',scale:1.0,offsetY:0,flipDefault:false},
+  BLACK_SWORDSMAN:{src:'./assets/chars/char_black.webp',scale:1.0,offsetY:0,flipDefault:false},
+  FLASH_RAPIER:{src:'./assets/chars/char_rapier.webp',scale:1.0,offsetY:0,flipDefault:false},
+  DARK_ELF_KNIGHT:{src:'./assets/chars/char_darkelf.webp',scale:1.0,offsetY:0,flipDefault:false},
+  HEAVY_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false},
+  RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false},
+  BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false}},
+ BOSSES:{
+  1:{src:'./assets/bosses/boss_f1.webp',scale:1.0,offsetY:0,flipDefault:false},
+  2:{src:'./assets/bosses/boss_f2.webp',scale:1.0,offsetY:0,flipDefault:false},
+  3:{src:'./assets/bosses/boss_f3.webp',scale:1.0,offsetY:0,flipDefault:false},
+  4:{src:'./assets/bosses/boss_f4.webp',scale:1.0,offsetY:0,flipDefault:false},
+  5:{src:'./assets/bosses/boss_f5.webp',scale:1.0,offsetY:0,flipDefault:false},
+  6:{src:'./assets/bosses/boss_f6.webp',scale:1.0,offsetY:0,flipDefault:false},
+  7:{src:'./assets/bosses/boss_f7.webp',scale:1.0,offsetY:0,flipDefault:false},
+  8:{src:'./assets/bosses/boss_f8.webp',scale:1.0,offsetY:0,flipDefault:false},
+  9:{src:'./assets/bosses/boss_f9.webp',scale:1.0,offsetY:0,flipDefault:false},
+  10:{src:'./assets/bosses/boss_f10.webp',scale:1.0,offsetY:0,flipDefault:false}},
+ landmarkLayout:{
+  1:{scene:'TOWN',x:9,y:10,width:160,scale:1,collisionR:0.8,name:'城鎮中央轉移門',geometryKind:'portal'},
+  2:{scene:'FIELD',x:12,y:12,width:160,scale:0.925,collisionR:0.8,name:'峽谷雙斧圖騰柱',geometryKind:'canyonTotem'},
+  3:{scene:'FIELD',x:12,y:12,width:160,scale:0.95,collisionR:0.85,name:'迷惘森林精靈古樹',geometryKind:'elfTree'},
+  4:{scene:'FIELD',x:8,y:16,width:160,scale:0.9,collisionR:0.8,name:'水都貢多拉小船',geometryKind:'gondola'},
+  5:{scene:'FIELD',x:12,y:12,width:160,scale:0.9375,collisionR:0.8,name:'遺跡勇氣之旗祭壇',geometryKind:'flagAltar'},
+  6:{scene:'FIELD',x:12,y:12,width:160,scale:0.9375,collisionR:0.85,name:'機關蒸汽黃銅齒輪塔',geometryKind:'gearTower'},
+  7:{scene:'FIELD',x:12,y:12,width:160,scale:0.9,collisionR:0.8,name:'地下鬥技場武器架',geometryKind:'weaponRack'},
+  8:{scene:'FIELD',x:12,y:9,width:160,scale:0.875,collisionR:0.75,name:'冰雪水晶冰柱',geometryKind:'iceCrystal'},
+  9:{scene:'FIELD',x:12,y:12,width:160,scale:0.9375,collisionR:0.8,name:'精靈雙聖劍石碑',geometryKind:'twinSwords'},
+  10:{scene:'FIELD',x:5,y:5,width:160,scale:1,collisionR:0.85,name:'和風朱紅鳥居與櫻花樹',geometryKind:'torii'}}};
+export const LANDMARK_LAYOUT=ASSET_CONFIG.landmarkLayout;
 // 6-5：茅場晶彥世界觀開場白（NPC 介紹之前，紅框對話、鏡頭定格廣場中央、全程可跳過）
 export const KAYABA_OPENING_LINES=[
  '歡迎來到我的世界——浮游城艾恩葛朗特。這不是一場普通的遊戲，而是賭上性命的真實戰場。',
