@@ -1,7 +1,7 @@
-// === SAO-RPG | Version: Build 3-8 | File: ui.js ===
+// === SAO-RPG | Version: Build 4-0 | File: ui.js ===
 // js/systems/ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
 import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
-import { S, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../core/engine.js';
+import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../core/engine.js';
 import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv } from './gameplay.js';
 export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),img=SpriteAssets.getChar(id);if(!cfg||!img)return '';return '<img class="'+(cls||'charAvatarThumb')+'" src="'+cfg.src+'" alt="" aria-hidden="true">';}
 export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.banner='小隊編制所只能在城鎮使用（P或編隊鈕）';S.bannerT=2;return;}
@@ -21,6 +21,33 @@ export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.ban
  document.querySelectorAll('[data-partner]').forEach(b=>b.onclick=()=>{const id=b.dataset.partner||null;if(id&&id===S.player.leaderId){S.bannerColor=null;S.banner='同一角色不能同時為隊長與搭檔';S.bannerT=2;return;}S.player.partnerId=id;S.partner=null;S.player._partnerHp=null;S.player._partnerDown=false;syncPartner();save(true);openSquad();});
  document.querySelector('[data-close]').onclick=closePanel;}
 export function rarityOf(id){const it=ITEM_CONFIG[id];if(!it)return'white';if(it.price>=900)return'gold';if(it.price>=200||it.slot)return'blue';return'white';}
+// ===== 6-10（Build 3-9）背包/商店 SVG 向量圖示與稀有度光框四級 =====
+// 稀有度依既有 price/slot 推導（物品無 rarity 欄位）：傳說>=9000、稀有>=1800、精良>=200、普通其餘（訓練劍/布衣等低價裝備為普通）
+export function rarityTierOf(id){const it=ITEM_CONFIG[id];if(!it)return'common';
+ if(it.price>=9000)return'legend';if(it.price>=1800)return'rare';
+ if(it.price>=200)return'fine';return'common';}
+export const RARITY_TIER_NAME={common:'普通',fine:'精良',rare:'稀有',legend:'傳說'};
+export function itemIconKind(id){const it=ITEM_CONFIG[id]||{};
+ if(WEAPON_TYPE_OF[id])return WEAPON_TYPE_OF[id].toLowerCase();
+ if(it.slot==='ARMOR')return'armor';if(it.slot==='ACCESSORY')return'accessory';
+ if(/^POTION/.test(id))return'potion';if(/CRYSTAL/.test(id))return'crystal';
+ if(/^ORE_/.test(id))return'ore';if(id==='RAGOUT_RABBIT_MEAT')return'meat';
+ if(id==='PROTECT_STONE')return'crystal';return'material';}
+const _SVG_PATHS={
+ sword:'<path d="M6 26 L22 10 M22 10 l4-4 -1 5 M22 10 l-5 1 M9 19 l4 4 M7 25 l-2 2"/>',
+ rapier:'<path d="M7 25 L25 7 M25 7 l3-3 M10 22 a4.5 4.5 0 1 0 4 4 M7 25 l-2 2"/>',
+ axe:'<path d="M9 27 L23 9 M23 9 q7 1 6 8 q-5-3-9-2 M23 9 q-1-5 4-6 q1 5-4 6"/>',
+ katana:'<path d="M5 27 Q18 18 27 5 M27 5 l1-2 M9 21 l3 3 M6 26 l-2 2"/>',
+ armor:'<path d="M16 4 l9 3 v8 q0 9-9 13 q-9-4-9-13 V7 Z M16 9 v13"/>',
+ accessory:'<circle cx="16" cy="19" r="8"/><path d="M11 11 L16 4 L21 11 L16 14 Z"/>',
+ potion:'<path d="M13 5 h6 M14 5 v6 l-5 8 a7 7 0 0 0 14 0 l-5-8 V5 M10 20 q6-3 12 0"/>',
+ crystal:'<path d="M16 3 L25 13 L16 29 L7 13 Z M7 13 h18 M16 3 l-4 10 4 16 4-16"/>',
+ ore:'<path d="M6 24 L11 10 L21 7 L27 17 L23 25 Z M11 10 l6 7 10 0 M17 17 l-2 8"/>',
+ meat:'<path d="M10 22 a8 8 0 1 1 9-11 l6 6 M25 17 l3 3 M28 20 a2.5 2.5 0 1 1-3-3"/>',
+ material:'<path d="M9 12 q7-6 14 0 l2 14 q-9 4-18 0 Z M9 12 q7 4 14 0"/>'};
+export function itemIconHtml(id){const tier=rarityTierOf(id),kind=itemIconKind(id);
+ return '<span class="itemIcon rarity-'+tier+'" title="'+RARITY_TIER_NAME[tier]+'" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(_SVG_PATHS[kind]||_SVG_PATHS.material)+'</svg></span>';}
+
 // 補丁六：系統頻道（Chat/Event Log）＋ DOM HUD 更新（只讀狀態，不改玩法/數值/存檔）
 export const _logSeen={};
 export const chatFilter={npc:true,monster:true,system:true};
@@ -54,7 +81,7 @@ export function showPanel(html){S.paused=true;const o=document.getElementById('o
  document.getElementById('panel').innerHTML=html;}
 export function closePanel(){if(S.player.dead)return;S.paused=false;document.getElementById('overlay').style.display='none';}
 export function shopStockHtml(cfg,after){let h='';for(const e of cfg.itemsForSale){const it=ITEM_CONFIG[e.itemId],locked=S.player.unlocked<e.unlockFloor,equipped=it.slot&&S.player.equip[it.slot]===e.itemId;
-  h+='<button data-buy="'+e.itemId+'"'+(equipped||locked?' disabled style="opacity:.5"':'')+'>'+it.name+(equipped?'（已裝備）':locked?'（第 '+e.unlockFloor+' 層解鎖）':'')+' — '+it.price+' Col'+(it.atk?'（ATK '+it.atk+'）':'')+(it.def?'（DEF '+it.def+'）':'')+(S.player.bag[e.itemId]?' 持有 x'+S.player.bag[e.itemId]:'')+'</button>';}return h;}
+  h+='<button data-buy="'+e.itemId+'"'+(equipped||locked?' disabled style="opacity:.5"':'')+'>'+itemIconHtml(e.itemId)+it.name+(equipped?'（已裝備）':locked?'（第 '+e.unlockFloor+' 層解鎖）':'')+' — '+it.price+' Col'+(it.atk?'（ATK '+it.atk+'）':'')+(it.def?'（DEF '+it.def+'）':'')+(S.player.bag[e.itemId]?' 持有 x'+S.player.bag[e.itemId]:'')+'</button>';}return h;}
 export function bindShopButtons(after){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy,after));
  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell,after));
  document.querySelectorAll('[data-alchemy]').forEach(b=>b.onclick=()=>alchemy(+b.dataset.alchemy));
@@ -63,11 +90,11 @@ export function bindShopButtons(after){document.querySelectorAll('[data-buy]').f
  const c=document.querySelector('[data-close]');if(c)c.onclick=closePanel;}
 export function openItemShop(tab){tab=tab||'buy';const cfg=SHOP_CONFIG.ITEM_SHOP;let h='<h2>'+cfg.npc+' — '+cfg.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="itemBuy">購買</button><button data-tab="alchemy">素材煉金</button>';
  if(tab==='buy')h+=shopStockHtml(cfg);
- else for(let i=0;i<cfg.alchemyRecipes.length;i++){const r=cfg.alchemyRecipes[i];h+='<button data-alchemy="'+i+'">煉金：'+ITEM_CONFIG[r.reqMat].name+' x'+r.reqCount+'（持有 '+(S.player.bag[r.reqMat]||0)+'）+ '+r.colCost+' Col → '+ITEM_CONFIG[r.outputItemId].name+' x'+r.outputCount+'</button>';}
+ else for(let i=0;i<cfg.alchemyRecipes.length;i++){const r=cfg.alchemyRecipes[i];h+='<button data-alchemy="'+i+'">'+itemIconHtml(r.outputItemId)+'煉金：'+ITEM_CONFIG[r.reqMat].name+' x'+r.reqCount+'（持有 '+(S.player.bag[r.reqMat]||0)+'）+ '+r.colCost+' Col → '+ITEM_CONFIG[r.outputItemId].name+' x'+r.outputCount+'</button>';}
  h+='<button data-close="1">離開</button>';showPanel(h);bindShopButtons(()=>openItemShop(tab));}
 export function openEquipShop(tab){tab=tab||'buy';const cfg=SHOP_CONFIG.EQUIP_SHOP;let h='<h2>'+cfg.npc+' — '+cfg.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="equipBuy">購買裝備</button><button data-tab="sell">出售道具</button>';
  if(tab==='buy')h+=shopStockHtml(cfg);
- else{h+='<h3>出售（素材半價，S級雜燴兔肉 2,000 Col 全價）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&S.player.bag[id]>0){any=true;h+='<button data-sell="'+id+'">賣 '+it.name+' x'+S.player.bag[id]+'（'+(it.sellPrice||Math.floor(it.price/2))+' Col/個）</button>';}}if(!any)h+='<p>背包沒有可出售的物品</p>';}
+ else{h+='<h3>出售（素材半價，S級雜燴兔肉 2,000 Col 全價）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&S.player.bag[id]>0){any=true;h+='<button data-sell="'+id+'">'+itemIconHtml(id)+'賣 '+it.name+' x'+S.player.bag[id]+'（'+(it.sellPrice||Math.floor(it.price/2))+' Col/個）</button>';}}if(!any)h+='<p>背包沒有可出售的物品</p>';}
  h+='<button data-close="1">離開</button>';showPanel(h);bindShopButtons(()=>openEquipShop(tab));}
 export function openShop(){openItemShop('buy');}
 export function openGate(){let h='<h2>轉移門管理員 — 轉移門廣場</h2><p>選擇樓層（已解鎖至第 '+S.player.unlocked+' 層；1~10 層完整開放）</p>';
@@ -82,8 +109,8 @@ export function requestFloor(f){if(!FLOOR_CONFIG[f]||f<1||f>CONFIG.MAX_FLOOR){S.
  enterScene('FIELD',f);return true;}
 export function confirmMeat(){if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){S.bannerColor=null;S.banner='沒有S級雜燴兔肉';S.bannerT=2;return;}showPanel('<h2>S級雜燴兔肉</h2><p>確定要直接食用（永久 HP+50）嗎？若想換取 2000 Col 請前往城鎮商店出售區出售</p><button id="eatMeat">確定食用</button><button id="cancelMeat">取消</button>');document.getElementById('eatMeat').onclick=()=>{if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){closePanel();return;}addItem('RAGOUT_RABBIT_MEAT',-1);S.player.permHp=Math.min(5000,(S.player.permHp||0)+50);S.player.hp=Math.min(maxHp(),S.player.hp+50);S.bannerColor=null;S.banner='食用S級雜燴兔肉：最大HP永久+50';S.bannerT=3;save(true);closePanel();};document.getElementById('cancelMeat').onclick=closePanel;}
 export function openBag(){let h='<h2>背包 / 裝備</h2><p>Lv'+S.player.level+' HP '+Math.ceil(S.player.hp)+'/'+maxHp()+' ATK '+playerAtk()+' DEF '+playerDef()+' 柯爾 '+S.player.col+'</p>';
- for(const slot of['WEAPON','ARMOR','ACCESSORY'])h+='<p>'+({WEAPON:'武器',ARMOR:'防具',ACCESSORY:'飾品'})[slot]+'：'+(S.player.equip[slot]?ITEM_CONFIG[S.player.equip[slot]].name:'（無）')+'</p>';
- for(const id in S.player.bag){if(S.player.bag[id]>0){const it=ITEM_CONFIG[id];h+='<button data-eq="'+id+'">'+it.name+' x'+S.player.bag[id]+(it.slot?'（點擊裝備'+(WEAPON_TYPE_OF[id]?' '+WEAPON_TYPES[WEAPON_TYPE_OF[id]].name:'')+'）':id==='RAGOUT_RABBIT_MEAT'?'（點擊食用：永久HP+50；或商店賣2000）':'')+'</button>';}}
+ for(const slot of['WEAPON','ARMOR','ACCESSORY'])h+='<p>'+({WEAPON:'武器',ARMOR:'防具',ACCESSORY:'飾品'})[slot]+'：'+(S.player.equip[slot]?itemIconHtml(S.player.equip[slot])+ITEM_CONFIG[S.player.equip[slot]].name:'（無）')+'</p>';
+ for(const id in S.player.bag){if(S.player.bag[id]>0){const it=ITEM_CONFIG[id];h+='<button data-eq="'+id+'">'+itemIconHtml(id)+it.name+' x'+S.player.bag[id]+(it.slot?'（點擊裝備'+(WEAPON_TYPE_OF[id]?' '+WEAPON_TYPES[WEAPON_TYPE_OF[id]].name:'')+'）':id==='RAGOUT_RABBIT_MEAT'?'（點擊食用：永久HP+50；或商店賣2000）':'')+'</button>';}}
  h+='<p>快捷鍵：1 藥水／2 解毒水晶／3 轉移水晶（Boss房禁用）／C 配點／E 互動／B 背包</p><button data-close="1">關閉</button>';showPanel(h);
  document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const it=ITEM_CONFIG[b.dataset.eq];
   if(it.id==='POTION_HP_SMALL'){closePanel();usePotion();return;}
@@ -102,7 +129,7 @@ export function openStats(){const st=S.player.stats,cs=getComputedStats();
  document.querySelector('[data-close]').onclick=closePanel;}
 export function upgradeTier(nextLv){return UPGRADE_CONFIG.tiers.find(x=>nextLv>=x.minLv&&nextLv<=x.maxLv);}
 export function openForge(tab){tab=tab||'upgrade';const wid=S.player.equip.WEAPON,lv=weaponUpgradeLv(),tier=upgradeTier(lv+1);
- if(tab==='salvage'){let h2='<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&S.player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">拆解 '+it.name+' x'+S.player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
+ if(tab==='salvage'){let h2='<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&S.player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">'+itemIconHtml(id)+'拆解 '+it.name+' x'+S.player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
  let h='<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button>'+(window._forgeMsg?'<p class="gold">'+window._forgeMsg+'</p>':'')+'<p>材料來源：野豬獠牙（1層野豬）、精鋼礦（2層）、秘銀結晶（3層起）；一般武器上限 +10，聖潔細劍上限 +15</p><p>'+(wid?ITEM_CONFIG[wid].name:'（無武器）')+' +'+lv+'（攻擊 '+playerAtk()+'）</p>';
  if(!wid||lv>=weaponMaxUpgradeLv(wid))h+='<p>已達最高強化（+'+(wid?weaponMaxUpgradeLv(wid):10)+'）或無武器</p>';
  else h+='<p>下一級 +'+(lv+1)+'：成功率 '+Math.round(tier.successRate*100)+'%／'+tier.colCost+' 柯爾／'+ITEM_CONFIG[tier.reqMat].name+' x'+tier.matCount+'（持有 '+(S.player.bag[tier.reqMat]||0)+'）'+(tier.successRate<1?(tier.noDowngrade?'，失敗不降級':'，失敗倒扣1級'):'')+'</p><label><input type="checkbox" id="useProtect"'+((S.player.bag.PROTECT_STONE||0)<=0?' disabled':'')+'> 使用鍛造保護石（持有 '+(S.player.bag.PROTECT_STONE||0)+'，失敗不降級'+((S.player.bag.PROTECT_STONE||0)<=0?'，無保護石不可勾選':'')+'）</label><button id="doUpgrade">強化</button>';
@@ -121,7 +148,8 @@ export function syncSwitchBox(){const set=(id,v)=>{const el=document.getElementB
 export function applyChatExpanded(){document.getElementById('chatLog').classList.toggle('collapsed',!S.isChatExpanded);const box=document.getElementById('chatLines');box.scrollTop=box.scrollHeight;syncSwitchBox();}
 export const _swBind=(id,fn)=>document.getElementById(id).addEventListener('click',e=>{e.stopPropagation();e.preventDefault();fn();syncSwitchBox();e.currentTarget.blur();});
 export function syncMenuDot(){const md=document.getElementById('menuDot');if(md)md.style.display=(S.player.freePoints||0)>0?'block':'none';}
-export function toggleSaoMenu(force){S.saoMenuOpen=force!==undefined?!!force:!S.saoMenuOpen;document.getElementById('saoMenu').classList.toggle('open',S.saoMenuOpen);if(S.saoMenuOpen){syncMenuDot();syncSaoMenuLocks();}return S.saoMenuOpen;}
+export function syncSoundMenuItem(){const b=document.getElementById('menuSound');if(b)b.textContent=SoundSynth.enabled?'🔊 系統音效：開啟':'🔇 系統音效：靜音';return SoundSynth.enabled;}
+export function toggleSaoMenu(force){S.saoMenuOpen=force!==undefined?!!force:!S.saoMenuOpen;document.getElementById('saoMenu').classList.toggle('open',S.saoMenuOpen);if(S.saoMenuOpen){syncMenuDot();syncSaoMenuLocks();syncSoundMenuItem();}return S.saoMenuOpen;}
 export function closeSaoMenu(){if(S.saoMenuOpen)toggleSaoMenu(false);}
 export function openRename(){showPanel('<h2>✏️ 修改角色代號</h2><p>原創主角（NOVICE）代號，1~10 字</p><input id="renameInput" maxlength="10"><button id="renameOk">確認修改</button><button data-close="1">取消</button>');
  const inp=document.getElementById('renameInput');inp.value=S.player.playerName||'無名攻略者';
@@ -291,7 +319,9 @@ _swBind('swSystem',()=>{chatFilter.system=!chatFilter.system;});
 syncSwitchBox();
 logMsg('system','歡迎來到艾恩葛朗特。點左上頭像展開 SAO 系統選單（'+VERSION_INFO.label+'），右側直排是消耗品，下方是世界／系統頻道。');
 document.addEventListener('pointerdown',e=>{if(!S.saoMenuOpen)return;const m=document.getElementById('saoMenu'),av=document.getElementById('avatarBtn');if(m.contains(e.target)||av.contains(e.target))return;closeSaoMenu();},true);
-document.querySelectorAll('#saoMenu button[data-menu]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();b.blur();const a=b.dataset.menu;closeSaoMenu();
+document.querySelectorAll('#saoMenu button[data-menu]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();b.blur();const a=b.dataset.menu;
+ if(a==='sound'){const on=SoundSynth.toggle();syncSoundMenuItem();if(on)SoundSynth.playUiClick();return;}
+ SoundSynth.playUiClick();closeSaoMenu();
  if(a==='bag'&&!S.player.dead)openBag();
  if(a==='stats'&&!S.player.dead)openStats();
  if(a==='squad'&&!S.player.dead)openSquad();

@@ -1,7 +1,7 @@
-// === SAO-RPG | Version: Build 3-8 | File: gameplay.js ===
+// === SAO-RPG | Version: Build 4-0 | File: gameplay.js ===
 // js/systems/gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SPEED_MULT, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
-import { S, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from '../core/engine.js';
+import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from '../core/engine.js';
 import { closePanel, ensureSprintButton, showLocationWatermark, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openShop, openSquad, rarityOf, requestFloor, showIntroWarning, startKayabaGuide, showPanel, syncSaoMenuLocks, upgradeTier, openStoryModal, updatePatch6UI } from './ui.js';
 export function vfxForSkill(slot){const wt=WEAPON_TYPE_OF[S.player.equip.WEAPON]||'SWORD';return VFX_CONFIG.SKILL_VFX[VFX_SKILL_OF[wt][slot-1]];}
 export function spawnSkillVfx(cfg){if(!cfg)return;S.player._vfxCfg=cfg;S.vfxFx.push({x:S.player.x,y:S.player.y,face:S.player.face,cfg,t:0,dur:0.38});if(S.vfxFx.length>24)S.vfxFx.shift();}
@@ -23,7 +23,7 @@ export function trySwitch(){const rej=m=>{S.bannerColor=null;S.banner=m;S.banner
  if((S.player.switchCd||0)>0)return rej('Switch冷卻中 '+S.player.switchCd.toFixed(1)+'秒');
  if(S.player.stun>0||S.player.state!=='idle')return rej('目前狀態無法Switch');
  if(!walkable(S.partner.x,S.partner.y)||!walkable(S.player.x,S.player.y)||!hasLOS(S.player,S.partner))return rej('Switch失敗：目標位置不可站立或隔牆');
- S.player.switchCd=12;const px=S.player.x,py=S.player.y;S.player.x=S.partner.x;S.player.y=S.partner.y;S.partner.x=px;S.partner.y=py;
+ S.player.switchCd=12;SoundSynth.playSwitch();const px=S.player.x,py=S.player.y;S.player.x=S.partner.x;S.player.y=S.partner.y;S.partner.x=px;S.partner.y=py;
  S.player.iframes=Math.max(S.player.iframes,1.2);S.partner.iframes=1.2;S.player.swing=0.4;S.player.swingKind='skill2';
  const c=CHARACTER_ROSTER[S.partner.id],sk=c.switchSkill;S.switchFlashT=VFX_CONFIG.SYSTEM_VFX.SWITCH_FLASH.duration;floater(S.player,'SWITCH!! '+sk.name,VFX_CONFIG.SYSTEM_VFX.SWITCH_FLASH.color);floater(S.partner,'✦','#ffd76a');S.bannerColor=null;S.banner='SWITCH! '+c.name+' '+sk.name;S.bannerT=2.5;
  for(const m of[...S.monsters])if(m.hp>0&&dist(S.partner,m)<=2.6&&hasLOS(S.partner,m))hitMonster(m,Math.round(playerAtk()*sk.mult*0.38),true,0.3);
@@ -37,7 +37,7 @@ export function tryUlt(keyboard){const rej=m=>{S.bannerColor=null;S.banner=m;S.b
  if(S.player.dead||S.paused)return false;
  if((S.player.ultCd||0)>0)return rej('奧義冷卻中 '+S.player.ultCd.toFixed(1)+'秒');
  if(S.player.stun>0||S.player.state!=='idle')return rej('目前狀態無法施放奧義');
- const u0=leader().ult;const u=(S.player.leaderId==='BLACK_SWORDSMAN'&&S.player.dualBlades)?Object.assign({},u0,{hits:12,name:'雙刀流奧義．星光連流擊'}):u0;S.player.ultCd=u.cd;if(keyboard)aimNearest();spawnSkillVfx(VFX_CONFIG.SKILL_VFX[VFX_ULT_OF[S.player.leaderId]||'ULT_STARBURST_STREAM']);S.player.swing=0.4;S.player.swingKind='skill2';S.player.state='sonicStun';S.player.t=getComputedStats().recovery;
+ const u0=leader().ult;const u=(S.player.leaderId==='BLACK_SWORDSMAN'&&S.player.dualBlades)?Object.assign({},u0,{hits:12,name:'雙刀流奧義．星光連流擊'}):u0;S.player.ultCd=u.cd;SoundSynth.playSkill();if(keyboard)aimNearest();spawnSkillVfx(VFX_CONFIG.SKILL_VFX[VFX_ULT_OF[S.player.leaderId]||'ULT_STARBURST_STREAM']);S.player.swing=0.4;S.player.swingKind='skill2';S.player.state='sonicStun';S.player.t=getComputedStats().recovery;
  floater(S.player,u.name+'!','#ffd76a');let hitAny=false;
  for(let h=0;h<u.hits;h++)for(const m of[...S.monsters])if(m.hp>0&&dist(S.player,m)<=u.range+1e-9&&hasLOS(S.player,m)&&angDiff(Math.atan2(m.y-S.player.y,m.x-S.player.x),S.player.face)<=u.angle+1e-9){
   hitAny=true;hitMonster(m,Math.round(playerAtk()*u.mult*(u.crit?1.5:1)),true,h===u.hits-1?weaponType().knockback:0,!!u.crit,h===u.hits-1);if(u.stun&&!m.isBoss)m.stunT=Math.max(m.stunT||0,u.stun);}
@@ -113,7 +113,7 @@ export function playerAtk(){return getComputedStats().atk;}
 export function critRate(){return getComputedStats().crit;}
 export function playerDef(){return getComputedStats().def;}
 export function addItem(id,n){S.player.bag[id]=(S.player.bag[id]||0)+(n||1);}
-export function gainExp(n){logMsg('system','獲得經驗值 +'+n);S.player.exp+=n;let need=100*S.player.level;while(S.player.exp>=need){S.player.exp-=need;S.player.level++;S.player.freePoints=(S.player.freePoints||0)+3;S.player.hp=maxHp();floater(S.player,'LEVEL UP! Lv'+S.player.level+' 自由點+3（C配點）','#ffd76a');S.bannerColor=null;S.banner='升級！獲得3點自由屬性點，按C配點';S.bannerT=3;logMsg('system','升級！Lv'+S.player.level+'，獲得 3 點自由屬性點（點頭像或按 C 配點）');need=100*S.player.level;}}
+export function gainExp(n){logMsg('system','獲得經驗值 +'+n);S.player.exp+=n;let need=100*S.player.level;while(S.player.exp>=need){S.player.exp-=need;S.player.level++;SoundSynth.playLevelUp();S.player.freePoints=(S.player.freePoints||0)+3;S.player.hp=maxHp();floater(S.player,'LEVEL UP! Lv'+S.player.level+' 自由點+3（C配點）','#ffd76a');S.bannerColor=null;S.banner='升級！獲得3點自由屬性點，按C配點';S.bannerT=3;logMsg('system','升級！Lv'+S.player.level+'，獲得 3 點自由屬性點（點頭像或按 C 配點）');need=100*S.player.level;}}
 export function floater(e,text,color){const n=S.floaters.filter(f=>Math.abs(f.x-e.x)<.1&&Math.abs(f.y-e.y)<.1).length;S.floaters.push({x:e.x,y:e.y,z:1.6+n*1.1,text,color:color||'#fff',t:0});}
 export function makeMonster(cfg,x,y){return{cfg,x,y,home:{x,y},hp:cfg.stats.maxHp,state:'roam',t:Math.random()*2,tx:x,ty:y,cd:0,cds:{},windup:null,face:0,z:0,flash:0,stunT:0,enraged:false,charge:null};}
 export function genMaze(seed){const rnd=mulberry(seed),W2=37,H2=37,g=Array.from({length:H2},()=>Array(W2).fill(1)),rooms=[];
@@ -182,7 +182,7 @@ export function dungeonTraps(m){const T=SCENE_CONFIG.dungeon.trap,cands=[];
 // 訓練木樁受擊：真實傷害數字＋搖晃，HP 永遠不死、不給經驗/掉落、不計任務/擊殺
 export function hitDummy(d,dmg,isSkill){const crit=Math.random()<critRate();
  const real=Math.max(1,Math.round(dmg*(crit?(S.player.equip.WEAPON==='WPN_KNIGHT_RAPIER'?1.75:1.5):1)));
- d.hp=Infinity;d.wobbleT=0.45;d.hits=(d.hits||0)+1;d.lastDamage=real;d.totalDamage=(d.totalDamage||0)+real;
+ d.hp=Infinity;SoundSynth.playHit(crit);d.wobbleT=0.45;d.hits=(d.hits||0)+1;d.lastDamage=real;d.totalDamage=(d.totalDamage||0)+real;
  if(crit)floater(d,'暴擊!','#ffd76a');
  floater(d,'-'+real,isSkill?'#7bc4ff':'#fff');return real;}
 export function dummiesInArc(range,angle){return (S.map.props||[]).filter(q=>q.kind==='dummy'&&dist(S.player,q)<=range+1e-9&&hasLOS(S.player,q)&&angDiff(Math.atan2(q.y-S.player.y,q.x-S.player.x),S.player.face)<=angle+1e-9);}
@@ -231,7 +231,7 @@ export function enterScene(scene,floor,opts){const _prevScene=S.player.scene;if(
  else if(scene==='BOSS'){if(!BOSS_CONFIG[S.player.floor]){S.bannerColor=null;S.banner='第 '+S.player.floor+' 層領主不存在（1~10 層）';S.bannerT=3;enterScene('TOWN',Math.min(S.player.floor,CONFIG.PLAYABLE_FLOOR));return;}S.map={w:18,h:18,walls:null,pillars:[{x:5,y:5},{x:13,y:5},{x:5,y:13},{x:13,y:13}],decor:[],traps:[],landmarks:[],props:[]};
   S.player.x=9;S.player.y=15;const _bcfg=BOSS_CONFIG[S.player.floor];const b=makeMonster(_bcfg,7.5,6);b.isBoss=true;S.monsters=[b];
   if(_bcfg.twin){const b2=makeMonster(_bcfg.twin,10.5,6);b2.isBoss=true;S.monsters.push(b2);}
-  S.bannerColor=null;S.banner=_bcfg.twin?(_bcfg.name+' 與 '+_bcfg.twin.name+' — 雙子領主：須在 10 秒內先後擊殺，否則互復活！'):(_bcfg.name+' — '+_bcfg.title);S.bannerT=3.5;
+  S.bannerColor=null;S.banner=_bcfg.twin?(_bcfg.name+' 與 '+_bcfg.twin.name+' — 雙子領主：須在 10 秒內先後擊殺，否則互復活！'):(_bcfg.name+' — '+_bcfg.title);S.bannerT=3.5;SoundSynth.playBossWarning();
   if(S.player.partnerId){for(const b2 of S.monsters){b2.hp=Math.round(b2.hp*(({1:1.2,2:1.35,3:1.7,4:1.8,5:2.0,6:2.0,7:2.0,8:2.0,9:1.6,10:2.0})[S.player.floor]||1.5));b2.cfg=JSON.parse(JSON.stringify(b2.cfg));b2.cfg.stats.maxHp=b2.hp;}}}
  syncPartner();if(S.partner){S.partner.x=S.player.x+1;S.partner.y=S.player.y;
   if(!walkable(S.partner.x,S.partner.y)){let placed=false;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]){if(walkable(S.player.x+dx,S.player.y+dy)){S.partner.x=S.player.x+dx;S.partner.y=S.player.y+dy;placed=true;break;}}if(!placed){S.partner.x=S.player.x;S.partner.y=S.player.y;}}
@@ -355,7 +355,7 @@ export function killMonster(m){S.player.kills++;const cfg=m.cfg;questOnKill(cfg.
 export function hitMonster(m,dmg,isSonic,kb,noCrit,finalHit){if(m.hp<=0)return;if(m.isBoss&&!noCrit)S.player._lastBossHit=S.time;let real=m.isRabbit?(isSonic?999:1):dmg,critHit=false;if(!noCrit&&!m.isRabbit&&Math.random()<critRate()){critHit=true;real=Math.round(real*(S.player.equip.WEAPON==='WPN_KNIGHT_RAPIER'?1.75:1.5));floater(m,'暴擊!','#ffd76a');}
  if(m.cfg.passive&&m.cfg.passive.ghostReduction&&!isSonic)real=Math.max(1,Math.round(real*(1-m.cfg.passive.ghostReduction)));
  if(m.cfg.passive&&m.cfg.passive.frontBlockReduction&&!isSonic&&angDiff(Math.atan2(S.player.y-m.y,S.player.x-m.x),m.face)<Math.PI/4)real=Math.round(dmg*(1-m.cfg.passive.frontBlockReduction));
- m.hp-=real;m.flash=0.1;if(finalHit||critHit||isSonic){const _vc2=S.player._vfxCfg;S.hitstopT=Math.max(S.hitstopT,isSonic&&_vc2?_vc2.hitstopSec:0.04);S.shake=Math.max(S.shake,isSonic&&_vc2?Math.min(0.3,_vc2.shakeIntensity/50):0.12);}floater(m,'-'+real,isSonic?'#7bc4ff':'#fff');
+ m.hp-=real;m.flash=0.1;SoundSynth.playHit(critHit);if(finalHit||critHit||isSonic){const _vc2=S.player._vfxCfg;S.hitstopT=Math.max(S.hitstopT,isSonic&&_vc2?_vc2.hitstopSec:0.04);S.shake=Math.max(S.shake,isSonic&&_vc2?Math.min(0.3,_vc2.shakeIntensity/50):0.12);}floater(m,'-'+real,isSonic?'#7bc4ff':'#fff');
  if(!m.isBoss){const a=Math.atan2(m.y-S.player.y,m.x-S.player.x);const k=kb==null?Math.max(0.08,weaponType().knockback):kb;moveEntity(m,Math.cos(a)*k,Math.sin(a)*k);}
  if(m.hp<=0)killMonster(m);
  else if(m.isBoss&&!m.enraged&&m.hp<=m.cfg.stats.maxHp*0.25){m.enraged=true;S.bannerColor=null;S.banner=m.cfg.enrage.bannerText;S.bannerT=3.5;S.shake=0.5;}}
@@ -410,14 +410,14 @@ export function updateMonster(m,dt){if(m.hp<=0)return;m.flash=Math.max(0,m.flash
   const dd=Math.hypot(m.tx-m.x,m.ty-m.y);if(dd>0.2){m.face=Math.atan2(m.ty-m.y,m.tx-m.x);
    moveEntity(m,Math.cos(m.face)*m.cfg.stats.moveSpeed*SPEED_MULT*0.4*dt,Math.sin(m.face)*m.cfg.stats.moveSpeed*SPEED_MULT*0.4*dt);}}}
 export function tryDodge(){if(S.paused||S.player.dead)return;if(S.player.dodgeCd>0||S.player.state!=='idle'||S.player.stun>0)return;
- S.player.state='dodge';spawnSkillVfx({trailColor:VFX_CONFIG.SYSTEM_VFX.DODGE_AFTERIMAGE.color,coreColor:'#00E5FF',hitstopSec:0.04,shakeIntensity:6});S.player.t=0.22;S.player.iframes=0.3;S.player.dodgeCd=0.9;
+ S.player.state='dodge';SoundSynth.playDodge();spawnSkillVfx({trailColor:VFX_CONFIG.SYSTEM_VFX.DODGE_AFTERIMAGE.color,coreColor:'#00E5FF',hitstopSec:0.04,shakeIntensity:6});S.player.t=0.22;S.player.iframes=0.3;S.player.dodgeCd=0.9;
  let dx=((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0)+joyVec.x,dy=((keys['s']||keys['arrowdown'])?1:0)-((keys['w']||keys['arrowup'])?1:0)+joyVec.y;
  if(!dx&&!dy){dx=Math.cos(S.player.face);dy=Math.sin(S.player.face);const iso0={x:dx,y:dy};S.player.dodgeDir=iso0;return;}
  const iso=screenToWorld(dx,dy*2),l=Math.hypot(iso.x,iso.y)||1;S.player.dodgeDir={x:iso.x/l,y:iso.y/l};}
-export function trySprint(){if(S.paused||S.player.dead)return false;if((S.player.sprintCd||0)>0||S.player.stun>0)return false;S.player.sprintT=1.0;S.player.sprintCd=3.0;floater(S.player,'疾跑!','#4dd0e1');return true;}
+export function trySprint(){if(S.paused||S.player.dead)return false;if((S.player.sprintCd||0)>0||S.player.stun>0)return false;S.player.sprintT=1.0;S.player.sprintCd=3.0;SoundSynth.playDodge();floater(S.player,'疾跑!','#4dd0e1');return true;}
 export function aimNearest(){let best=null,bd=3.5;for(const m of S.monsters){if(m.hp<=0||!hasLOS(S.player,m))continue;const d=dist(S.player,m);if(d<=bd){bd=d;best=m;}}if(!best)for(const q of(S.map.props||[])){if(q.kind!=='dummy')continue;const d=dist(S.player,q);if(d<=bd){bd=d;best=q;}}if(best)S.player.face=Math.atan2(best.y-S.player.y,best.x-S.player.x);return best;}
 export function tryAttack(keyboard){if(S.player.atkCd>0||S.player.state!=='idle'||S.player.stun>0)return;
- const wt=weaponType();S.player.atkCd=wt.atkCd;if(keyboard)aimNearest();else{const mw=mouseWorld();S.player.face=Math.atan2(mw.y-S.player.y,mw.x-S.player.x);}S.player.swing=0.18;S.player.swingKind='atk';
+ const wt=weaponType();S.player.atkCd=wt.atkCd;SoundSynth.playSlash();if(keyboard)aimNearest();else{const mw=mouseWorld();S.player.face=Math.atan2(mw.y-S.player.y,mw.x-S.player.x);}S.player.swing=0.18;S.player.swingKind='atk';
  for(const m of[...S.monsters]){if(m.hp>0&&dist(S.player,m)<=wt.range+1e-9&&hasLOS(S.player,m)&&angDiff(Math.atan2(m.y-S.player.y,m.x-S.player.x),S.player.face)<=wt.angle+1e-9){
   hitMonster(m,Math.round(playerAtk()*(wt.normalCoef||1)),false);
   if(S.player.leaderId==='FLASH_RAPIER'&&m.hp>0&&Math.random()<0.20)hitMonster(m,Math.round(playerAtk()*0.5),false);}}
@@ -425,9 +425,9 @@ export function tryAttack(keyboard){if(S.player.atkCd>0||S.player.state!=='idle'
   if(S.player.leaderId==='FLASH_RAPIER'&&Math.random()<0.20)hitDummy(d,Math.round(playerAtk()*0.5),false);}}
 export function trySonic(keyboard){if(S.player.state!=='idle'||S.player.stun>0||(S.player.skill1Cd||0)>0)return;S.player.skill1Cd=weaponType().skill1.cd;
  if(keyboard)aimNearest();else{const mw=mouseWorld();S.player.face=Math.atan2(mw.y-S.player.y,mw.x-S.player.x);}
- S.player.swingKind='atk';spawnSkillVfx(vfxForSkill(1));S.player.state='sonicWindup';S.player.t=weaponType().skill1.windup;S.player.sonicHits=new Set();}
+ S.player.swingKind='atk';SoundSynth.playSkill();spawnSkillVfx(vfxForSkill(1));S.player.state='sonicWindup';S.player.t=weaponType().skill1.windup;S.player.sonicHits=new Set();}
 export function trySkill2(keyboard){if(S.player.state!=='idle'||S.player.stun>0||(S.player.skill2Cd||0)>0)return false;
- const sk=weaponType().skill2;S.player.skill2Cd=sk.cd;if(keyboard)aimNearest();spawnSkillVfx(vfxForSkill(2));S.player.swing=0.3;S.player.swingKind='skill2';S.player.state='sonicStun';S.player.t=getComputedStats().recovery;
+ const sk=weaponType().skill2;S.player.skill2Cd=sk.cd;SoundSynth.playSkill();if(keyboard)aimNearest();spawnSkillVfx(vfxForSkill(2));S.player.swing=0.3;S.player.swingKind='skill2';S.player.state='sonicStun';S.player.t=getComputedStats().recovery;
  floater(S.player,sk.name+'!','#ffd76a');
  for(let h=0;h<sk.hits;h++)for(const m of[...S.monsters]){if(m.hp>0&&dist(S.player,m)<=sk.range+1e-9&&hasLOS(S.player,m)&&angDiff(Math.atan2(m.y-S.player.y,m.x-S.player.x),S.player.face)<=sk.angle+1e-9){
   hitMonster(m,Math.round(playerAtk()*sk.mult),true,h===sk.hits-1?weaponType().knockback:0,false,h===sk.hits-1);if(sk.stun&&!m.isBoss)m.stunT=Math.max(m.stunT||0,sk.stun);}}
@@ -570,7 +570,7 @@ export function updateQuestMarkers(){if(!S.map||!S.map.props)return;ensureQuestS
   if(tgt&&p.kind===tgt.kind&&S.player.scene===tgt.scene&&S.player.floor===q.floor)p.questMark=tgt.mark;}
  return q;}
 export function claimQuestReward(q){const st=S.player.mainQuests[q.floor];
- if(st.state==='done'||st.rewarded||st._claiming)return false;st._claiming=true;st.rewarded=true;st.state='done';st.step=questSteps(q).length;
+ if(st.state==='done'||st.rewarded||st._claiming)return false;st._claiming=true;st.rewarded=true;st.state='done';SoundSynth.playLevelUp();st.step=questSteps(q).length;
  S.player.col+=q.rewardCol;logMsg('system','主線獎勵：'+q.rewardCol+' Col');
  if(q.rewardChar)unlockChar(q.rewardChar,'主線《'+q.title+'》完成');
  if(q.rewardItem&&!(S.player.bag[q.rewardItem]>0)){addItem(q.rewardItem,1);logMsg('drop','獲得 '+ITEM_CONFIG[q.rewardItem].name);}
