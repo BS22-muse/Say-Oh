@@ -1,7 +1,8 @@
-// js/systems/ui.js — 介面系統（Build 3-0）：LINK START、茅場晶彥導覽、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
-import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, KAYABA_GUIDE_STEPS, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
-import { S, canvas, clamp, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio } from '../core/engine.js';
-import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, currentQuest, questProgressText, ensureQuestState, weaponMaxUpgradeLv, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv } from './gameplay.js';
+// === SAO-RPG | Version: Build 3-4 | File: ui.js ===
+// js/systems/ui.js — 介面系統（Build 3-4）：LINK START、茅場晶彥開場白＋導覽、初始主線導引追蹤、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
+import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
+import { S, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../core/engine.js';
+import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, currentQuest, questProgressText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv } from './gameplay.js';
 export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.banner='小隊編制所只能在城鎮使用（P或編隊鈕）';S.bannerT=2;return;}
  const _bc=S.player.bossCleared||{},_tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!_bc[f])||10;
  const _pc=S.player.partnerId?CHARACTER_ROSTER[S.player.partnerId]:null;
@@ -23,7 +24,14 @@ export function rarityOf(id){const it=ITEM_CONFIG[id];if(!it)return'white';if(it
 export const _logSeen={};
 export const chatFilter={npc:true,monster:true,system:true};
 export function logMsg(kind,text){const _fk=kind==='drop'?'system':kind;if(kind!=='player'&&kind!=='gm'&&chatFilter[_fk]===false)return;const now=Date.now(),key=kind+'|'+text;if(kind!=='player'&&kind!=='gm'&&_logSeen[key]&&now-_logSeen[key]<4000)return;_logSeen[key]=now;const box=document.getElementById('chatLines');if(!box)return;const div=document.createElement('div');div.className='log-'+kind;div.textContent=({npc:'[NPC] ',monster:'[怪物/領主] ',system:'[系統] ',drop:'[掉落] ',player:'[玩家] ',gm:'[GM] '}[kind]||'')+text;box.appendChild(div);while(box.children.length>50)box.removeChild(box.firstChild);if(Object.keys(_logSeen).length>200)for(const k in _logSeen)if(now-_logSeen[k]>4000)delete _logSeen[k];box.scrollTop=box.scrollHeight;}
-export function questText(){const bc=S.player.bossCleared||{};const sceneName=({TOWN:'城鎮',FIELD:'野外',LABYRINTH:'迷宮',BOSS:'領主房'})[S.player.scene]||S.player.scene;let main;const tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!bc[f]);if(!tf)main='【前十層全破】《前線攻略組英雄》自由探索、打寶強化或重刷領主';else main='【第 '+tf+' 層目標】擊敗'+BOSS_CONFIG[tf].name+' → '+(tf<10?'挑戰迷宮領主、解鎖第 '+(tf+1)+' 層':'完成前十層攻略、獲得《前線攻略組英雄》稱號');return '<b>任務追蹤</b> '+main+'<br>目前：第 '+S.player.floor+' 層・'+sceneName+'・累計擊殺 '+(S.player.kills||0)+'・已解鎖至第 '+S.player.unlocked+' 層';}
+export function questText(){const bc=S.player.bossCleared||{};const sceneName=({TOWN:'城鎮',FIELD:'野外',LABYRINTH:'迷宮',BOSS:'領主房'})[S.player.scene]||S.player.scene;let main;
+ // 6-5：初始主線導引——未接當前主線時左上角一開局即指引尋找發布 NPC（第 1 層為攻略組情報官）
+ ensureQuestState();const q=currentQuest();const qst=q?S.player.mainQuests[q.floor].state:null;
+ if(q&&qst==='available')main=(q.floor===INITIAL_QUEST_GUIDE.floor)?INITIAL_QUEST_GUIDE.text:'【主線導引】尋找「'+q.npcName+'」接取第 '+q.floor+' 層任務';
+ else if(q&&qst==='active')main='【主線】《'+q.title+'》'+questProgressText(q);
+ else if(q&&qst==='ready')main='【主線】《'+q.title+'》目標完成，回去找「'+q.npcName+'」回報領獎';
+ else{const tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!bc[f]);if(!tf)main='【前十層全破】《前線攻略組英雄》自由探索、打寶強化或重刷領主';else main='【第 '+tf+' 層目標】擊敗'+BOSS_CONFIG[tf].name+' → '+(tf<10?'挑戰迷宮領主、解鎖第 '+(tf+1)+' 層':'完成前十層攻略、獲得《前線攻略組英雄》稱號');}
+ return '<b>任務追蹤</b> '+main+'<br>目前：第 '+S.player.floor+' 層・'+sceneName+'・累計擊殺 '+(S.player.kills||0)+'・已解鎖至第 '+S.player.unlocked+' 層';}
 export function nearInteractable(){if(S.player.dead||S.paused)return false;for(const p of S.map.props)if(dist(S.player,p)<1.6&&hasLOS(S.player,p))return true;if(S.map.chest&&!S.map.chest.opened&&dist(S.player,S.map.chest)<1.4)return true;if(S.map.bossDoor&&dist(S.player,S.map.bossDoor)<1.6)return true;return false;}
 export const npcLines={};
 export const _uiCache={};
@@ -117,7 +125,7 @@ export function openRename(){showPanel('<h2>✏️ 修改角色代號</h2><p>原
  document.getElementById('renameOk').onclick=()=>{const name=(inp.value||'').replace(/[<>&"']/g,'').trim().slice(0,10);if(!name){S.bannerColor='#ff7b7b';S.banner='代號不可空白（1~10 字）';S.bannerT=2.5;return;}S.player.playerName=name;save(true);closePanel();S.bannerColor=null;S.banner='角色代號已修改為「'+name+'」';S.bannerT=3;logMsg('system','角色代號修改為 '+name);updatePatch6UI();};
  document.querySelector('[data-close]').onclick=closePanel;return true;}
 export function returnToLinkStart(){if(!confirm('確定要登出並返回 LINK START 畫面嗎？（未儲存的迷宮進度將會遺失）'))return false;
- closeSaoMenu();S.partner=null;S.monsters=[];S.floaters=[];S.banner='';S.bannerT=0;S.introWarnOpen=false;S.guideActive=false;S.camFocus=null;S.guideTargetKind=null;S.godMode=false;S.gmUnlocked=false;closeChatInput(true);const _dv2=document.getElementById('dv');if(_dv2)_dv2.style.display='none';const _gb=document.getElementById('guideBox'),_gs=document.getElementById('guideSkip');if(_gb)_gb.hidden=true;if(_gs)_gs.hidden=true;document.getElementById('introWarn').hidden=true;document.getElementById('overlay').style.display='none';S.player=newPlayer();showLinkStart();return true;}
+ closeSaoMenu();S.partner=null;S.monsters=[];S.floaters=[];S.banner='';S.bannerT=0;S.introWarnOpen=false;S.guideActive=false;S.camFocus=null;S.guideTargetKind=null;S.godMode=false;S.gmUnlocked=false;closeChatInput(true);const _dv2=document.getElementById('dv');if(_dv2)_dv2.style.display='none';const _gb=document.getElementById('guideBox'),_gs=document.getElementById('guideSkip');if(_gb){_gb.hidden=true;_gb.classList.remove('kayabaOpening');}if(_gs)_gs.hidden=true;S.guidePhase='opening';document.getElementById('introWarn').hidden=true;document.getElementById('overlay').style.display='none';S.player=newPlayer();showLinkStart();return true;}
 export function openVersion(){let h='<h2>ℹ️ 版本與更新日誌</h2><p>當前版本：<b>'+VERSION_INFO.version+'</b>（'+VERSION_INFO.build+'）</p>';
  for(const c of VERSION_INFO.changelog)h+='<p><b>'+c.build+'</b>：'+c.note+'</p>';
  h+='<button id="verClose">關閉</button>';showPanel(h);document.getElementById('verClose').onclick=()=>closePanel();}
@@ -133,12 +141,26 @@ export function showIntroWarning(){if(S.player.hasSeenIntro)return false;if(!S.p
 // ===== 6-3 茅場晶彥新手導覽 =====
 export function startKayabaGuide(){if(S.player.hasSeenIntro||S.player.hasSeenGuide||S.guideActive||S.onboardingActive)return false;
  if(S.player.scene!=='TOWN'||S.player.floor!==1)return false;
- S.guideActive=true;S.guideStep=0;S.paused=true;for(const k in keys)keys[k]=false;
+ // 6-5：先茅場晶彥世界觀開場白（紅框、鏡頭定格廣場中央），再進 5 位 NPC 介紹；跳過按鈕全程保留
+ S.guideActive=true;S.guidePhase='opening';S.guideStep=0;S.paused=true;for(const k in keys)keys[k]=false;
  const box=document.getElementById('guideBox'),skip=document.getElementById('guideSkip');
  if(box)box.hidden=false;if(skip)skip.hidden=false;
- logMsg('system','茅場晶彥：「歡迎來到艾恩葛朗特。先讓我帶你認識這座城鎮。」');
+ updateQuestMarkers();updatePatch6UI(); // 開局即顯示初始主線導引＋情報官 [!]
  applyGuideStep();return true;}
-export function applyGuideStep(){const step=KAYABA_GUIDE_STEPS[S.guideStep];if(!step)return finishGuide();
+export function applyOpeningStep(){const line=KAYABA_OPENING_LINES[S.guideStep];if(line==null)return false;
+ document.querySelectorAll('.guideHighlight').forEach(el=>el.classList.remove('guideHighlight'));
+ const box=document.getElementById('guideBox'),title=document.getElementById('guideTitle'),text=document.getElementById('guideText'),next=document.getElementById('guideNext');
+ if(box)box.classList.add('kayabaOpening');
+ if(title)title.textContent='系統管理員・茅場晶彥（開場白 '+(S.guideStep+1)+'/'+KAYABA_OPENING_LINES.length+'）';
+ if(text)text.textContent='茅場晶彥：「'+line+'」';
+ if(next)next.textContent='下一步 ▶';
+ S.guideTargetKind=null;S.camFocus={x:KAYABA_OPENING_FOCUS.x,y:KAYABA_OPENING_FOCUS.y};
+ const ps=worldToScreen(S.camFocus.x,S.camFocus.y);S.cam.x=-ps.x;S.cam.y=-ps.y; // 鏡頭定格廣場中央
+ logMsg('system','茅場晶彥：「'+line+'」');
+ drawMiniMap(true);return true;}
+export function applyGuideStep(){if(S.guidePhase==='opening')return applyOpeningStep();
+ const _box=document.getElementById('guideBox');if(_box)_box.classList.remove('kayabaOpening');
+ const step=KAYABA_GUIDE_STEPS[S.guideStep];if(!step)return finishGuide();
  document.querySelectorAll('.guideHighlight').forEach(el=>el.classList.remove('guideHighlight'));
  const title=document.getElementById('guideTitle'),text=document.getElementById('guideText'),next=document.getElementById('guideNext');
  if(title)title.textContent='茅場晶彥導覽（'+(S.guideStep+1)+'/'+KAYABA_GUIDE_STEPS.length+'）'+step.title;
@@ -148,9 +170,13 @@ export function applyGuideStep(){const step=KAYABA_GUIDE_STEPS[S.guideStep];if(!
  else{S.guideTargetKind=null;S.camFocus=null;for(const sel of(step.selectors||[])){const el=document.querySelector(sel);if(el)el.classList.add('guideHighlight');}}
  drawMiniMap(true);return true;}
 export function nextGuideStep(){if(!S.guideActive)return false;S.guideStep++;
- if(S.guideStep>=KAYABA_GUIDE_STEPS.length)return finishGuide();return applyGuideStep();}
+ if(S.guidePhase==='opening'&&S.guideStep>=KAYABA_OPENING_LINES.length){S.guidePhase='tour';S.guideStep=0;
+  logMsg('system','茅場晶彥：「先讓我帶你認識這座城鎮。」');return applyGuideStep();}
+ if(S.guidePhase!=='opening'&&S.guideStep>=KAYABA_GUIDE_STEPS.length)return finishGuide();return applyGuideStep();}
 export function skipGuide(){if(!S.guideActive)return false;logMsg('system','已跳過茅場晶彥導覽');return finishGuide();}
-export function finishGuide(){if(!S.guideActive)return false;S.guideActive=false;S.guideTargetKind=null;S.camFocus=null;
+export function finishGuide(){if(!S.guideActive)return false;S.guideActive=false;S.guidePhase='tour';S.guideTargetKind=null;S.camFocus=null;
+ const _ob=document.getElementById('guideBox');if(_ob)_ob.classList.remove('kayabaOpening');
+ updateQuestMarkers();updatePatch6UI();
  document.querySelectorAll('.guideHighlight').forEach(el=>el.classList.remove('guideHighlight'));
  const box=document.getElementById('guideBox'),skip=document.getElementById('guideSkip');
  if(box)box.hidden=true;if(skip)skip.hidden=true;
@@ -177,7 +203,7 @@ export function sendChatMessage(raw){const inp=document.getElementById('chatInpu
  logMsg('player',(S.player.playerName||'無名攻略者')+'：'+text);return true;}
 export function dismissIntroWarning(){if(!S.introWarnOpen)return false;S.introWarnOpen=false;document.getElementById('introWarn').hidden=true;S.player.hasSeenIntro=true;S.paused=false;save(true);return true;}
 export function syncSaoMenuLocks(){const locked=S.player.scene!=='TOWN';document.querySelectorAll('#saoMenu button[data-menu]').forEach(b=>{if(b.dataset.menu!=='save'&&b.dataset.menu!=='load')return;if(!b.dataset.baseText)b.dataset.baseText=b.textContent;b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));b.title=locked?'僅限城鎮安全區使用':'';b.textContent=b.dataset.baseText+(locked?' 🔒 僅限城鎮安全區使用':'');});return locked;}
-export function drawMiniMap(force){const cv=document.getElementById('miniMap');if(!cv||!cv.getContext)return;const now=performance.now();if(!force&&now-S._lastMiniDraw<90)return;S._lastMiniDraw=now;const g=cv.getContext('2d');if(!g)return;const SZ=cv.width;g.fillStyle='#000';g.fillRect(0,0,SZ,SZ);const sc=SZ/Math.max(S.map.w,S.map.h),ox=(SZ-S.map.w*sc)/2,oy=(SZ-S.map.h*sc)/2;const fog=S.player.scene==='LABYRINTH'&&!(document.getElementById('minimap')&&document.getElementById('minimap').checked);if(fog)revealFog();const seen=(x,y)=>!fog||S.fogSeen.has(Math.floor(x)+','+Math.floor(y));
+export function drawMiniMap(force){const cv=document.getElementById('miniMap');if(!cv||!cv.getContext)return;const now=performance.now();if(!force&&now-S._lastMiniDraw<90)return;S._lastMiniDraw=now;const g=cv.getContext('2d');if(!g)return;const SZ=cv.width;g.fillStyle='#000';g.fillRect(0,0,SZ,SZ);const sc=SZ/Math.max(S.map.w,S.map.h),ox=(SZ-S.map.w*sc)/2,oy=(SZ-S.map.h*sc)/2;const fog=fogActive()&&!(document.getElementById('minimap')&&document.getElementById('minimap').checked);if(fog) /* 6-6：僅迷宮小地圖迷霧，城鎮/野外全亮 */revealFog();const seen=(x,y)=>!fog||S.fogSeen.has(Math.floor(x)+','+Math.floor(y));
  for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(fog&&!S.fogSeen.has(x+','+y))continue;const wall=S.map.walls&&S.map.walls[y][x]===1;g.fillStyle=wall?'#4a4a66':(S.player.scene==='TOWN'?'#1d3461':S.player.scene==='FIELD'?'#1c4429':S.player.scene==='BOSS'?'#3a1c4d':'#26324f');g.fillRect(ox+x*sc,oy+y*sc,Math.ceil(sc),Math.ceil(sc));}
  const dot=(x,y,color,r)=>{g.fillStyle=color;g.beginPath();g.arc(ox+x*sc,oy+y*sc,r,0,7);g.fill();};
  for(const p of S.map.props){if(!seen(p.x,p.y))continue;if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const _bl=Math.floor(Date.now()/350)%2===0;dot(p.x,p.y,_bl?'#ff3b30':'#ffd76a',_bl?10:7);continue;}dot(p.x,p.y,p.kind==='lab'?'#c77dff':p.kind==='town'||p.kind==='exit'?'#ffd76a':p.kind==='lost'?'#ffd76a':'#5cff7a',p.kind==='lab'||p.kind==='exit'?6:5);}
