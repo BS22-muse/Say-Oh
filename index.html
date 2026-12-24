@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>刀劍神域風格地下城 — 階段五補丁八（搖桿/齒輪修復＋劍技特效）</title>
+<title>刀劍神域風格地下城 — 階段五補丁九（疾跑輪盤＋頻道過濾＋三大商店NPC）</title>
 <style>
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
@@ -69,6 +69,26 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 #combat button[data-act=interact]{left:93px;top:25px}
 #combat button small{font-size:8px;color:#8fd8ff}
 @media(max-width:479px){#joy{left:18px;bottom:18px}}
+
+/* 補丁九：疾跑弧形輪盤＋頻道過濾 Switch Box */
+#combat{right:20px!important;bottom:20px!important;width:250px;height:360px;pointer-events:none}
+#combat button{pointer-events:auto}
+#combat button[data-act=dodge]{left:138px;top:248px}
+#combat button[data-act=sprint]{left:53px;top:314px;border:2px solid #4dd0e1}
+#combat button[data-act=sonic]{left:62px;top:254px}
+#combat button[data-act=skill2]{left:95px;top:203px}
+#combat button[data-act=ult]{left:146px;top:171px}
+#combat button[data-act=switch]{left:204px;top:164px}
+#combat button[data-act=interact]{left:204px;top:110px}
+@media(max-width:479px){#combat{transform:scale(.82);transform-origin:bottom right}}
+#switchBox{position:absolute;left:6px;bottom:40px;width:196px;padding:10px 12px;border-radius:12px;background:rgba(10,15,25,.92);border:1.5px solid #00E5FF;backdrop-filter:blur(10px);pointer-events:auto;display:none;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#switchBox.open{display:block}
+#switchBox .sbTitle{font-size:12px;color:#8fd8ff;margin-bottom:6px}
+#switchBox .sbRow{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:none;color:#dff6ff;font-size:13px;padding:6px 0;cursor:pointer}
+#switchBox .sw{flex:0 0 auto;width:42px;height:22px;border-radius:11px;background:#33415e;position:relative;transition:background .15s}
+#switchBox .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfe0ff;transition:left .15s}
+#switchBox .sbRow[aria-pressed=true] .sw{background:#00a8c8}
+#switchBox .sbRow[aria-pressed=true] .sw::after{left:23px;background:#fff}
 </style></head><body>
 <canvas id="game"></canvas>
 <div id="dv"><b>DV 驗證面板</b> <button id="dvToggle">展開</button><div id="dvBody" style="display:none">
@@ -84,8 +104,8 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 <div id="hudTL" class="glass"><button id="avatarBtn" title="角色狀態與四維素質配點 (C)"><span id="avatarFace">新</span><span id="freeDot"></span></button><div id="hudMain"><div id="hudName"></div><div id="hpBarWrap"><div id="hpFill"></div><div id="hpText"></div></div><div id="expBarWrap"><div id="expFill"></div></div><div id="hudSub"></div></div></div>
 <div id="questPanel" class="glass"></div>
 <div id="itemBar"><button data-item="potion"><span class="key">1</span>藥水<br><span class="cnt" id="cntPotion">x0</span></button><button data-item="antidote"><span class="key">2</span>解毒<br><span class="cnt" id="cntAntidote">x0</span></button><button data-item="crystal"><span class="key">3</span>水晶<br><span class="cnt" id="cntCrystal">x0</span></button><button data-item="meat"><span class="key">4</span>兔肉<br><span class="cnt" id="cntMeat">x0</span></button></div>
-<div id="chatLog" class="glass"><button id="chatGear" title="開關／收合頻道" aria-label="開關／收合頻道">⚙️</button><div class="chatTitle">世界／系統頻道</div><div id="chatLines"></div></div>
-<div id="combat"><button data-act="interact">E互動</button><button data-act="sonic">K劍技一</button><button data-act="skill2">R劍技二</button><button data-act="ult">T奧義</button><button data-act="switch">Q切換</button><button data-act="dodge">閃避<br><small>F</small></button><button data-act="atk">普攻<br><small>Space</small></button></div>
+<div id="chatLog" class="glass"><button id="chatGear" title="頻道過濾設定" aria-label="頻道過濾設定">⚙️</button><div id="switchBox"><div class="sbTitle">頻道過濾設定</div><button class="sbRow" id="swExpand" aria-pressed="true"><span>視窗展開</span><span class="sw"></span></button><button class="sbRow" id="swNpc" aria-pressed="true"><span>NPC 頻道</span><span class="sw"></span></button><button class="sbRow" id="swMonster" aria-pressed="true"><span>怪物/領主頻道</span><span class="sw"></span></button><button class="sbRow" id="swSystem" aria-pressed="true"><span>系統/掉落頻道</span><span class="sw"></span></button></div><div class="chatTitle">世界／系統頻道</div><div id="chatLines"></div></div>
+<div id="combat"><button data-act="sprint">疾跑<br><small>Shift</small></button><button data-act="interact">E互動</button><button data-act="sonic">K劍技一</button><button data-act="skill2">R劍技二</button><button data-act="ult">T奧義</button><button data-act="switch">Q切換</button><button data-act="dodge">閃避<br><small>F</small></button><button data-act="atk">普攻<br><small>Space</small></button></div>
 <div id="overlay"><div id="panel"></div></div>
 <script>
 'use strict';
@@ -132,7 +152,7 @@ const ITEM_CONFIG={
  SLIME_GEL:{id:'SLIME_GEL',name:'史萊姆凝膠',price:15},BOAR_TUSK:{id:'BOAR_TUSK',name:'野豬獠牙',price:30},
  VENOM_SAC:{id:'VENOM_SAC',name:'劇毒囊',price:45},ORE_IRON:{id:'ORE_IRON',name:'鐵礦石',price:40},
  ORE_STEEL:{id:'ORE_STEEL',name:'精鋼礦',price:120},ORE_MITHRIL:{id:'ORE_MITHRIL',name:'秘銀結晶',price:350},
- PROTECT_STONE:{id:'PROTECT_STONE',name:'鍛造保護石',price:600},CRYSTAL_ANTIDOTE:{id:'CRYSTAL_ANTIDOTE',name:'解毒水晶',price:120},RAGOUT_RABBIT_MEAT:{id:'RAGOUT_RABBIT_MEAT',name:'S級雜燴兔肉',price:2000,sellPrice:2000}};
+ PROTECT_STONE:{id:'PROTECT_STONE',name:'鍛造保護石',price:600},CRYSTAL_ANTIDOTE:{id:'CRYSTAL_ANTIDOTE',name:'解毒水晶',price:80},POTION_ATK_BUFF:{id:'POTION_ATK_BUFF',name:'狂暴力量藥劑',price:200},REVIVE_CRYSTAL:{id:'REVIVE_CRYSTAL',name:'奇跡復活水晶',price:5000},RAGOUT_RABBIT_MEAT:{id:'RAGOUT_RABBIT_MEAT',name:'S級雜燴兔肉',price:2000,sellPrice:2000}};
 const UPGRADE_CONFIG={maxLevel:10,atkPerLevelPct:0.08,tiers:[{minLv:1,maxLv:3,successRate:1,colCost:150,reqMat:'BOAR_TUSK',matCount:2},{minLv:4,maxLv:7,successRate:0.65,colCost:500,reqMat:'ORE_STEEL',matCount:2},{minLv:8,maxLv:10,successRate:0.50,colCost:800,reqMat:'ORE_MITHRIL',matCount:2,noDowngrade:true}]};
 const VFX_CONFIG={SKILL_VFX:{
  SKILL_SONIC_LEAP:{chargeColor:'#00E5FF',trailColor:'#00B0FF',coreColor:'#FFFFFF',particleCount:18,hitstopSec:0.04,shakeIntensity:6},
@@ -203,7 +223,7 @@ function syncPartner(){if(!player.partnerId||player.partnerId===player.leaderId|
  if(player.scene==='TOWN'){partner.hp=partnerMaxHp();partner.down=false;player._partnerHp=partner.hp;player._partnerDown=false;}}
 function walkable(x,y){if(typeof map==='undefined')return true;if(x<0.6||y<0.6||x>map.w-0.6||y>map.h-0.6)return false;if(map.walls){const gx=Math.floor(x),gy=Math.floor(y);if(gy<0||gx<0||gy>=map.h||gx>=map.w||map.walls[gy][gx]===1)return false;}for(const p of(map.pillars||[]))if(Math.hypot(x-p.x,y-p.y)<0.75)return false;return true;}
 function openSquad(){if(player.scene!=='TOWN'){bannerColor=null;banner='小隊編制所只能在城鎮使用（P或編隊鈕）';bannerT=2;return;}
- let h='<h2>小隊編制所</h2><p>隊長主控、搭檔AI自動戰鬥（傷害約38%）。Q Switch換位+連攜（冷卻12秒），T奧義。搭檔力竭回城復活，不掉裝不陣亡。</p><p>隊長：'+leader().name+'｜搭檔：'+(player.partnerId?CHARACTER_ROSTER[player.partnerId].name:'（單人）')+'</p>';
+ const _bc=player.bossCleared||{},_tf=!_bc[1]?1:!_bc[2]?2:3;let h='<h2>攻略組情報官 — 小隊編制所</h2><p>情報：下一目標第 '+_tf+' 層領主「'+BOSS_CONFIG[_tf].name+'」，血量剩 25% 進入狂暴，注意紅色預警範圍與安全區提示。</p><p>隊長主控、搭檔AI自動戰鬥（傷害約38%）。Q Switch換位+連攜（冷卻12秒），T奧義。搭檔力竭回城復活，不掉裝不陣亡。</p><p>隊長：'+leader().name+'｜搭檔：'+(player.partnerId?CHARACTER_ROSTER[player.partnerId].name:'（單人）')+'</p>';
  for(const id of Object.keys(CHARACTER_ROSTER)){const c=CHARACTER_ROSTER[id],dead=(player.deadChars||[]).includes(id),un=(player.unlockedChars||[]).includes(id);
   h+='<p>'+c.name+(id===player.leaderId?'【隊長】':id===player.partnerId?'【搭檔】':'')+' 被動:'+c.passive+'（'+c.passiveDesc+'）擅長'+WEAPON_TYPES[c.preferredWeapon].name+' 奧義:'+c.ult.name+'（冷卻'+c.ult.cd+'秒） Switch:'+c.switchSkill.name+(dead?'【已陣亡】':un?'':'【未解鎖：'+c.unlock+'】')+'</p>';
   if(un&&!dead)h+='<button data-leader="'+id+'">設為隊長</button>'+((player.unlockedChars||[]).length>1?'<button data-partner="'+id+'">設為搭檔</button>':'');}
@@ -288,6 +308,24 @@ function damagePartner(dmg){if(!partner||partner.down||partner.iframes>0||player
 
 function rarityOf(id){const it=ITEM_CONFIG[id];if(!it)return'white';if(it.price>=900)return'gold';if(it.price>=200||it.slot)return'blue';return'white';}
 const SHOP_STOCK=['POTION_HP_SMALL','CRYSTAL_ANTIDOTE','CRYSTAL_TELEPORT','PROTECT_STONE','WPN_STEEL_SWORD','ARMOR_CLOTH_TUNIC','ARMOR_BOAR_LEATHER','ACC_POWER_RING_1','WPN_KNIGHT_RAPIER','WPN_HEAVY_BATTLEAXE'];
+// 補丁九：[8-7] 三大商店配置（價格/解鎖樓層/煉金配方/拆解回饋以 [8-7] 檔為準）
+const SHOP_CONFIG={
+ ITEM_SHOP:{shopId:'ITEM_SHOP',name:'艾恩葛朗特補給站',npc:'道具商．希爾薇',itemsForSale:[{itemId:'POTION_HP_SMALL',unlockFloor:1},{itemId:'CRYSTAL_TELEPORT',unlockFloor:1},{itemId:'CRYSTAL_ANTIDOTE',unlockFloor:2},{itemId:'POTION_ATK_BUFF',unlockFloor:2},{itemId:'REVIVE_CRYSTAL',unlockFloor:3}],
+  alchemyRecipes:[{outputItemId:'POTION_HP_SMALL',outputCount:1,reqMat:'SLIME_GEL',reqCount:3,colCost:10},{outputItemId:'CRYSTAL_ANTIDOTE',outputCount:1,reqMat:'VENOM_SAC',reqCount:2,colCost:20}]},
+ EQUIP_SHOP:{shopId:'EQUIP_SHOP',name:'前線武具交易所',npc:'武具商．巴爾特',itemsForSale:[{itemId:'ARMOR_CLOTH_TUNIC',unlockFloor:1},{itemId:'WPN_STEEL_SWORD',unlockFloor:1},{itemId:'ACC_POWER_RING_1',unlockFloor:1},{itemId:'ACC_WIND_BOOTS',unlockFloor:2},{itemId:'PROTECT_STONE',unlockFloor:2}]},
+ BLACKSMITH:{shopId:'BLACKSMITH',name:'大師鍛造工坊',npc:'鍛造師．克勞德',features:['UPGRADE_WEAPON','SALVAGE_EQUIP'],
+  salvageYield:{FLOOR_1_EQUIP:{matId:'BOAR_TUSK',count:2},FLOOR_2_EQUIP:{matId:'ORE_STEEL',count:2},FLOOR_3_EQUIP:{matId:'ORE_MITHRIL',count:2}}}};
+const EQUIP_FLOOR={WPN_STEEL_SWORD:1,ARMOR_CLOTH_TUNIC:1,ARMOR_BOAR_LEATHER:1,ACC_POWER_RING_1:1,WPN_KNIGHT_RAPIER:2,WPN_HEAVY_BATTLEAXE:2,ACC_WIND_BOOTS:2,WPN_DARK_REPULSER_PROTO:3,ARMOR_COAT_OF_MIDNIGHT:3,ACC_BERSERKER_CHARM:3,ACC_SHADOW_EMBLEM:3,ACC_PROOF_OF_BEATER:3};
+// 補丁九：[8-8] 全場景 NPC 配置（位置/台詞以 [8-8] 檔為準；互動鍵以使用者訊息為準用 E）
+const NPC_CONFIG={TOWN_NPCS:[
+ {id:'NPC_ITEM_MERCHANT',name:'道具商．希爾薇',role:'SHOP_ITEM',kind:'shopItem',gridPos:{x:4,y:4},indicatorColor:'#00E676',greeting:'歡迎來到補給站！進迷宮前別忘了帶上幾顆「轉移水晶」保命喔。'},
+ {id:'NPC_EQUIP_MERCHANT',name:'武具商．巴爾特',role:'SHOP_EQUIP',kind:'shopEquip',gridPos:{x:8,y:4},indicatorColor:'#29B6F6',greeting:'第 2 層以上死亡可是會噴裝備的，多買幾件備用防具吧！有打到「雜燴兔肉」我出高價收！'},
+ {id:'NPC_BLACKSMITH',name:'鍛造師．克勞德',role:'BLACKSMITH',kind:'forge',gridPos:{x:12,y:4},indicatorColor:'#FF9100',greeting:'只要有礦石跟 Col，我就能幫你把武器敲上 +10！超過 +4 記得帶保護石。'},
+ {id:'NPC_SQUAD_OFFICER',name:'攻略組情報官',role:'SQUAD_MENU',kind:'squad',gridPos:{x:4,y:10},indicatorColor:'#E040FB',greeting:'單打獨鬥在艾恩葛朗特是活不下去的，在這裡編制你的雙人小隊與 Switch 搭檔吧！'},
+ {id:'NPC_TELEPORT_GATE',name:'轉移門管理員',role:'FLOOR_TELEPORT',kind:'gate',gridPos:{x:11,y:11},indicatorColor:'#00E5FF',greeting:'請選擇要傳送的樓層。注意：第 3 層已解除安全保護協議！'}],
+ EVENT_NPCS:{
+  STORY_UNLOCK_RAPIER:{id:'STORY_UNLOCK_RAPIER',name:'受困的細劍使',floor:2,zone:'DUNGEON_MID_ROOM',triggerOnce:true,dialogue:['「呼……謝謝你幫忙引開那些蜥蜴人！前面的迷宮領主非常難纏。」','「如果不介意的話，接下來請讓我與你組隊一起攻略吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'FLASH_RAPIER'}},
+  STORY_UNLOCK_AXE:{id:'STORY_UNLOCK_AXE',name:'孤軍奮戰的巨斧戰士',floor:3,zone:'FIELD_DEEP',triggerOnce:true,dialogue:['「哈哈！好身手！這層的暗影刺客速度快得要命，差點就交代在這裡了。」','「前面交給我來扛怪，你儘管在背後輸出吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'HEAVY_AXE'}}}};
 // [2. ENGINE, ISO MATH & PRELOADER]
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let W=0,H=0;function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}addEventListener('resize',resize);resize();
@@ -300,7 +338,7 @@ const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+
 // [3. ENTITIES & STATE MACHINE]
 function newPlayer(){return{x:10,y:10,z:0,hp:150,level:1,exp:0,col:300,kills:0,floor:1,unlocked:1,scene:'TOWN',
  equip:{WEAPON:'WPN_TRAINING_SWORD',ARMOR:null,ACCESSORY:null},bag:{POTION_HP_SMALL:3,CRYSTAL_TELEPORT:1},
- stats:{str:0,agi:0,vit:0,dex:0},freePoints:0,upgrades:{},permHp:0,skill1Cd:0,skill2Cd:0,state:'idle',t:0,face:0,atkCd:0,dodgeCd:0,potionCd:0,iframes:0,stun:0,poison:0,hot:0,sonicHits:null,dead:false,lost:null,cleared:false,unlockedChars:['NOVICE'],deadChars:[],leaderId:'NOVICE',partnerId:null,switchCd:0,ultCd:0,buffAtkT:0,buffCritT:0,buffShieldT:0,tauntT:0};}
+ stats:{str:0,agi:0,vit:0,dex:0},freePoints:0,upgrades:{},permHp:0,skill1Cd:0,skill2Cd:0,state:'idle',t:0,face:0,atkCd:0,dodgeCd:0,potionCd:0,iframes:0,stun:0,poison:0,hot:0,sonicHits:null,dead:false,lost:null,cleared:false,unlockedChars:['NOVICE'],deadChars:[],leaderId:'NOVICE',partnerId:null,switchCd:0,ultCd:0,buffAtkT:0,buffCritT:0,buffShieldT:0,tauntT:0,sprintT:0,sprintCd:0,powerT:0};}
 let player=newPlayer(),monsters=[],floaters=[],banner='',bannerT=0,bannerColor=null,shake=0,paused=false,time=0,hitstopT=0;
 const keys={},mouse={x:0,y:0};
 function weaponUpgradeLv(){return (player.upgrades&&player.equip.WEAPON)?(player.upgrades[player.equip.WEAPON]||0):0;}
@@ -309,7 +347,7 @@ function getComputedStats(){const st=player.stats||{str:0,agi:0,vit:0,dex:0};
  const a=player.equip.ARMOR?ITEM_CONFIG[player.equip.ARMOR]:null;
  const acc=player.equip.ACCESSORY?ITEM_CONFIG[player.equip.ACCESSORY]:null;
  let atk=8+Math.round((w?w.atk:0)*(1+UPGRADE_CONFIG.atkPerLevelPct*weaponUpgradeLv()))+(player.level-1)*3+(acc?acc.str||0:0)+st.str*2;
- if(player.equip.ACCESSORY==='ACC_BERSERKER_CHARM')atk=Math.round(atk*1.10);const ld=(typeof leader==='function')?leader():CHARACTER_ROSTER.NOVICE;atk+=(ld.baseSvda.str-8)+Math.round((ld.growthPerLv.str-2)*(player.level-1)*0.5);if(player.buffAtkT>0)atk=Math.round(atk*1.30);
+ if(player.equip.ACCESSORY==='ACC_BERSERKER_CHARM')atk=Math.round(atk*1.10);const ld=(typeof leader==='function')?leader():CHARACTER_ROSTER.NOVICE;atk+=(ld.baseSvda.str-8)+Math.round((ld.growthPerLv.str-2)*(player.level-1)*0.5);if(player.buffAtkT>0)atk=Math.round(atk*1.30);if(player.powerT>0)atk=Math.round(atk*1.25);
  let crit=st.agi*0.015;if(player.equip.ACCESSORY==='ACC_SHADOW_EMBLEM')crit+=0.20;
  if(player.equip.ARMOR==='ARMOR_COAT_OF_MIDNIGHT')crit+=0.08;crit+=(ld.baseSvda.agi-8)*0.005+(ld.growthPerLv.agi-2)*(player.level-1)*0.002;if(player.buffCritT>0)crit+=0.40;crit=Math.min(0.75,crit+(typeof weaponType==='function'?weaponType().critBonus:0));
  const slider=parseFloat((document.getElementById('stun')||{value:0.6}).value);
@@ -324,7 +362,7 @@ function checksum(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))
 let lastSave=0,_staleTab=false;window.addEventListener('storage',e=>{if(e.key===CONFIG.SAVE_KEY||e.key==='sao_manual_save_v1')_staleTab=true;});function save(force,manual){if(_staleTab&&!window._allowStale)return false;const now=Date.now();if(!force&&now-lastSave<1000)return false;lastSave=now;try{const data={level:player.level,exp:player.exp,col:player.col,kills:player.kills,floor:player.floor,unlocked:player.unlocked,equip:player.equip,bag:player.bag,lost:player.lost,cleared:player.cleared,hp:Math.ceil(player.hp),scene:player.scene,poison:player.poison||0,hot:player.hot||0,chestOpened:player.chestOpened||{},bossCleared:player.bossCleared||{},mazeSeeds:player.mazeSeeds||{},stats:player.stats,freePoints:player.freePoints||0,upgrades:player.upgrades||{},permHp:player.permHp||0,unlockedChars:player.unlockedChars||['NOVICE'],deadChars:player.deadChars||[],leaderId:player.leaderId||'NOVICE',partnerId:player.partnerId||null,partnerHp:partner?Math.ceil(partner.hp):(player._partnerHp!=null?player._partnerHp:null),partnerDown:partner?!!partner.down:!!player._partnerDown,switchCd:player.switchCd||0,ultCd:player.ultCd||0,groundDrops:groundDrops.filter(d=>rarityOf(d.itemId)==='gold')};
  const body=JSON.stringify(data);localStorage.setItem(manual?'sao_manual_save_v1':CONFIG.SAVE_KEY,JSON.stringify({v:2,player:data,ck:checksum(body)}));return true;}catch(e){return false;}}
 function load(manual){try{if(localStorage.getItem(CONFIG.DEATH_KEY))return false;const raw=localStorage.getItem(manual?'sao_manual_save_v1':CONFIG.SAVE_KEY)||(manual?localStorage.getItem(CONFIG.SAVE_KEY):null);const s=JSON.parse(raw||'null');if(!s||typeof s!=='object'||!s.player||typeof s.player!=='object'||Array.isArray(s.player)||!Object.keys(s.player).length)return false;
- if(!s||s.v!==2||checksum(JSON.stringify(s.player))!==s.ck)return false;const _snap=JSON.stringify(player);try{const _known=new Set(Object.keys(newPlayer()));Object.assign(player,s.player);for(const k in player)if(!_known.has(k)&&!['groundDrops','chestOpened','bossCleared','mazeSeeds','partnerHp','partnerDown','_partnerHp','_partnerDown','_lastBossHit'].includes(k))delete player[k];player.state='idle';player.stun=0;player.iframes=0;player.dead=false;player.atkCd=0;player.dodgeCd=0;player.potionCd=0;player.skill1Cd=0;player.skill2Cd=0;player.buffAtkT=0;player.buffCritT=0;player.buffShieldT=0;player.tauntT=0;player.sonicHits=null;player.swing=0;player.poison=clamp(+player.poison||0,0,30);player.hot=clamp(+player.hot||0,0,30);
+ if(!s||s.v!==2||checksum(JSON.stringify(s.player))!==s.ck)return false;const _snap=JSON.stringify(player);try{const _known=new Set(Object.keys(newPlayer()));Object.assign(player,s.player);for(const k in player)if(!_known.has(k)&&!['groundDrops','chestOpened','bossCleared','mazeSeeds','partnerHp','partnerDown','_partnerHp','_partnerDown','_lastBossHit'].includes(k))delete player[k];player.state='idle';player.stun=0;player.iframes=0;player.dead=false;player.atkCd=0;player.dodgeCd=0;player.potionCd=0;player.skill1Cd=0;player.skill2Cd=0;player.buffAtkT=0;player.buffCritT=0;player.buffShieldT=0;player.tauntT=0;player.sprintT=0;player.sprintCd=0;player.powerT=0;player.sonicHits=null;player.swing=0;player.poison=clamp(+player.poison||0,0,30);player.hot=clamp(+player.hot||0,0,30);
  player.stats=Object.assign({str:0,agi:0,vit:0,dex:0},player.stats||{});
  for(const k of['str','agi','vit','dex'])player.stats[k]=clamp(Math.floor(+player.stats[k])||0,0,999);
  player.freePoints=clamp(Math.floor(+player.freePoints)||0,0,9999);
@@ -335,11 +373,11 @@ function addItem(id,n){player.bag[id]=(player.bag[id]||0)+(n||1);}
 function gainExp(n){logMsg('system','獲得經驗值 +'+n);player.exp+=n;let need=100*player.level;while(player.exp>=need){player.exp-=need;player.level++;player.freePoints=(player.freePoints||0)+3;player.hp=maxHp();floater(player,'LEVEL UP! Lv'+player.level+' 自由點+3（C配點）','#ffd76a');bannerColor=null;banner='升級！獲得3點自由屬性點，按C配點';bannerT=3;logMsg('system','升級！Lv'+player.level+'，獲得 3 點自由屬性點（點頭像或按 C 配點）');need=100*player.level;}}
 function floater(e,text,color){const n=floaters.filter(f=>Math.abs(f.x-e.x)<.1&&Math.abs(f.y-e.y)<.1).length;floaters.push({x:e.x,y:e.y,z:1.6+n*1.1,text,color:color||'#fff',t:0});}
 // 補丁六：系統頻道（Chat/Event Log）＋ DOM HUD 更新（只讀狀態，不改玩法/數值/存檔）
-const _logSeen={};let _lastBannerLogged='',_npcLogAt={};
-function logMsg(kind,text){const now=Date.now(),key=kind+'|'+text;if(_logSeen[key]&&now-_logSeen[key]<4000)return;_logSeen[key]=now;const box=document.getElementById('chatLines');if(!box)return;const div=document.createElement('div');div.className='log-'+kind;div.textContent=({npc:'[NPC] ',monster:'[怪物/領主] ',system:'[系統] ',drop:'[掉落] '}[kind]||'')+text;box.appendChild(div);while(box.children.length>60)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight;}
+const _logSeen={};let _lastBannerLogged='',_npcLogAt={};const chatFilter={npc:true,monster:true,system:true};
+function logMsg(kind,text){const _fk=kind==='drop'?'system':kind;if(chatFilter[_fk]===false)return;const now=Date.now(),key=kind+'|'+text;if(_logSeen[key]&&now-_logSeen[key]<4000)return;_logSeen[key]=now;const box=document.getElementById('chatLines');if(!box)return;const div=document.createElement('div');div.className='log-'+kind;div.textContent=({npc:'[NPC] ',monster:'[怪物/領主] ',system:'[系統] ',drop:'[掉落] '}[kind]||'')+text;box.appendChild(div);while(box.children.length>60)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight;}
 function questText(){const bc=player.bossCleared||{};const sceneName=({TOWN:'城鎮',FIELD:'野外',LABYRINTH:'迷宮',BOSS:'領主房'})[player.scene]||player.scene;let main;if(player.cleared||bc[3])main='【三層全破】自由探索、打寶強化或重刷領主';else{const tf=!bc[1]?1:!bc[2]?2:3;main='【第 '+tf+' 層目標】擊敗'+BOSS_CONFIG[tf].name+' → '+(tf<3?'挑戰迷宮領主、解鎖第 '+(tf+1)+' 層':'完成三層攻略');}return '<b>任務追蹤</b> '+main+'<br>目前：第 '+player.floor+' 層・'+sceneName+'・累計擊殺 '+(player.kills||0)+'・已解鎖至第 '+player.unlocked+' 層';}
 function nearInteractable(){if(player.dead||paused)return false;for(const p of map.props)if(dist(player,p)<1.6&&hasLOS(player,p))return true;if(map.chest&&!map.chest.opened&&dist(player,map.chest)<1.4)return true;if(map.bossDoor&&dist(player,map.bossDoor)<1.6)return true;return false;}
-const _uiCache={};function _setText(id,v){if(_uiCache[id]!==v){_uiCache[id]=v;const el=document.getElementById(id);if(el)el.textContent=v;}}
+const npcLines={};const _uiCache={};function _setText(id,v){if(_uiCache[id]!==v){_uiCache[id]=v;const el=document.getElementById(id);if(el)el.textContent=v;}}
 function updatePatch6UI(){const p=clamp(player.hp/maxHp(),0,1);const fill=document.getElementById('hpFill');if(fill){fill.style.width=(p*100)+'%';fill.style.background=hpColor(p);}const ef=document.getElementById('expFill');if(ef)ef.style.width=(clamp(player.exp/(100*player.level),0,1)*100)+'%';
  _setText('avatarFace',(leader().name||'新').charAt(0));_setText('hudName',leader().name+' Lv'+player.level+(player.poison>0?'  ☠中毒':''));_setText('hpText','HP '+Math.ceil(player.hp)+' / '+maxHp());
  _setText('hudSub','第 '+player.floor+' 層・'+({TOWN:'城鎮',FIELD:'野外',LABYRINTH:'迷宮',BOSS:'領主房'})[player.scene]+'・Col '+player.col+'・EXP '+player.exp+'/'+(100*player.level));
@@ -349,7 +387,7 @@ function updatePatch6UI(){const p=clamp(player.hp/maxHp(),0,1);const fill=docume
  const pb=document.querySelector('#itemBar button[data-item=potion]');if(pb)pb.style.background=player.potionCd>0?'conic-gradient(rgba(0,60,100,.85) '+(Math.min(1,player.potionCd/8)*360)+'deg, rgba(10,15,25,.82) 0deg)':'rgba(10,15,25,.82)';
  const ib=document.querySelector('#combat button[data-act=interact]');if(ib)ib.classList.toggle('ready',nearInteractable());
  if(banner&&bannerT>0&&banner!==_lastBannerLogged){_lastBannerLogged=banner;logMsg(/雜燴兔|警告|狂暴/.test(banner)?'monster':'system',banner);}if(bannerT<=0)_lastBannerLogged='';
- const npcLines={shop:'商人：歡迎光臨！藥水與裝備都在這裡，兔肉我出 2000 Col 收購。',forge:'鍛造師：把武器交給我，材料備齊就能強化，保護石能保住等級。',quest:'任務布告欄：擊敗樓層領主，就能解鎖通往下一層的路。',gate:'轉移門：選擇已解鎖的樓層，即可傳送前往。'};
+ for(const _n of NPC_CONFIG.TOWN_NPCS)npcLines[_n.kind]=_n.name+'：'+_n.greeting;npcLines.storyRapier='受困的細劍使：救命……蜥蜴人把我困在這裡了！';npcLines.storyAxe='孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！';
  for(const pr of map.props){if(npcLines[pr.kind]&&dist(player,pr)<2.4&&hasLOS(player,pr)){const now=Date.now();if(!_npcLogAt[pr.kind]||now-_npcLogAt[pr.kind]>20000){_npcLogAt[pr.kind]=now;logMsg('npc',npcLines[pr.kind]);}break;}}}
 function makeMonster(cfg,x,y){return{cfg,x,y,home:{x,y},hp:cfg.stats.maxHp,state:'roam',t:Math.random()*2,tx:x,ty:y,cd:0,cds:{},windup:null,face:0,z:0,flash:0,stunT:0,enraged:false,charge:null};}
 // [4. MAP & OCCLUSION]
@@ -376,16 +414,17 @@ function moveEntity(e,dx,dy){if(!isWall(e.x+dx,e.y))e.x+=dx;if(!isWall(e.x,e.y+d
  for(const p of map.pillars){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<0.75){if(d<0.001){e.x=p.x+0.75;}else{e.x=p.x+(e.x-p.x)/d*0.75;e.y=p.y+(e.y-p.y)/d*0.75;}}}}
 function spawnFieldMonsters(){monsters=[];const pool=Object.values(MONSTER_CONFIG).filter(m=>m.floor===player.floor&&(m.zone==='FIELD'||m.zone==='BOTH'));
  for(let i=0;i<8;i++){const cfg=pool[i%pool.length];monsters.push(makeMonster(cfg,4+Math.random()*16,4+Math.random()*16));}}
-function enterScene(scene,floor){player.scene=scene;if(floor)player.floor=floor;if(scene==='LABYRINTH'&&player.floor===2)setTimeout(()=>unlockChar('FLASH_RAPIER','迷宮中繼點相遇'),100);if(scene==='FIELD'&&player.floor===3)setTimeout(()=>unlockChar('HEAVY_AXE','野外救援事件'),100);monsters=[];floaters=[];
- if(scene==='TOWN'){player.poison=0;map={w:20,h:20,walls:null,pillars:[{x:6,y:6},{x:14,y:6},{x:6,y:14},{x:14,y:14}],props:[{x:10,y:4,label:'轉移門廣場（E）',kind:'gate'},{x:4,y:10,label:'商店（E）',kind:'shop'},{x:16,y:10,label:'商店（E）',kind:'shop'},{x:10,y:18,label:'出城 → 野外（E）',kind:'exit'},{x:6,y:16,label:'鍛造屋（E）',kind:'forge'},{x:14,y:16,label:'任務布告欄（E）',kind:'quest'}]};
+function enterScene(scene,floor){player.scene=scene;if(floor)player.floor=floor;monsters=[];floaters=[];sprintTrail=[];
+ if(scene==='TOWN'){player.poison=0;map={w:20,h:20,walls:null,pillars:[{x:6,y:6},{x:14,y:6},{x:6,y:14},{x:14,y:14}],props:[...NPC_CONFIG.TOWN_NPCS.map(n=>({x:n.gridPos.x,y:n.gridPos.y,label:n.name+'（E）',kind:n.kind,color:n.indicatorColor})),{x:10,y:18,label:'出城 → 野外（E）',kind:'exit'}]};
   player.x=10;player.y=10;}
- else if(scene==='FIELD'){map={w:24,h:24,walls:null,pillars:[{x:8,y:8},{x:16,y:15}],props:[{x:2,y:2,label:'回城鎮（E）',kind:'town'},{x:21,y:21,label:'迷宮入口（E）',kind:'lab'}]};
+ else if(scene==='FIELD'){map={w:24,h:24,walls:null,pillars:[{x:8,y:8},{x:16,y:15}],props:[{x:2,y:2,label:'回城鎮（E）',kind:'town'},{x:21,y:21,label:'迷宮入口（E）',kind:'lab'}]};if(player.floor===3)map.props.push({x:20,y:14,label:'孤軍奮戰的巨斧戰士（E）',kind:'storyAxe',color:'#FF9100'});
   player.x=3;player.y=3;spawnFieldMonsters();maybeSpawnLost();}
  else if(scene==='LABYRINTH'){player.mazeSeeds=player.mazeSeeds||{};if(player.mazeSeeds[player.floor]==null)player.mazeSeeds[player.floor]=Date.now()%100000;let m,tries=0;do{m=genMaze(player.mazeSeeds[player.floor]+tries*7919);tries++;}while(!mazeConnected(m)&&tries<50);
   map={w:m.w,h:m.h,walls:m.grid,pillars:[],props:[{x:m.start.x+.5,y:m.start.y+.5,label:'迷宮出口（E）',kind:'field'}],chest:{x:m.chest.x+.5,y:m.chest.y+.5,opened:false},bossDoor:{x:m.bossDoor.x+.5,y:m.bossDoor.y+.5},seed:m};
   player.x=m.start.x+.5;player.y=m.start.y+.5;
   const pool=Object.values(MONSTER_CONFIG).filter(c=>c.floor===player.floor&&(c.zone==='DUNGEON'||c.zone==='BOTH'));
   for(const r of m.rooms.slice(2)){if(pool.length)monsters.push(makeMonster(pool[Math.floor(Math.random()*pool.length)],r.x,r.y));}
+  if(player.floor===2&&m.rooms[1])map.props.push({x:m.rooms[1].x,y:m.rooms[1].y,label:'受困的細劍使（E）',kind:'storyRapier',color:'#FF4081'});
   maybeSpawnLost();}
  else if(scene==='BOSS'){map={w:18,h:18,walls:null,pillars:[{x:5,y:5},{x:13,y:5},{x:5,y:13},{x:13,y:13}],props:[]};
   player.x=9;player.y=15;const b=makeMonster(BOSS_CONFIG[player.floor],9,6);b.isBoss=true;monsters=[b];
@@ -402,18 +441,38 @@ function maybeSpawnLost(){if(player.lost&&player.lost.floor===player.floor&&play
 function showPanel(html){paused=true;const o=document.getElementById('overlay');o.style.display='flex';
  document.getElementById('panel').innerHTML=html;}
 function closePanel(){if(player.dead)return;paused=false;document.getElementById('overlay').style.display='none';}
-function openShop(){let h='<h2>商店（持有 '+player.col+' 柯爾）</h2>';
- for(const id of SHOP_STOCK){const it=ITEM_CONFIG[id];const equipped=it.slot&&player.equip[it.slot]===id;h+='<button data-buy="'+id+'"'+(equipped?' disabled style="opacity:.5"':'')+'>'+it.name+(equipped?'（已裝備）':'')+' — '+it.price+' 柯爾'+(it.atk?'（ATK '+it.atk+(WEAPON_TYPE_OF[id]?' '+WEAPON_TYPES[WEAPON_TYPE_OF[id]].name+' 劍技:'+WEAPON_TYPES[WEAPON_TYPE_OF[id]].skill1.name+'/'+WEAPON_TYPES[WEAPON_TYPE_OF[id]].skill2.name:'')+'）':'')+(it.def?'（DEF '+it.def+'）':'')+'</button>';}
- h+='<h3>出售（素材半價，兔肉 2000 全價）</h3>';for(const id in player.bag){const it=ITEM_CONFIG[id];
-  if(it&&player.bag[id]>0)h+='<button data-sell="'+id+'">賣 '+it.name+' x'+player.bag[id]+'（'+(it.sellPrice||Math.floor(it.price/2))+'/個）</button>';}
- h+='<button data-close="1">離開</button>';showPanel(h);
- document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy));
- document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{addItem(b.dataset.sell,-1);player.col+=(ITEM_CONFIG[b.dataset.sell].sellPrice||Math.floor(ITEM_CONFIG[b.dataset.sell].price/2));save();openShop();});
- document.querySelector('[data-close]').onclick=closePanel;}
-function buyItem(id){const it=ITEM_CONFIG[id];if(player.col<it.price){bannerColor=null;banner='柯爾不足';bannerT=1.5;return;}
+function shopStockHtml(cfg,after){let h='';for(const e of cfg.itemsForSale){const it=ITEM_CONFIG[e.itemId],locked=player.unlocked<e.unlockFloor,equipped=it.slot&&player.equip[it.slot]===e.itemId;
+  h+='<button data-buy="'+e.itemId+'"'+(equipped||locked?' disabled style="opacity:.5"':'')+'>'+it.name+(equipped?'（已裝備）':locked?'（第 '+e.unlockFloor+' 層解鎖）':'')+' — '+it.price+' Col'+(it.atk?'（ATK '+it.atk+'）':'')+(it.def?'（DEF '+it.def+'）':'')+(player.bag[e.itemId]?' 持有 x'+player.bag[e.itemId]:'')+'</button>';}return h;}
+function bindShopButtons(after){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy,after));
+ document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell,after));
+ document.querySelectorAll('[data-alchemy]').forEach(b=>b.onclick=()=>alchemy(+b.dataset.alchemy));
+ document.querySelectorAll('[data-salvage]').forEach(b=>b.onclick=()=>salvageEquip(b.dataset.salvage));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const tb=b.dataset.tab;if(tb==='itemBuy')openItemShop('buy');else if(tb==='alchemy')openItemShop('alchemy');else if(tb==='equipBuy')openEquipShop('buy');else if(tb==='sell')openEquipShop('sell');else if(tb==='upgrade')openForge('upgrade');else if(tb==='salvage')openForge('salvage');});
+ const c=document.querySelector('[data-close]');if(c)c.onclick=closePanel;}
+function openItemShop(tab){tab=tab||'buy';const cfg=SHOP_CONFIG.ITEM_SHOP;let h='<h2>'+cfg.npc+' — '+cfg.name+'（持有 '+player.col+' Col）</h2><button data-tab="itemBuy">購買</button><button data-tab="alchemy">素材煉金</button>';
+ if(tab==='buy')h+=shopStockHtml(cfg);
+ else for(let i=0;i<cfg.alchemyRecipes.length;i++){const r=cfg.alchemyRecipes[i];h+='<button data-alchemy="'+i+'">煉金：'+ITEM_CONFIG[r.reqMat].name+' x'+r.reqCount+'（持有 '+(player.bag[r.reqMat]||0)+'）+ '+r.colCost+' Col → '+ITEM_CONFIG[r.outputItemId].name+' x'+r.outputCount+'</button>';}
+ h+='<button data-close="1">離開</button>';showPanel(h);bindShopButtons(()=>openItemShop(tab));}
+function openEquipShop(tab){tab=tab||'buy';const cfg=SHOP_CONFIG.EQUIP_SHOP;let h='<h2>'+cfg.npc+' — '+cfg.name+'（持有 '+player.col+' Col）</h2><button data-tab="equipBuy">購買裝備</button><button data-tab="sell">出售道具</button>';
+ if(tab==='buy')h+=shopStockHtml(cfg);
+ else{h+='<h3>出售（素材半價，S級雜燴兔肉 2,000 Col 全價）</h3>';let any=false;for(const id in player.bag){const it=ITEM_CONFIG[id];if(it&&player.bag[id]>0){any=true;h+='<button data-sell="'+id+'">賣 '+it.name+' x'+player.bag[id]+'（'+(it.sellPrice||Math.floor(it.price/2))+' Col/個）</button>';}}if(!any)h+='<p>背包沒有可出售的物品</p>';}
+ h+='<button data-close="1">離開</button>';showPanel(h);bindShopButtons(()=>openEquipShop(tab));}
+function openShop(){openItemShop('buy');}
+function buyItem(id,after){const it=ITEM_CONFIG[id];if(!it)return false;let unlock=1;for(const k in SHOP_CONFIG){const list=SHOP_CONFIG[k].itemsForSale||[];const e=list.find(x=>x.itemId===id);if(e)unlock=e.unlockFloor;}
+ if(player.unlocked<unlock){bannerColor=null;banner=it.name+' 需解鎖第 '+unlock+' 層';bannerT=2;return false;}
+ if(it.slot&&player.equip[it.slot]===id){bannerColor=null;banner='已裝備 '+it.name;bannerT=1.5;return false;}
+ if(player.col<it.price){bannerColor=null;banner='柯爾不足';bannerT=1.5;return false;}
  player.col-=it.price;if(it.slot){const old=player.equip[it.slot];if(old)addItem(old,1);player.equip[it.slot]=id;player.hp=Math.min(player.hp,maxHp());}
- else addItem(id,1);bannerColor=null;banner='已購買 '+it.name+(it.slot?'（已自動裝備，舊裝備回背包）':'');bannerT=2.5;save();openShop();}
-function openGate(){let h='<h2>轉移門廣場</h2><p>選擇樓層（已解鎖至第 '+player.unlocked+' 層）</p>';
+ else addItem(id,1);bannerColor=null;banner='已購買 '+it.name+(it.slot?'（已自動裝備，舊裝備回背包）':'');bannerT=2.5;logMsg('system','購買 '+it.name+'，-'+it.price+' Col');save(true);(after||openShop)();return true;}
+function sellItem(id,after){const it=ITEM_CONFIG[id];if(!it||(player.bag[id]||0)<=0){bannerColor=null;banner='沒有可出售的 '+(it?it.name:id);bannerT=1.5;return false;}
+ const price=it.sellPrice||Math.floor(it.price/2);addItem(id,-1);player.col+=price;bannerColor=null;banner='出售 '+it.name+'，+'+price+' Col';bannerT=2;logMsg('system','出售 '+it.name+'，+'+price+' Col');save(true);(after||(()=>openEquipShop('sell')))();return true;}
+function alchemy(i){const r=SHOP_CONFIG.ITEM_SHOP.alchemyRecipes[i];if(!r)return false;
+ if((player.bag[r.reqMat]||0)<r.reqCount||player.col<r.colCost){bannerColor=null;banner='煉金材料或 Col 不足（需 '+ITEM_CONFIG[r.reqMat].name+' x'+r.reqCount+' + '+r.colCost+' Col）';bannerT=2;return false;}
+ addItem(r.reqMat,-r.reqCount);player.col-=r.colCost;addItem(r.outputItemId,r.outputCount);bannerColor=null;banner='煉金成功：'+ITEM_CONFIG[r.outputItemId].name+' x'+r.outputCount;bannerT=2.5;logMsg('system','素材煉金：獲得 '+ITEM_CONFIG[r.outputItemId].name+' x'+r.outputCount);save(true);openItemShop('alchemy');return true;}
+function salvageEquip(id){const it=ITEM_CONFIG[id];if(!it||!it.slot||it.undroppable||(player.bag[id]||0)<=0){bannerColor=null;banner='此物品無法拆解';bannerT=1.5;return false;}
+ const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];addItem(id,-1);addItem(y.matId,y.count);
+ bannerColor=null;banner='拆解 '+it.name+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count;bannerT=2.5;logMsg('system','裝備拆解：'+it.name+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count);save(true);openForge('salvage');return true;}
+function openGate(){let h='<h2>轉移門管理員 — 轉移門廣場</h2><p>選擇樓層（已解鎖至第 '+player.unlocked+' 層）</p>';
  for(let f=1;f<=3;f++){const rule=CONFIG.FLOOR_RULES[f];h+='<button data-floor="'+f+'" '+(f>player.unlocked?'disabled style="opacity:.4"':'')+'>第 '+f+' 層 — '+(rule==='SAFE'?'安全保護':rule==='DROP_EQUIP'?'死亡掉裝備':'隊長永久陣亡')+'</button>';}
  h+='<button data-close="1">取消</button>';showPanel(h);
  document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>{const f=+b.dataset.floor;closePanel();requestFloor(f);});
@@ -430,6 +489,8 @@ function openBag(){let h='<h2>背包 / 裝備</h2><p>Lv'+player.level+' HP '+Mat
  document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const it=ITEM_CONFIG[b.dataset.eq];
   if(it.id==='POTION_HP_SMALL'){closePanel();usePotion();return;}
   if(it.id==='CRYSTAL_ANTIDOTE'){closePanel();useAntidote();return;}
+  if(it.id==='POTION_ATK_BUFF'){closePanel();usePowerPotion();return;}
+  if(it.id==='REVIVE_CRYSTAL'){bannerColor=null;banner='奇跡復活水晶：死亡時自動消耗並以 50% HP 復活';bannerT=2.5;return;}
   if(it.id==='RAGOUT_RABBIT_MEAT'){showPanel('<h2>S級雜燴兔肉</h2><p>確定要直接食用（永久 HP+50）嗎？若想換取 2000 Col 請前往城鎮商店出售區出售</p><button id="eatMeat">確定食用</button><button id="cancelMeat">取消</button>');document.getElementById('eatMeat').onclick=()=>{if((player.bag.RAGOUT_RABBIT_MEAT||0)<=0){openBag();return;}addItem('RAGOUT_RABBIT_MEAT',-1);player.permHp=Math.min(5000,(player.permHp||0)+50);player.hp=Math.min(maxHp(),player.hp+50);bannerColor=null;banner='食用S級雜燴兔肉：最大HP永久+50';bannerT=3;save(true);openBag();};document.getElementById('cancelMeat').onclick=openBag;return;}
   if(it.slot){addItem(it.id,-1);const old=player.equip[it.slot];if(old)addItem(old,1);player.equip[it.slot]=it.id;player.hp=Math.min(player.hp,maxHp());save(true);openBag();}});
  document.querySelector('[data-close]').onclick=closePanel;}
@@ -441,13 +502,14 @@ function openStats(){const st=player.stats,cs=getComputedStats();
  document.querySelectorAll('[data-stat]').forEach(b=>b.onclick=()=>{if((player.freePoints||0)<=0){bannerColor=null;banner='自由點不足';bannerT=1.5;return;}player.freePoints--;player.stats[b.dataset.stat]++;save(true);openStats();});
  document.querySelector('[data-close]').onclick=closePanel;}
 function upgradeTier(nextLv){return UPGRADE_CONFIG.tiers.find(x=>nextLv>=x.minLv&&nextLv<=x.maxLv);}
-function openForge(){const wid=player.equip.WEAPON,lv=weaponUpgradeLv(),tier=upgradeTier(lv+1);
- let h='<h2>鐵匠鋪 — 武器強化</h2>'+(window._forgeMsg?'<p class="gold">'+window._forgeMsg+'</p>':'')+'<p>材料來源：野豬獠牙（1層野豬）、精鋼礦（2層蜥蜴人/精英）、秘銀結晶（3層精英）</p><p>'+(wid?ITEM_CONFIG[wid].name:'（無武器）')+' +'+lv+'（攻擊 '+playerAtk()+'）</p>';
+function openForge(tab){tab=tab||'upgrade';const wid=player.equip.WEAPON,lv=weaponUpgradeLv(),tier=upgradeTier(lv+1);
+ if(tab==='salvage'){let h2='<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">拆解 '+it.name+' x'+player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
+ let h='<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button>'+(window._forgeMsg?'<p class="gold">'+window._forgeMsg+'</p>':'')+'<p>材料來源：野豬獠牙（1層野豬）、精鋼礦（2層蜥蜴人/精英）、秘銀結晶（3層精英）</p><p>'+(wid?ITEM_CONFIG[wid].name:'（無武器）')+' +'+lv+'（攻擊 '+playerAtk()+'）</p>';
  if(!wid||lv>=UPGRADE_CONFIG.maxLevel)h+='<p>已達最高強化或無武器</p>';
  else h+='<p>下一級 +'+(lv+1)+'：成功率 '+Math.round(tier.successRate*100)+'%／'+tier.colCost+' 柯爾／'+ITEM_CONFIG[tier.reqMat].name+' x'+tier.matCount+'（持有 '+(player.bag[tier.reqMat]||0)+'）'+(tier.successRate<1?(tier.noDowngrade?'，失敗不降級':'，失敗倒扣1級'):'')+'</p><label><input type="checkbox" id="useProtect"> 使用鍛造保護石（持有 '+(player.bag.PROTECT_STONE||0)+'，失敗不降級）</label><button id="doUpgrade">強化</button>';
  h+='<button data-close="1">離開</button>';showPanel(h);
  const btn=document.getElementById('doUpgrade');if(btn)btn.onclick=()=>tryUpgrade(document.getElementById('useProtect').checked);
- document.querySelector('[data-close]').onclick=closePanel;}
+ bindShopButtons(()=>openForge('upgrade'));}
 function tryUpgrade(useProtect){const wid=player.equip.WEAPON;if(!wid)return false;
  const lv=weaponUpgradeLv();if(lv>=UPGRADE_CONFIG.maxLevel)return false;
  const tier=upgradeTier(lv+1);
@@ -459,16 +521,18 @@ function tryUpgrade(useProtect){const wid=player.equip.WEAPON;if(!wid)return fal
  else{if(useProtect&&!tier.noDowngrade){addItem('PROTECT_STONE',-1);bannerColor=null;banner='強化失敗，保護石抵銷降級（維持 +'+lv+'）';}else if(useProtect&&tier.noDowngrade){bannerColor=null;banner='強化失敗，維持 +'+lv+'（高階不降級，保護石未消耗）';}
   else if(tier.noDowngrade){bannerColor=null;banner='強化失敗，維持 +'+lv+'（高階不降級）';}
   else{player.upgrades[wid]=Math.max(0,lv-1);bannerColor=null;banner='強化失敗，降至 +'+player.upgrades[wid];}}
- bannerT=3;window._forgeMsg=banner;save(true);if(localStorage.getItem('sao_manual_save_v1'))save(true,true);openForge();return true;}
+ bannerT=3;window._forgeMsg=banner;save(true);if(localStorage.getItem('sao_manual_save_v1'))save(true,true);openForge('upgrade');return true;}
+function usePowerPotion(){if(player.dead||paused||(player.bag.POTION_ATK_BUFF||0)<=0)return false;addItem('POTION_ATK_BUFF',-1);player.powerT=30;save(true);floater(player,'力量藥劑 ATK+25%（30秒）','#ffab40');logMsg('system','使用狂暴力量藥劑：攻擊 +25%，持續 30 秒');return true;}
 function useAntidote(){if(player.dead||paused||!player.bag.CRYSTAL_ANTIDOTE||!(player.poison>0))return false;
  addItem('CRYSTAL_ANTIDOTE',-1);player.poison=0;save(true);floater(player,'解毒','#7be495');return true;}
 function interact(){if(player.dead||paused)return false;const sorted=[...map.props].sort((a,b)=>dist(player,a)-dist(player,b));for(const p of sorted){if(dist(player,p)<1.6&&hasLOS(player,p)){
-  if(p.kind==='shop')openShop();else if(p.kind==='gate')openGate();
+  if(p.kind==='shop'||p.kind==='shopItem'){logMsg('npc',npcLines.shopItem);openItemShop('buy');}else if(p.kind==='shopEquip'){logMsg('npc',npcLines.shopEquip);openEquipShop('buy');}else if(p.kind==='squad'){logMsg('npc',npcLines.squad);openSquad();}else if(p.kind==='gate'){logMsg('npc',npcLines.gate);openGate();}
+  else if(p.kind==='storyRapier'||p.kind==='storyAxe'){const ev=p.kind==='storyRapier'?NPC_CONFIG.EVENT_NPCS.STORY_UNLOCK_RAPIER:NPC_CONFIG.EVENT_NPCS.STORY_UNLOCK_AXE;for(const line of ev.dialogue)logMsg('npc',ev.name+'：'+line);const already=(player.unlockedChars||[]).includes(ev.rewardAction.charId);showPanel('<h2>'+ev.name+'</h2>'+ev.dialogue.map(d=>'<p>'+d+'</p>').join('')+(already?'<p>（已是你的隊友）</p>':'<button id="storyYes">邀請組隊（解鎖 '+CHARACTER_ROSTER[ev.rewardAction.charId].name+'）</button>')+'<button data-close="1">離開</button>');const yb=document.getElementById('storyYes');if(yb)yb.onclick=()=>{closePanel();unlockChar(ev.rewardAction.charId,ev.name+' 加入隊伍');};document.querySelector('[data-close]').onclick=closePanel;}
   else if(p.kind==='exit')requestFloor(player.floor);
   else if(p.kind==='town')enterScene('TOWN');
   else if(p.kind==='lab')enterScene('LABYRINTH');
   else if(p.kind==='field')enterScene('FIELD');
-  else if(p.kind==='forge')openForge();
+  else if(p.kind==='forge'){logMsg('npc',npcLines.forge);openForge('upgrade');}
   else if(p.kind==='quest'){const bc=player.bossCleared||{};bannerColor=null;banner=player.cleared||bc[3]?'任務完成：三層全破！自由探索或重刷領主':!bc[1]?'任務：擊敗第 1 層領主伊爾方，解鎖第 2 層':!bc[2]?'任務：擊敗第 2 層領主，解鎖第 3 層':'任務：擊敗格里姆，完成三層攻略';bannerT=2.5;}
   else if(p.kind==='lost'&&player.lost){addItem(player.lost.itemId,1);bannerColor=null;banner='撿回 '+ITEM_CONFIG[player.lost.itemId].name;bannerT=2;player.lost=null;map.props=map.props.filter(q=>q!==p);save();}
   return true;}}
@@ -483,7 +547,7 @@ function useCrystal(){if(player.dead||paused)return false;if(player.scene==='BOS
 function damagePlayer(dmg,src){if(player.iframes>0||player.dead||player.scene==='TOWN')return;
  let real=Math.max(1,Math.round(dmg-playerDef()));if(player.buffShieldT>0)real=Math.max(1,Math.round(real*0.5));if(player.leaderId==='NOVICE'&&player.hp<maxHp()*0.3)real=Math.max(1,Math.round(real*0.8));player.hp=Math.max(0,player.hp-real);save(true);shake=0.25;floater(player,'-'+real,'#ff7b7b');
  if(player.hp<=0)onPlayerDeath();}
-function onPlayerDeath(){if(player.dead)return;player.dead=true;window._allowStale=true;save(true);const rule=CONFIG.FLOOR_RULES[player.floor];
+function onPlayerDeath(){if(player.dead)return;if((player.bag.REVIVE_CRYSTAL||0)>0){addItem('REVIVE_CRYSTAL',-1);player.hp=Math.ceil(maxHp()*0.5);player.iframes=Math.max(player.iframes||0,2);player.poison=0;bannerColor=null;banner='奇跡復活水晶發動！以 50% HP 復活（剩 '+(player.bag.REVIVE_CRYSTAL||0)+' 顆）';bannerT=3.5;logMsg('system','奇跡復活水晶發動，免於死亡');floater(player,'REVIVE!','#ffd76a');save(true);return;}player.dead=true;window._allowStale=true;save(true);const rule=CONFIG.FLOOR_RULES[player.floor];
  let deadCharName=null;if(rule==='PERMADEATH'&&player.leaderId!=='NOVICE'){deadCharName=leader().name;player.deadChars=player.deadChars||[];if(!player.deadChars.includes(player.leaderId))player.deadChars.push(player.leaderId);if(player.partnerId===player.leaderId)player.partnerId=null;player.leaderId='NOVICE';if(player.partnerId==='NOVICE')player.partnerId=null;if(partner&&partner.id!==player.partnerId)partner=null;}
  let lostName='（無裝備可掉）';player.lost=null;
  if(rule==='DROP_EQUIP'){const droppable=['WEAPON','ARMOR','ACCESSORY'].filter(s=>player.equip[s]&&!ITEM_CONFIG[player.equip[s]].undroppable);
@@ -570,6 +634,7 @@ addEventListener('keydown',e=>{const _tag=e.target&&e.target.tagName;if(_tag==='
  if(e.key.toLowerCase()==='c'&&!player.dead){paused?closePanel():openStats();}
  if(e.key.toLowerCase()==='i'&&!player.dead){paused?closePanel():openBag();}
  if(e.key.toLowerCase()==='f'&&!paused&&!player.dead&&!e.repeat)tryDodge();
+ if(e.key==='Shift'&&!paused&&!player.dead&&!e.repeat)trySprint();
  if(e.key.toLowerCase()==='j'&&!paused&&!player.dead)tryAttack(true);if(e.key.toLowerCase()==='k'&&!paused&&!player.dead)trySonic(true);
  if(e.key.toLowerCase()==='e'&&!paused&&!player.dead){if(!interact())trySkill2(true);}
  if(e.key.toLowerCase()==='r'&&!paused&&!player.dead)trySkill2(true);
@@ -593,7 +658,8 @@ function tryDodge(){if(paused||player.dead)return;if(player.dodgeCd>0||player.st
  if(!dx&&!dy){dx=Math.cos(player.face);dy=Math.sin(player.face);const iso0={x:dx,y:dy};player.dodgeDir=iso0;return;}
  const iso=screenToWorld(dx,dy*2),l=Math.hypot(iso.x,iso.y)||1;player.dodgeDir={x:iso.x/l,y:iso.y/l};}
 function hasLOS(a,b){const steps=8;for(let i=1;i<steps;i++){const x=a.x+(b.x-a.x)*i/steps,y=a.y+(b.y-a.y)*i/steps;if(map.walls&&map.walls[Math.floor(y)]&&map.walls[Math.floor(y)][Math.floor(x)]===1)return false;}return true;}
-const joyVec={x:0,y:0};function aimNearest(){let best=null,bd=3.5;for(const m of monsters){if(m.hp<=0||!hasLOS(player,m))continue;const d=dist(player,m);if(d<=bd){bd=d;best=m;}}if(best)player.face=Math.atan2(best.y-player.y,best.x-player.x);return best;}
+const joyVec={x:0,y:0};let sprintTrail=[];
+function trySprint(){if(paused||player.dead)return false;if((player.sprintCd||0)>0||player.stun>0)return false;player.sprintT=1.0;player.sprintCd=3.0;floater(player,'疾跑!','#4dd0e1');return true;}function aimNearest(){let best=null,bd=3.5;for(const m of monsters){if(m.hp<=0||!hasLOS(player,m))continue;const d=dist(player,m);if(d<=bd){bd=d;best=m;}}if(best)player.face=Math.atan2(best.y-player.y,best.x-player.x);return best;}
 function tryAttack(keyboard){if(player.atkCd>0||player.state!=='idle'||player.stun>0||player.scene==='TOWN')return;
  const wt=weaponType();player.atkCd=wt.atkCd;if(keyboard)aimNearest();else{const mw=mouseWorld();player.face=Math.atan2(mw.y-player.y,mw.x-player.x);}player.swing=0.18;player.swingKind='atk';
  for(const m of[...monsters]){if(m.hp>0&&dist(player,m)<=wt.range+1e-9&&hasLOS(player,m)&&angDiff(Math.atan2(m.y-player.y,m.x-player.x),player.face)<=wt.angle+1e-9){
@@ -608,7 +674,7 @@ function trySkill2(keyboard){if(player.state!=='idle'||player.stun>0||player.sce
  for(let h=0;h<sk.hits;h++)for(const m of[...monsters]){if(m.hp>0&&dist(player,m)<=sk.range+1e-9&&hasLOS(player,m)&&angDiff(Math.atan2(m.y-player.y,m.x-player.x),player.face)<=sk.angle+1e-9){
   hitMonster(m,Math.round(playerAtk()*sk.mult),true,h===sk.hits-1?weaponType().knockback:0,false,h===sk.hits-1);if(sk.stun&&!m.isBoss)m.stunT=Math.max(m.stunT||0,sk.stun);}}
  return true;}
-function updatePlayer(dt){player.switchCd=Math.max(0,(player.switchCd||0)-dt);player.ultCd=Math.max(0,(player.ultCd||0)-dt);player.buffAtkT=Math.max(0,(player.buffAtkT||0)-dt);player.buffCritT=Math.max(0,(player.buffCritT||0)-dt);player.buffShieldT=Math.max(0,(player.buffShieldT||0)-dt);player.tauntT=Math.max(0,(player.tauntT||0)-dt);updatePartner(dt);player.skill1Cd=Math.max(0,(player.skill1Cd||0)-dt);player.skill2Cd=Math.max(0,(player.skill2Cd||0)-dt);player.atkCd-=dt;player.dodgeCd-=dt;player.potionCd=Math.max(0,(player.potionCd||0)-dt);player.iframes-=dt;player.swing=Math.max(0,(player.swing||0)-dt);
+function updatePlayer(dt){player.sprintT=Math.max(0,(player.sprintT||0)-dt);player.sprintCd=Math.max(0,(player.sprintCd||0)-dt);player.powerT=Math.max(0,(player.powerT||0)-dt);for(const tr of sprintTrail)tr.t+=dt;sprintTrail=sprintTrail.filter(tr=>tr.t<0.45);player.switchCd=Math.max(0,(player.switchCd||0)-dt);player.ultCd=Math.max(0,(player.ultCd||0)-dt);player.buffAtkT=Math.max(0,(player.buffAtkT||0)-dt);player.buffCritT=Math.max(0,(player.buffCritT||0)-dt);player.buffShieldT=Math.max(0,(player.buffShieldT||0)-dt);player.tauntT=Math.max(0,(player.tauntT||0)-dt);updatePartner(dt);player.skill1Cd=Math.max(0,(player.skill1Cd||0)-dt);player.skill2Cd=Math.max(0,(player.skill2Cd||0)-dt);player.atkCd-=dt;player.dodgeCd-=dt;player.potionCd=Math.max(0,(player.potionCd||0)-dt);player.iframes-=dt;player.swing=Math.max(0,(player.swing||0)-dt);
  for(const d of[...groundDrops]){if(!player.dead&&d.scene===player.scene&&d.floor===player.floor&&dist(player,d)<3&&dist(player,d)>=1.2){const a=Math.atan2(player.y-d.y,player.x-d.x);d.x+=Math.cos(a)*6*dt;d.y+=Math.sin(a)*6*dt;}if(!player.dead&&d.scene===player.scene&&d.floor===player.floor&&dist(player,d)<1.2){
   addItem(d.itemId,d.n);logMsg('drop','獲得 '+ITEM_CONFIG[d.itemId].name+' x'+d.n);floater(player,'獲得 '+ITEM_CONFIG[d.itemId].name+' x'+d.n,rarityOf(d.itemId)==='gold'?'#ffd76a':rarityOf(d.itemId)==='blue'?'#7bc4ff':'#fff');
   groundDrops=groundDrops.filter(x=>x!==d);save();}}
@@ -625,7 +691,7 @@ function updatePlayer(dt){player.switchCd=Math.max(0,(player.switchCd||0)-dt);pl
   if(player.t<=0){player.z=0;player.state='sonicStun';player.t=getComputedStats().recovery;}return;}
  if(player.state==='sonicStun'){player.t-=dt;if(player.t<=0)player.state='idle';return;}
  let sx=((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0)+joyVec.x,sy=((keys['s']||keys['arrowdown'])?1:0)-((keys['w']||keys['arrowup'])?1:0)+joyVec.y;
- if(sx||sy){const iso=screenToWorld(sx,sy*2),l=Math.hypot(iso.x,iso.y),sp=getComputedStats().moveSpeed;
+ if(sx||sy){const iso=screenToWorld(sx,sy*2),l=Math.hypot(iso.x,iso.y),sp=getComputedStats().moveSpeed*(player.sprintT>0?2.0:1);if(player.sprintT>0){sprintTrail.push({x:player.x,y:player.y,t:0});if(sprintTrail.length>24)sprintTrail.shift();}
   moveEntity(player,iso.x/l*sp*dt,iso.y/l*sp*dt);player.face=Math.atan2(iso.y,iso.x);}}
 function drawTile(x,y,color){const s=worldToScreen(x,y),cx=s.x+W/2+cam.x,cy=s.y+H/2+cam.y;
  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(cx,cy-CONFIG.TILE_H/2);ctx.lineTo(cx+CONFIG.TILE_W/2,cy);
@@ -710,7 +776,7 @@ function draw(){ctx.fillStyle=player.scene==='TOWN'?'#16233f':player.scene==='LA
  for(const p of map.pillars)drawables.push({d:p.x+p.y,fn:()=>{const s=worldToScreen(p.x,p.y),cx=s.x+W/2+cam.x,cy=s.y+H/2+cam.y;
    const behind=player.x+player.y<p.x+p.y&&Math.abs(player.x-p.x)<1.2&&Math.abs(player.y-p.y)<1.2;
    ctx.globalAlpha=behind?0.35:1;ctx.fillStyle='#5a6a8a';ctx.fillRect(cx-16,cy-90,32,90);ctx.globalAlpha=1;}});
- for(const p of map.props)drawables.push({d:p.x+p.y,fn:()=>drawEntity({x:p.x,y:p.y,face:0},p.kind==='lost'?'#ffd76a':'#3d7bd6',13,p.label,false)});
+ for(const p of map.props)drawables.push({d:p.x+p.y,fn:()=>drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false)});
  if(map.chest&&!map.chest.opened)drawables.push({d:map.chest.x+map.chest.y,fn:()=>drawEntity({x:map.chest.x,y:map.chest.y,face:0},'#c9932e',14,'寶箱（E）',false)});
  if(map.bossDoor)drawables.push({d:map.bossDoor.x+map.bossDoor.y,fn:()=>drawEntity({x:map.bossDoor.x,y:map.bossDoor.y,face:0},'#8e2e3a',20,'領主之門（E）',false)});
  for(const m of monsters)if(m.hp>0)drawables.push({d:m.x+m.y,fn:()=>{drawEntity(m,m.cfg.color,m.isBoss?33:m.cfg.isElite?20:15,m.cfg.name+(m.enraged?'【狂暴】':''),false);
@@ -718,6 +784,7 @@ function draw(){ctx.fillStyle=player.scene==='TOWN'?'#16233f':player.scene==='LA
    ctx.fillStyle='#000a';ctx.fillRect(cx-26,cy,52,6);ctx.fillStyle=hpColor(p);ctx.fillRect(cx-26,cy,52*clamp(p,0,1),6);}});
  if(partner)drawables.push({d:partner.x+partner.y,fn:()=>drawEntity(partner,partner.down?'#888':CHARACTER_ROSTER[partner.id].color,15,CHARACTER_ROSTER[partner.id].name+(partner.down?'（力竭）':' 搭檔'),false)});
  drawables.push({d:player.x+player.y,fn:()=>drawEntity(player,player.dead?'#7bc4ff':'#2e2e3e',16,'Lv'+player.level+' 你',true)});
+ for(const tr of sprintTrail){const s=worldToScreen(tr.x,tr.y);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,0.55*(1-tr.t/0.45));ctx.shadowBlur=14;ctx.shadowColor='#29B6F6';ctx.fillStyle='#4dd0e1';ctx.beginPath();ctx.ellipse(s.x+W/2+cam.x,s.y+H/2+cam.y+6,20,8,0,0,7);ctx.fill();ctx.restore();}
  drawables.sort((a,b)=>a.d-b.d).forEach(o=>o.fn());
  for(const m of monsters){if(m.windup){const sk=m.windup.sk,s=worldToScreen(m.x,m.y),cx=s.x+W/2+cam.x,cy=s.y+H/2+cam.y;
    const prog=clamp(1-m.windup.t/(sk.windupTime||1),0,1);
@@ -766,7 +833,7 @@ function draw(){ctx.fillStyle=player.scene==='TOWN'?'#16233f':player.scene==='LA
  // 補丁六：消耗品改右側直排 DOM（#itemBar），canvas 道具列移除
  const cs2=getComputedStats();document.getElementById('dvInfo').textContent='FPS '+Math.round(fps)+' 怪物 '+monsters.filter(m=>m.hp>0).length+' 攻'+cs2.atk+' 速'+cs2.moveSpeed.toFixed(2)+' 硬直'+cs2.recovery.toFixed(2)+'s 自由點'+(player.freePoints||0);}
 const touchCdBtns={};document.querySelectorAll('#touch button,#combat button').forEach(b=>touchCdBtns[b.dataset.act]=b);
-function updateTouchCd(){const map2={sonic:[player.skill1Cd||0,weaponType().skill1.cd],skill2:[player.skill2Cd||0,weaponType().skill2.cd],switch:[player.switchCd||0,12],ult:[player.ultCd||0,leader().ult.cd],dodge:[Math.max(0,player.dodgeCd||0),0.9],atk:[Math.max(0,player.atkCd||0),weaponType().atkCd]};for(const k in map2){const b=touchCdBtns[k];if(!b)continue;const cd=map2[k][0],mx=map2[k][1];b.style.background=cd>0?'conic-gradient(rgba(0,60,100,.85) '+(Math.min(1,cd/mx)*360)+'deg, rgba(10,15,25,.8) 0deg)':'rgba(10,15,25,.8)';b.style.boxShadow=cd<=0?'0 0 8px rgba(61,220,90,.8)':'none';b.title=cd>0?cd.toFixed(1)+'s':'就緒';}}
+function updateTouchCd(){const map2={sonic:[player.skill1Cd||0,weaponType().skill1.cd],skill2:[player.skill2Cd||0,weaponType().skill2.cd],switch:[player.switchCd||0,12],ult:[player.ultCd||0,leader().ult.cd],dodge:[Math.max(0,player.dodgeCd||0),0.9],sprint:[Math.max(0,player.sprintCd||0),3.0],atk:[Math.max(0,player.atkCd||0),weaponType().atkCd]};for(const k in map2){const b=touchCdBtns[k];if(!b)continue;const cd=map2[k][0],mx=map2[k][1];b.style.background=cd>0?'conic-gradient(rgba(0,60,100,.85) '+(Math.min(1,cd/mx)*360)+'deg, rgba(10,15,25,.8) 0deg)':'rgba(10,15,25,.8)';b.style.boxShadow=cd<=0?'0 0 8px rgba(61,220,90,.8)':'none';b.title=cd>0?cd.toFixed(1)+'s':'就緒';}}
 function frame(now){requestAnimationFrame(frame);updateTouchCd();updatePatch6UI();syncJoyKnob();let dt=Math.min(0.05,(now-last)/1000);last=now;updateVfx(dt);fps=fps*0.9+(1/Math.max(dt,0.001))*0.1;
  if(hitstopT>0){hitstopT=Math.max(0,hitstopT-dt);shake=Math.max(0,shake-dt);}
  else if(!paused){time+=dt;bannerT-=dt;if(bannerT<=0)bannerColor=null;shake=Math.max(0,shake-dt);updatePlayer(dt);
@@ -805,15 +872,24 @@ const hadSave=load();const resumeScene=hadSave&&player.scene&&player.scene!=='TO
 if(hadSave){bannerColor=null;banner='讀取存檔：Lv'+player.level+' 第'+player.floor+'層';bannerT=3;}
 window.__game={CONFIG,MONSTER_CONFIG,BOSS_CONFIG,ITEM_CONFIG,genMaze,mazeConnected,worldToScreen,screenToWorld,
  get player(){return player;},get monsters(){return monsters;},get map(){return map;},
- enterScene,damagePlayer,onPlayerDeath,buyItem,useCrystal,usePotion,hitMonster,makeMonster,save,load,maxHp,playerAtk,VFX_CONFIG,tryAttack,tryDodge,trySonic,trySkill2,get vfxFx(){return vfxFx;},get joyVec(){return joyVec;},get isChatExpanded(){return isChatExpanded;},
+ enterScene,damagePlayer,onPlayerDeath,buyItem,useCrystal,usePotion,hitMonster,makeMonster,save,load,maxHp,playerAtk,VFX_CONFIG,tryAttack,tryDodge,trySonic,trySkill2,get vfxFx(){return vfxFx;},get joyVec(){return joyVec;},get isChatExpanded(){return isChatExpanded;},get chatFilter(){return chatFilter;},get sprintTrail(){return sprintTrail;},trySprint,logMsg,SHOP_CONFIG,NPC_CONFIG,openItemShop,openEquipShop,openForge,alchemy,sellItem,salvageEquip,usePowerPotion,interact,getComputedStats,
  setPlayer(p){player=p;}};
-document.querySelectorAll('#combat button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();b.blur();if(player.dead||paused)return;const a=b.dataset.act;if(a==='atk')tryAttack(true);if(a==='sonic')trySonic(true);if(a==='skill2')trySkill2(true);if(a==='dodge')tryDodge();if(a==='switch')trySwitch();if(a==='ult')tryUlt(true);if(a==='interact')interact();}));
+document.querySelectorAll('#combat button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();b.blur();if(player.dead||paused)return;const a=b.dataset.act;if(a==='atk')tryAttack(true);if(a==='sonic')trySonic(true);if(a==='skill2')trySkill2(true);if(a==='dodge')tryDodge();if(a==='sprint')trySprint();if(a==='switch')trySwitch();if(a==='ult')tryUlt(true);if(a==='interact')interact();}));
 document.getElementById('avatarBtn').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();e.currentTarget.blur();if(player.dead)return;paused?closePanel():openStats();});
 document.querySelectorAll('#itemBar button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();b.blur();if(player.dead)return;const a=b.dataset.item;if(a==='potion')usePotion();if(a==='antidote')useAntidote();if(a==='crystal')useCrystal();if(a==='meat')confirmMeat();}));
 let isChatExpanded=true;
-function toggleChat(e){e.stopPropagation();e.preventDefault();isChatExpanded=!isChatExpanded;document.getElementById('chatLog').classList.toggle('collapsed',!isChatExpanded);const box=document.getElementById('chatLines');box.scrollTop=box.scrollHeight;e.currentTarget.blur();}
+function syncSwitchBox(){const set=(id,v)=>{const el=document.getElementById(id);if(el)el.setAttribute('aria-pressed',String(!!v));};
+ set('swExpand',isChatExpanded);set('swNpc',chatFilter.npc);set('swMonster',chatFilter.monster);set('swSystem',chatFilter.system);}
+function applyChatExpanded(){document.getElementById('chatLog').classList.toggle('collapsed',!isChatExpanded);const box=document.getElementById('chatLines');box.scrollTop=box.scrollHeight;syncSwitchBox();}
 document.getElementById('chatGear').addEventListener('pointerdown',e=>e.stopPropagation());
-document.getElementById('chatGear').addEventListener('click',toggleChat);
+document.getElementById('chatGear').addEventListener('click',e=>{e.stopPropagation();e.preventDefault();document.getElementById('switchBox').classList.toggle('open');syncSwitchBox();e.currentTarget.blur();});
+document.getElementById('switchBox').addEventListener('pointerdown',e=>e.stopPropagation());
+const _swBind=(id,fn)=>document.getElementById(id).addEventListener('click',e=>{e.stopPropagation();e.preventDefault();fn();syncSwitchBox();e.currentTarget.blur();});
+_swBind('swExpand',()=>{isChatExpanded=!isChatExpanded;applyChatExpanded();});
+_swBind('swNpc',()=>{chatFilter.npc=!chatFilter.npc;});
+_swBind('swMonster',()=>{chatFilter.monster=!chatFilter.monster;});
+_swBind('swSystem',()=>{chatFilter.system=!chatFilter.system;});
+syncSwitchBox();
 logMsg('system','歡迎來到艾恩葛朗特。點左上頭像看素質，右側直排是消耗品，下方是世界／系統頻道。');
 document.querySelectorAll('#sysbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();b.blur();const a=b.dataset.sys;
  if(a==='bag'&&!player.dead)paused?closePanel():openBag();
