@@ -1,10 +1,13 @@
-// js/config/data.js — 集中配置（Build 3-0）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置。
+// === SAO-RPG | Version: Build 3-4 | File: data.js ===
+// js/config/data.js — 集中配置（Build 3-4）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-6 新增 SCENE_CONFIG 城鎮/野外/迷宮景觀、訓練木樁、地刺陷阱與視野（迷霧）規則。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v3.2.0',build:'Build 3-2',label:'Build 3-2',changelog:[
+export const VERSION_INFO={version:'v3.4.0',build:'Build 3-4',label:'Build 3-4',changelog:[
+ {build:'Build 3-4',note:'初始城鎮主城景觀（大理石廣場/暖磚商店街/攤位工坊/打鐵熔爐/訓練木樁/路燈花圃，管理員移至 10,6、移除擋鍛造師石柱）；野外三段景觀（回城傳送陣圓台路標/草原點綴/迷宮入口幽紫地窖大門）且城鎮與野外主畫面＋小地圖 100% 全亮、僅迷宮啟用戰爭迷霧；迷宮氛圍（暗灰石磚裂紋/壁掛火把/玄關撤退石階藍光燈柱/地刺陷阱走廊/寶藏室紅毯金邊寶箱 12% 擬態/領主青銅符文雙開大門鬼火火盆）；全檔案第一行版本標頭；舊存檔相容'},
+ {build:'Build 3-3',note:'開局節奏優化：茅場晶彥先講 2 句世界觀開場白（紅框對話＋鏡頭定格廣場中央＋全程可跳過）再進 5 位 NPC 導覽；左上角任務追蹤一開局即顯示【主線導引】尋找攻略組情報官、情報官頭頂閃爍金色 [!]，接取後切換正常追蹤；第 1~3 層專屬 2.5D 地板/牆柱輕量化 WebP 貼圖（ASSET_CONFIG 註冊 6 張、非阻塞背景載入＋2.0 秒超時＋失敗無縫退回幾何繪製，地板中心對齊＋1.5px 消接縫、牆柱底座中心對齊＋Y-Sorting＋後方 0.35 半透明），4~10 層維持幾何繪製；舊存檔相容、不重播開場白'},
  {build:'Build 3-2',note:'藥水欄下移避開 GM 面板、城鎮中央大型 2.5D 立體傳送門（管理員移至 10,7）；全員移速 x1.5＋分軸滑動碰撞校準；第 1~10 層完整主線劇情任務系統 MAIN_QUESTS（NPC [!]/[?]/[★] 標記、Story Modal、任務追蹤連動、DV 一鍵完成當前主線）；30 項高危驗證清單逐項抓漏修復'},
  {build:'Build 3-0',note:'聊天頻道輸入框與 GM 密技 iloveMTK（DV 面板預設完全隱藏、一鍵假設全破關/無敵模式/秒殺全場）；茅場晶彥新手導覽（5 核心 NPC 鏡頭平移＋UI 高光＋暗紅死亡宣告）；完整實裝 6~10 層（機關之城/地下鬥技場/冰雪凍原/精靈戰爭雙子 Boss/櫻花城），新增艾基爾型/克萊因型/西莉卡型夥伴、聖潔細劍強化上限 +15、櫻花雨與《前線攻略組英雄》稱號'},
  {build:'Build 2-0',note:'頭像選單擴充（修改角色代號、返回 LINK 啟動畫面）；前十層架構升級：1~2層新手保護、3~6層死亡掉裝、7~10層永久陣亡；補齊第4層水都羅維亞與第5層遺跡都市（新小怪/領主、情報販子阿爾戈、黑精靈騎士基茲梅爾、雙刀流奧義12段），6~10層預留資料接口'},
@@ -184,7 +187,7 @@ export const NPC_CONFIG={TOWN_NPCS:[
  {id:'NPC_EQUIP_MERCHANT',name:'武具商．巴爾特',role:'SHOP_EQUIP',kind:'shopEquip',gridPos:{x:8,y:4},indicatorColor:'#29B6F6',greeting:'第 2 層以上死亡可是會噴裝備的，多買幾件備用防具吧！有打到「雜燴兔肉」我出高價收！'},
  {id:'NPC_BLACKSMITH',name:'鍛造師．克勞德',role:'BLACKSMITH',kind:'forge',gridPos:{x:12,y:4},indicatorColor:'#FF9100',greeting:'只要有礦石跟 Col，我就能幫你把武器敲上 +10！聖潔細劍更能敲上 +15。超過 +4 記得帶保護石。'},
  {id:'NPC_SQUAD_OFFICER',name:'攻略組情報官',role:'SQUAD_MENU',kind:'squad',gridPos:{x:4,y:10},indicatorColor:'#E040FB',greeting:'單打獨鬥在艾恩葛朗特是活不下去的，在這裡編制你的雙人小隊與 Switch 搭檔吧！'},
- {id:'NPC_TELEPORT_GATE',name:'轉移門管理員',role:'FLOOR_TELEPORT',kind:'gate',gridPos:{x:10,y:7},indicatorColor:'#00E5FF',greeting:'請選擇要傳送的樓層。注意：第 3~6 層死亡掉裝、第 7 層起永久陣亡！'},
+ {id:'NPC_TELEPORT_GATE',name:'轉移門管理員',role:'FLOOR_TELEPORT',kind:'gate',gridPos:{x:10,y:6},indicatorColor:'#00E5FF',greeting:'請選擇要傳送的樓層。注意：第 3~6 層死亡掉裝、第 7 層起永久陣亡！'},
  {id:'NPC_ARGO',name:'情報販子．阿爾戈',role:'BOSS_INTEL',kind:'argo',gridPos:{x:16,y:10},indicatorColor:'#FFD76A',requiresBossClear:1,greeting:'喲，攻略者。300 Col，下一層領主的弱點與狂暴血量情報，童叟無欺。'}],
  EVENT_NPCS:{
   STORY_UNLOCK_RAPIER:{id:'STORY_UNLOCK_RAPIER',name:'受困的細劍使',floor:3,zone:'DUNGEON_MID_ROOM',triggerOnce:true,dialogue:['「呼……謝謝你幫忙引開那些蜥蜴人！前面的迷宮領主非常難纏。」','「如果不介意的話，接下來請讓我與你組隊一起攻略吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'FLASH_RAPIER'}},
@@ -218,3 +221,52 @@ export const KAYABA_GUIDE_STEPS=[
  {selectors:['#avatarBtn'],title:'頭像選單',text:'茅場晶彥：「左上角頭像開啟系統選單：素質、背包、編隊、存檔都在這裡（Esc / C 亦可）。」'},
  {selectors:['#itemBar'],title:'右側消耗品欄',text:'茅場晶彥：「右側直排是消耗品：1 藥水、2 解毒、3 轉移水晶、4 兔肉。戰鬥中別忘了它們。」'},
  {selectors:['#combat','#questPanel'],title:'戰鬥輪盤與主線任務',text:'茅場晶彥：「右下輪盤是你的劍：普攻、劍技、Switch、奧義。左上任務追蹤會指引你下一層領主。祝你好運，攻略者。」'}];
+
+// ===== 6-5（Build 3-3）第 1~3 層輕量化地板/牆壁貼圖註冊 =====
+// 路徑為相對 index.html 的相對路徑（部署時 assets/tiles 須與 index.html 同層結構）；
+// 載入失敗/超時由 engine TileAssets 無縫退回程式化幾何繪製，絕不阻塞登入。
+// 尺寸規格：地板 128x64、牆柱 128x160，6 張總容量 < 80 KB；4~10 層未註冊＝維持幾何繪製。
+export const ASSET_CONFIG={
+ timeoutMs:2000, // 非阻塞背景載入超時保護（毫秒）
+ seamPx:1.5,     // 地板繪製寬高微幅增加的像素數，消除亞像素白線接縫
+ floors:{
+  1:{floor:'./assets/tiles/tile_f1_floor.webp',wall:'./assets/tiles/wall_f1_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'起始草原石磚'},
+  2:{floor:'./assets/tiles/tile_f2_floor.webp',wall:'./assets/tiles/wall_f2_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'峽谷岩層'},
+  3:{floor:'./assets/tiles/tile_f3_floor.webp',wall:'./assets/tiles/wall_f3_pillar.webp',floorW:128,floorH:64,wallW:128,wallH:160,theme:'迷霧森林苔石'}}};
+// 6-5：茅場晶彥世界觀開場白（NPC 介紹之前，紅框對話、鏡頭定格廣場中央、全程可跳過）
+export const KAYABA_OPENING_LINES=[
+ '歡迎來到我的世界——浮游城艾恩葛朗特。這不是一場普通的遊戲，而是賭上性命的真實戰場。',
+ '在你們出發前，讓我為各位介紹這座安全區城鎮的核心設施與生存法則。'];
+export const KAYABA_OPENING_FOCUS={x:8,y:8}; // 城鎮廣場中央（中央傳送門位置）
+// 6-5：初始主線任務導引（未接第 1 層主線時左上角追蹤欄預設顯示）
+export const INITIAL_QUEST_GUIDE={floor:1,npcKind:'squad',npcName:'攻略組情報官',
+ text:'【主線導引】前往城鎮尋找「攻略組情報官」接取第 1 層任務'};
+
+// ===== 6-6（Build 3-4）初始城鎮/野外景觀、迷宮氛圍與視野規則 =====
+// 視野鐵則：TOWN/FIELD/BOSS 主畫面與小地圖 100% 全亮（無視野遮罩）；僅 LABYRINTH（隨機迷宮）啟用戰爭迷霧。
+export const SCENE_CONFIG={
+ fog:{TOWN:false,FIELD:false,LABYRINTH:true,BOSS:false},
+ town:{
+  plaza:{cx:8,cy:8,r:3.4,colors:['#cfd6e4','#aeb8cc']},              // 大理石聖殿區（冷灰/銀白交錯）
+  shopStreet:{maxY:5.5,color:'#8a4a3a',alt:'#7a3f31'},               // 北側暖磚商店街（暗紅褐磚瓦步道）
+  training:{maxX:6.5,minY:8.5,color:'#5e6e52',alt:'#54654a'},        // 西側攻略組訓練場
+  base:{color:'#3d4a68',alt:'#36425e'},
+  stalls:[{x:4,y:2.6,kind:'stall',label:'道具攤位',awning:'#2e9e6b'},
+          {x:8,y:2.6,kind:'stall',label:'武具攤位',awning:'#2e7bd6'},
+          {x:12,y:2.6,kind:'workshop',label:'鍛造工坊',awning:'#c96a2e'}],
+  furnace:{x:13.8,y:3.4,kind:'furnace',label:'打鐵熔爐'},
+  dummies:[{x:2.5,y:12.5},{x:5.5,y:12.5}],                            // 攻略組情報官（4,10）旁 2 個訓練木樁
+  lamps:[{x:4.6,y:5.2},{x:11.4,y:5.2},{x:4.6,y:11.4},{x:11.4,y:11.4}],// 廣場四角歐式路燈
+  flowerbeds:[{x:5.4,y:6.2},{x:10.6,y:10.2},{x:6.2,y:10.6},{x:10.2,y:5.4}]},
+ field:{
+  start:{x:2,y:2,r:2.6,color:'#9aa4b8',alt:'#8b95ab'},                // 起點區石板圓台（回城傳送陣）
+  signpost:{x:3.6,y:1.6,kind:'signpost',label:'路標：迷宮 →'},
+  grassland:{color:'#2e6e3e',alt:'#2a6339'},                          // 中央草原綠色青苔石磚
+  outpost:{x:21,y:21,r:4.2,color:'#5a5a66',alt:'#4e4e5a'},            // 迷宮入口前哨殘破灰石板
+  decorCount:46},                                                     // 草叢/小花/碎石（不擋路、無碰撞）
+ dungeon:{
+  floor:{color:'#33333f',alt:'#2c2c38'},                              // 暗冷灰地牢石磚（統一，不用 1~3 層貼圖）
+  torchEvery:9,                                                       // 石牆每隔約 9 格一根壁掛火把（確定性雜湊）
+  trap:{periodSec:3,warnSec:0.8,spikeSec:0.5,damagePct:0.10,slowSec:1.2,maxTraps:10},
+  chest:{mimicChance:0.12,carpetColor:'#6e2230'},                     // 寶藏室暗紅舊地毯＋金邊寶箱（12% 擬態）
+  bossGate:{label:'領主前哨大門（E）'}}};
