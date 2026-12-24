@@ -1,7 +1,8 @@
+// === SAO-RPG | Version: Build 3-4 | File: engine.js ===
 // js/core/engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
-export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,chatInputOpen:false,guideActive:false,guideStep:0,guideTargetKind:null,camFocus:null,sakuraRainT:0};
-import { CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CONFIG, ITEM_CONFIG, VFX_CONFIG, WEAPON_TYPE_OF } from '../config/data.js';
+export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0};
+import { ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CONFIG, ITEM_CONFIG, SCENE_CONFIG, VFX_CONFIG, WEAPON_TYPE_OF } from '../config/data.js';
 import { getComputedStats, maxHp, newPlayer, partnerMaxHp, weaponGlowColor, weaponType, weaponUpgradeLv } from '../systems/gameplay.js';
 import { drawMiniMap, rarityOf } from '../systems/ui.js';
 export function drawSkillVfx(){ctx.save();ctx.globalCompositeOperation='lighter';
@@ -27,6 +28,42 @@ export function walkable(x,y){if(typeof S.map==='undefined')return true;if(x<0.6
 export const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 export function resize(){S.W=canvas.width=innerWidth;S.H=canvas.height=innerHeight;}
 export const AssetLoader={images:{},load(){for(const k in CONFIG.ASSETS){if(!CONFIG.ASSETS[k])continue;const i=new Image();i.src=CONFIG.ASSETS[k];this.images[k]=i;}}};
+// ===== 6-5（Build 3-3）第 1~3 層貼圖非阻塞背景載入（Lazy Load）=====
+// 原則：永不阻塞登入/主迴圈；每張 2.0 秒超時保護；onerror/超時自動退回幾何繪製；
+// 超時後若圖片遲到載入成功仍可升級為貼圖（無縫切換）。4~10 層未註冊永遠走幾何。
+export const TileAssets={images:{},status:{},started:false,
+ key(floor,kind){return floor+':'+kind;},
+ loadAll(){if(this.started)return false;this.started=true;
+  for(const f of Object.keys(ASSET_CONFIG.floors)){this.loadOne(+f,'floor');this.loadOne(+f,'wall');}
+  return true;},
+ loadFloor(floor){if(!ASSET_CONFIG.floors[floor])return false;this.loadOne(floor,'floor');this.loadOne(floor,'wall');return true;},
+ loadOne(floor,kind){const cfg=ASSET_CONFIG.floors[floor];if(!cfg||!cfg[kind])return false;
+  const k=this.key(floor,kind);if(this.status[k]==='loading'||this.status[k]==='ready')return false;
+  this.status[k]='loading';
+  try{const img=new Image();let settled=false;
+   const timer=setTimeout(()=>{if(!settled&&this.status[k]==='loading')this.status[k]='timeout';},ASSET_CONFIG.timeoutMs);
+   img.onload=()=>{settled=true;clearTimeout(timer);this.images[k]=img;this.status[k]='ready';};
+   img.onerror=()=>{settled=true;clearTimeout(timer);delete this.images[k];this.status[k]='error';};
+   img.src=cfg[kind];
+  }catch(e){this.status[k]='error';}
+  return true;},
+ get(floor,kind){const k=this.key(floor,kind);return this.status[k]==='ready'?(this.images[k]||null):null;},
+ // 測試/除錯用：重置註冊表（不影響遊戲存檔）
+ reset(){this.images={};this.status={};this.started=false;}};
+// 地板磚繪製參數：圖片中心對齊格子螢幕座標，寬高各 +seamPx(1.5) 消亞像素白線接縫
+export const TILE_DRAW={floorW:CONFIG.TILE_W+ASSET_CONFIG.seamPx,floorH:CONFIG.TILE_H+ASSET_CONFIG.seamPx,wallW:128,wallH:160,seamPx:ASSET_CONFIG.seamPx};
+export function drawFloorTile(x,y,color){const s=worldToScreen(x,y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
+ const img=(S.player&&S.player.floor)?TileAssets.get(S.player.floor,'floor'):null;
+ if(img){ctx.drawImage(img,cx-TILE_DRAW.floorW/2,cy-TILE_DRAW.floorH/2,TILE_DRAW.floorW,TILE_DRAW.floorH);return 'image';}
+ drawTile(x,y,color);return 'geometry';}
+// 立體牆柱：圖片底部正中央（底座中心）對齊邏輯座標；角色在後方時 globalAlpha=0.35 半透明透視
+export function drawPillar(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
+ const behind=S.player.x+S.player.y<p.x+p.y&&Math.abs(S.player.x-p.x)<1.2&&Math.abs(S.player.y-p.y)<1.2;
+ const img=(S.player&&S.player.floor)?TileAssets.get(S.player.floor,'wall'):null;
+ ctx.globalAlpha=behind?0.35:1;
+ if(img){ctx.drawImage(img,cx-TILE_DRAW.wallW/2,cy-TILE_DRAW.wallH,TILE_DRAW.wallW,TILE_DRAW.wallH);}
+ else{ctx.fillStyle='#5a6a8a';ctx.fillRect(cx-16,cy-90,32,90);}
+ ctx.globalAlpha=1;return img?'image':'geometry';}
 export function worldToScreen(x,y){return{x:(x-y)*CONFIG.TILE_W/2,y:(x+y)*CONFIG.TILE_H/2};}
 export function screenToWorld(sx,sy){const a=sx/(CONFIG.TILE_W/2),b=sy/(CONFIG.TILE_H/2);return{x:(a+b)/2,y:(b-a)/2};}
 export function mulberry(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
@@ -155,7 +192,148 @@ export function drawCentralPortal(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2
  // 頂部石拱門
  ctx.fillStyle='#7d8ca8';ctx.beginPath();ctx.moveTo(cx-58,cy-112);ctx.quadraticCurveTo(cx,cy-162,cx+58,cy-112);ctx.lineTo(cx+58,cy-96);ctx.quadraticCurveTo(cx,cy-140,cx-58,cy-96);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#00E5FF';ctx.lineWidth=2;ctx.shadowBlur=10;ctx.shadowColor='#00E5FF';ctx.beginPath();ctx.moveTo(cx-58,cy-112);ctx.quadraticCurveTo(cx,cy-162,cx+58,cy-112);ctx.stroke();ctx.shadowBlur=0;
- ctx.fillStyle='#dff6ff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,cy-168);ctx.restore();ctx.textAlign='left';}
+ ctx.fillStyle='#dff6ff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,cy-184);ctx.restore();ctx.textAlign='left';}
+
+// ===== 6-6（Build 3-4）城鎮/野外景觀、迷宮氛圍與視野規則 =====
+// 視野鐵則：TOWN/FIELD/BOSS 全亮無遮罩；僅 LABYRINTH 啟用戰爭迷霧（主畫面＋小地圖）。
+export function fogActive(scene){return !!SCENE_CONFIG.fog[scene||(S.player&&S.player.scene)];}
+export function hash2(x,y){let h=(x*374761393+y*668265263)^0x5bf03635;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
+// 地板分區：回傳 {zone,color}（城鎮大理石/暖磚/訓練場、野外三段、迷宮暗灰＋寶藏室紅毯）
+export function sceneZoneAt(x,y){const sc=S.player.scene,cx=x+.5,cy=y+.5,alt=(x+y)%2===0;
+ if(sc==='TOWN'){const T=SCENE_CONFIG.town;
+  if(Math.hypot(cx-T.plaza.cx,cy-T.plaza.cy)<=T.plaza.r)return{zone:'plaza',color:alt?T.plaza.colors[0]:T.plaza.colors[1]};
+  if(cy<=T.shopStreet.maxY)return{zone:'shopStreet',color:alt?T.shopStreet.color:T.shopStreet.alt};
+  if(cx<=T.training.maxX&&cy>=T.training.minY)return{zone:'training',color:alt?T.training.color:T.training.alt};
+  return{zone:'townBase',color:alt?T.base.color:T.base.alt};}
+ if(sc==='FIELD'){const F=SCENE_CONFIG.field;
+  if(Math.hypot(cx-F.outpost.x,cy-F.outpost.y)<=F.outpost.r)return{zone:'outpost',color:alt?F.outpost.color:F.outpost.alt};
+  if(Math.hypot(cx-F.start.x,cy-F.start.y)<=F.start.r)return{zone:'fieldStart',color:alt?F.start.color:F.start.alt};
+  return{zone:'grassland',color:alt?F.grassland.color:F.grassland.alt};}
+ if(sc==='LABYRINTH'){const D=SCENE_CONFIG.dungeon;
+  if(S.map.chest&&Math.hypot(cx-S.map.chest.x,cy-S.map.chest.y)<=2.3)return{zone:'treasure',color:alt?D.chest.carpetColor:'#5e1c28'};
+  return{zone:'dungeon',color:alt?D.floor.color:D.floor.alt};}
+ return{zone:'boss',color:alt?'#ffffff14':'#ffffff08'};}
+// 地刺陷阱相位：每 3 秒一週期，紅光預警 0.8 秒後彈出尖刺 0.5 秒
+export function trapPhaseAt(trap,time){const T=SCENE_CONFIG.dungeon.trap,cyc=((time+(trap.phase||0))%T.periodSec+T.periodSec)%T.periodSec;
+ const warnStart=T.periodSec-T.warnSec;
+ if(cyc>=warnStart)return{phase:'warn',cycle:Math.floor((time+(trap.phase||0))/T.periodSec),t:cyc};
+ if(cyc<T.spikeSec)return{phase:'spike',cycle:Math.floor((time+(trap.phase||0))/T.periodSec),t:cyc};
+ return{phase:'idle',cycle:Math.floor((time+(trap.phase||0))/T.periodSec),t:cyc};}
+function scr(x,y){const s=worldToScreen(x,y);return{x:s.x+S.W/2+S.cam.x,y:s.y+S.H/2+S.cam.y};}
+function drawLabel(text,cx,cy,color,size){ctx.fillStyle=color||'#fff';ctx.font='bold '+(size||12)+'px sans-serif';ctx.textAlign='center';ctx.fillText(text,cx,cy);ctx.textAlign='left';}
+// 場景裝飾（無碰撞、不可互動）：攤位/工坊/熔爐/路燈/花圃/路標/草叢/碎石/斷柱/火把/藍光燈柱
+export function drawDecor(d){const c=scr(d.x,d.y),cx=c.x,cy=c.y,t=S.time;
+ ctx.save();
+ if(d.kind==='stall'||d.kind==='workshop'){const w=d.kind==='workshop'?104:88,h=d.kind==='workshop'?86:70;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,w/2,15,0,0,7);ctx.fill();
+  ctx.fillStyle=d.kind==='workshop'?'#5e4632':'#6e5238';ctx.fillRect(cx-w/2,cy-h,w,h);
+  ctx.fillStyle='#4a3826';ctx.fillRect(cx-w/2,cy-h,w*0.16,h);ctx.fillRect(cx+w/2-w*0.16,cy-h,w*0.16,h);
+  ctx.fillStyle='#8a6a44';ctx.fillRect(cx-w/2+6,cy-26,w-12,10); // 櫃台
+  for(let i=0;i<5;i++){ctx.fillStyle=i%2?d.awning:'#f2ead8';ctx.beginPath();const ax=cx-w/2-6+(w+12)*i/5;ctx.moveTo(ax,cy-h);ctx.lineTo(ax+(w+12)/5,cy-h);ctx.lineTo(ax+(w+12)/5-5,cy-h-22);ctx.lineTo(ax+5,cy-h-22);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#ffd76a';for(let i=0;i<4;i++)ctx.fillRect(cx-w/2+12+i*(w-24)/3,cy-38,7,9); // 櫃台貨品
+  if(d.label)drawLabel(d.label,cx,cy-h-32,'#ffe9c4',13);}
+ else if(d.kind==='furnace'){const fl=0.75+0.25*Math.sin(t*11+d.x);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,30,11,0,0,7);ctx.fill();
+  ctx.fillStyle='#4e4e58';ctx.beginPath();ctx.moveTo(cx-24,cy);ctx.lineTo(cx-16,cy-52);ctx.lineTo(cx+16,cy-52);ctx.lineTo(cx+24,cy);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#3a3a44';ctx.fillRect(cx-6,cy-72,12,22);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=26*fl;ctx.shadowColor='#ff6a1e';
+  ctx.fillStyle='rgba(255,106,30,'+(0.75*fl)+')';ctx.beginPath();ctx.ellipse(cx,cy-24,13,17*fl,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,214,106,'+(0.9*fl)+')';ctx.beginPath();ctx.ellipse(cx,cy-20,7,10*fl,0,0,7);ctx.fill();ctx.restore();}
+ else if(d.kind==='lamp'){const fl=0.85+0.15*Math.sin(t*3+d.x*2);
+  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-64,2,cx,cy-64,52);g.addColorStop(0,'rgba(255,205,110,'+(0.5*fl)+')');g.addColorStop(1,'rgba(255,205,110,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-64,52,0,7);ctx.fill();ctx.restore();
+  ctx.fillStyle='#2c3444';ctx.fillRect(cx-3,cy-62,6,62);ctx.fillRect(cx-11,cy-4,22,5);
+  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(cx,cy-68,8,0,7);ctx.fill();ctx.strokeStyle='#2c3444';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#2c3444';ctx.beginPath();ctx.moveTo(cx-12,cy-74);ctx.lineTo(cx,cy-88);ctx.lineTo(cx+12,cy-74);ctx.closePath();ctx.fill();}
+ else if(d.kind==='flowerbed'){ctx.fillStyle='#3e5e34';ctx.beginPath();ctx.ellipse(cx,cy,34,15,0,0,7);ctx.fill();
+  const cols=['#ff8ab0','#ffd76a','#c8a8ff','#ffffff'];for(let i=0;i<9;i++){const a=hash2(d.x*10+i,d.y*10)*6.28,r=hash2(i,d.x+d.y)*24;ctx.fillStyle=cols[i%4];ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r*0.42-4,3.2,0,7);ctx.fill();}}
+ else if(d.kind==='signpost'){ctx.fillStyle='#6e5238';ctx.fillRect(cx-3,cy-52,6,52);
+  ctx.fillStyle='#8a6a44';ctx.fillRect(cx-4,cy-56,52,15);ctx.strokeStyle='#4a3826';ctx.strokeRect(cx-4,cy-56,52,15);
+  drawLabel(d.label||'路標',cx+22,cy-44,'#fff2d8',11);}
+ else if(d.kind==='grass'){ctx.strokeStyle='#4caf6e';ctx.lineWidth=2;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(cx+i*4,cy);ctx.quadraticCurveTo(cx+i*5,cy-12,cx+i*7,cy-17-Math.abs(i)*2);ctx.stroke();}}
+ else if(d.kind==='flower'){ctx.strokeStyle='#4caf6e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,cy-11);ctx.stroke();
+  ctx.fillStyle=d.color||'#ff8ab0';for(let i=0;i<5;i++){const a=i/5*6.28;ctx.beginPath();ctx.arc(cx+Math.cos(a)*4.5,cy-14+Math.sin(a)*4.5,3.4,0,7);ctx.fill();}
+  ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(cx,cy-14,2.8,0,7);ctx.fill();}
+ else if(d.kind==='rubble'){ctx.fillStyle='#7a7a86';for(let i=0;i<4;i++){const rx=cx+(hash2(d.x+i,d.y)-0.5)*30,ry=cy+(hash2(d.y,d.x+i)-0.5)*10;ctx.beginPath();ctx.ellipse(rx,ry,5+hash2(i,d.x)*6,3.5,0,0,7);ctx.fill();}}
+ else if(d.kind==='brokenPillar'){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,cy,22,8,0,0,7);ctx.fill();
+  ctx.fillStyle='#6a6a78';ctx.fillRect(cx-11,cy-44,22,44);ctx.fillStyle='#55555f';ctx.fillRect(cx+3,cy-44,8,44);
+  ctx.fillStyle='#7d7d8c';ctx.beginPath();ctx.moveTo(cx-11,cy-44);ctx.lineTo(cx-3,cy-54);ctx.lineTo(cx+6,cy-46);ctx.lineTo(cx+11,cy-52);ctx.lineTo(cx+11,cy-44);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.moveTo(cx-6,cy-40);ctx.lineTo(cx+2,cy-22);ctx.lineTo(cx-4,cy-6);ctx.stroke();}
+ else if(d.kind==='torch'){const fl=0.8+0.2*Math.sin(t*13+d.x*3+d.y);
+  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-46,2,cx,cy-46,58);g.addColorStop(0,'rgba(255,150,50,'+(0.42*fl)+')');g.addColorStop(1,'rgba(255,150,50,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-46,58,0,7);ctx.fill();ctx.restore();
+  ctx.strokeStyle='#5e4632';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,cy-14);ctx.lineTo(cx,cy-40);ctx.stroke();
+  ctx.fillStyle='#ff8a2e';ctx.beginPath();ctx.ellipse(cx,cy-50,7,13*fl,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.ellipse(cx,cy-47,3.6,7*fl,0,0,7);ctx.fill();}
+ else if(d.kind==='blueLamp'){const fl=0.85+0.15*Math.sin(t*2.6+d.x);
+  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-52,2,cx,cy-52,50);g.addColorStop(0,'rgba(90,200,255,'+(0.45*fl)+')');g.addColorStop(1,'rgba(90,200,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-52,50,0,7);ctx.fill();ctx.restore();
+  ctx.fillStyle='#3a4258';ctx.fillRect(cx-5,cy-48,10,48);ctx.fillRect(cx-12,cy-6,24,6);
+  ctx.fillStyle='#9fe4ff';ctx.beginPath();ctx.arc(cx,cy-56,8,0,7);ctx.fill();}
+ ctx.restore();}
+// 訓練木樁：受擊搖晃（wobbleT），HP 永遠不死（邏輯在 gameplay hitDummy）
+export function drawDummy(p){const c=scr(p.x,p.y),wob=(p.wobbleT>0)?Math.sin(S.time*34)*0.16*Math.min(1,p.wobbleT/0.45):0;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(c.x,c.y,24,10,0,0,7);ctx.fill();
+ ctx.translate(c.x,c.y);ctx.rotate(wob);
+ ctx.fillStyle='#6e5238';ctx.fillRect(-4,-58,8,58);
+ ctx.fillStyle='#8a6a44';ctx.fillRect(-26,-50,52,9); // 橫臂
+ ctx.fillStyle='#c9a86a';ctx.beginPath();ctx.ellipse(0,-34,15,21,0,0,7);ctx.fill(); // 稻草身
+ ctx.strokeStyle='#a8843e';ctx.lineWidth=2;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*6,-52);ctx.lineTo(i*6,-16);ctx.stroke();}
+ ctx.strokeStyle='#8e2e3a';ctx.beginPath();ctx.ellipse(0,-34,8,11,0,0,7);ctx.stroke(); // 靶心圈
+ ctx.fillStyle='#8e2e3a';ctx.beginPath();ctx.arc(0,-34,3,0,7);ctx.fill();
+ ctx.restore();drawLabel('訓練木樁',c.x,c.y-70,'#ffe9c4',12);}
+// 迷宮入口：幽紫微光向下石階地窖大門
+export function drawDungeonEntrance(p){const c=scr(p.x,p.y),cx=c.x,cy=c.y,fl=0.8+0.2*Math.sin(S.time*2.8);
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy,46,20,0,0,7);ctx.fill();
+ ctx.fillStyle='#3c3c4c';ctx.fillRect(cx-40,cy-64,14,64);ctx.fillRect(cx+26,cy-64,14,64);
+ ctx.fillStyle='#4c4c60';ctx.fillRect(cx-46,cy-78,92,16);
+ ctx.fillStyle='#14101f';ctx.fillRect(cx-26,cy-62,52,62);
+ for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#2c2440':'#241c36';ctx.fillRect(cx-24+i*2,cy-14-i*12,48-i*4,9);} // 向下石階
+ ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-30,2,cx,cy-30,58);g.addColorStop(0,'rgba(168,110,255,'+(0.4*fl)+')');g.addColorStop(1,'rgba(168,110,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-30,58,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(199,141,255,.9)';ctx.lineWidth=2.5;ctx.shadowBlur=14;ctx.shadowColor='#a86eff';ctx.strokeRect(cx-26,cy-62,52,62);ctx.restore();
+ drawLabel(p.label,cx,cy-92,'#e2ccff',13);ctx.restore();}
+// 回城傳送陣：石板圓台＋藍光法陣
+export function drawReturnCircle(p){const c=scr(p.x,p.y),cx=c.x,cy=c.y;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,cy,52,24,0,0,7);ctx.fill();
+ ctx.fillStyle='#8b95ab';ctx.beginPath();ctx.ellipse(cx,cy-4,50,23,0,0,7);ctx.fill();
+ ctx.fillStyle='#a7b1c4';ctx.beginPath();ctx.ellipse(cx,cy-7,42,19,0,0,7);ctx.fill();
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(80,210,255,.9)';ctx.lineWidth=2.5;ctx.shadowBlur=12;ctx.shadowColor='#50d2ff';
+ ctx.beginPath();ctx.ellipse(cx,cy-8,32,15,0,0,7);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(cx,cy-8,20,9.5,S.time*1.4,0,Math.PI*1.5);ctx.stroke();ctx.restore();
+ drawLabel(p.label,cx,cy-44,'#cfeaff',13);ctx.restore();}
+// 撤退石階（迷宮玄關）：向上石階
+export function drawExitStairs(p){const c=scr(p.x,p.y),cx=c.x,cy=c.y;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,42,18,0,0,7);ctx.fill();
+ for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#55556a':'#62627a';ctx.fillRect(cx-30+i*3,cy-8-i*11,60-i*6,10);}
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(120,220,255,.75)';ctx.lineWidth=2;ctx.shadowBlur=10;ctx.shadowColor='#78dcff';
+ ctx.beginPath();ctx.ellipse(cx,cy-4,38,17,0,0,7);ctx.stroke();ctx.restore();
+ drawLabel(p.label,cx,cy-64,'#cfeaff',13);ctx.restore();}
+// 寶藏室金邊寶箱（發光）
+export function drawTreasureChest(ch){const c=scr(ch.x,ch.y),cx=c.x,cy=c.y,fl=0.8+0.2*Math.sin(S.time*3.4);
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy,30,12,0,0,7);ctx.fill();
+ ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-22,2,cx,cy-22,52);g.addColorStop(0,'rgba(255,215,106,'+(0.42*fl)+')');g.addColorStop(1,'rgba(255,215,106,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-22,52,0,7);ctx.fill();ctx.restore();
+ ctx.fillStyle='#6e4a22';ctx.fillRect(cx-24,cy-30,48,30);
+ ctx.fillStyle='#7d5628';ctx.beginPath();ctx.moveTo(cx-24,cy-30);ctx.quadraticCurveTo(cx,cy-52,cx+24,cy-30);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffd76a';ctx.lineWidth=3;ctx.shadowBlur=10;ctx.shadowColor='#ffd76a';ctx.strokeRect(cx-24,cy-30,48,30);
+ ctx.beginPath();ctx.moveTo(cx-24,cy-30);ctx.quadraticCurveTo(cx,cy-52,cx+24,cy-30);ctx.stroke();ctx.shadowBlur=0;
+ ctx.fillStyle='#ffd76a';ctx.fillRect(cx-4,cy-34,8,14);ctx.fillStyle='#8a6a1e';ctx.beginPath();ctx.arc(cx,cy-26,3,0,7);ctx.fill();
+ drawLabel('寶箱（E）',cx,cy-62,'#ffe9a8',13);ctx.restore();}
+// 領主前哨大門：雙倍寬青銅符文雙開大門＋暗紅鬼火火盆
+export function drawBossGate(bd){const c=scr(bd.x,bd.y),cx=c.x,cy=c.y;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(cx,cy,78,28,0,0,7);ctx.fill();
+ for(const side of[-1,1]){const dx=cx+side*31;
+  ctx.fillStyle=side<0?'#6e5a34':'#7d683c';ctx.fillRect(dx-30,cy-118,60,118);
+  ctx.strokeStyle='#3e3220';ctx.lineWidth=3;ctx.strokeRect(dx-30,cy-118,60,118);
+  ctx.strokeStyle='rgba(255,190,90,.65)';ctx.lineWidth=2;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(dx,cy-92+i*34,13,0,7);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(dx-9,cy-92+i*34);ctx.lineTo(dx+9,cy-92+i*34);ctx.moveTo(dx,cy-101+i*34);ctx.lineTo(dx,cy-83+i*34);ctx.stroke();} // 符文
+  ctx.fillStyle='#c9932e';ctx.beginPath();ctx.arc(cx+side*7,cy-58,6,0,7);ctx.fill();} // 門環
+ ctx.fillStyle='#4c3f26';ctx.fillRect(cx-70,cy-134,140,18);
+ ctx.strokeStyle='rgba(255,120,80,.8)';ctx.lineWidth=2;ctx.shadowBlur=12;ctx.shadowColor='#ff5c3a';ctx.strokeRect(cx-70,cy-134,140,18);ctx.shadowBlur=0;
+ for(const side of[-1,1]){const bx=cx+side*82,fl=0.8+0.2*Math.sin(S.time*9+side*2); // 鬼火火盆
+  ctx.fillStyle='#3a3a44';ctx.fillRect(bx-4,cy-30,8,30);ctx.beginPath();ctx.ellipse(bx,cy-32,15,6,0,0,7);ctx.fill();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=22*fl;ctx.shadowColor='#c22e3a';
+  ctx.fillStyle='rgba(194,46,58,'+(0.85*fl)+')';ctx.beginPath();ctx.ellipse(bx,cy-46,10,17*fl,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,150,90,'+(0.9*fl)+')';ctx.beginPath();ctx.ellipse(bx,cy-42,5.5,10*fl,0,0,7);ctx.fill();ctx.restore();}
+ drawLabel(SCENE_CONFIG.dungeon.bossGate.label,cx,cy-150,'#ffd9a8',14);ctx.restore();}
+
 
 export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.scene==='LABYRINTH'?'#101018':S.player.scene==='BOSS'?'#1e1226':'#12261c';
  ctx.fillRect(0,0,S.W,S.H);
@@ -164,19 +342,30 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
  const view=screenToWorld(S.W/2,S.H/2),range=12;
  for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(Math.abs(x-S.player.x)>range||Math.abs(y-S.player.y)>range)continue;
   const wall=S.map.walls&&S.map.walls[y][x]===1;
-  drawTile(x+.5,y+.5,wall?'#2c2c3e':((x+y)%2?'#ffffff14':'#ffffff08'));}
+  if(wall)drawTile(x+.5,y+.5,S.player.scene==='LABYRINTH'?'#23232e':'#2c2c3e');
+   else{const zn=sceneZoneAt(x,y);
+    if(S.player.scene==='LABYRINTH'){drawTile(x+.5,y+.5,zn.color); // 迷宮統一暗灰石磚（不用貼圖）＋裂紋碎石
+     const hc=hash2(x,y);if(hc<0.22){const c0=scr(x+.5,y+.5);ctx.save();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(c0.x-14,c0.y-3);ctx.lineTo(c0.x-3,c0.y+2);ctx.lineTo(c0.x+8,c0.y-2);ctx.lineTo(c0.x+16,c0.y+4);ctx.stroke();ctx.restore();}
+     else if(hc>0.86){const c0=scr(x+.5,y+.5);ctx.fillStyle='#4a4a58';ctx.beginPath();ctx.ellipse(c0.x+8,c0.y+3,6,3,0,0,7);ctx.fill();}}
+    else{drawFloorTile(x+.5,y+.5,zn.color); // 1~3 層貼圖為底＋分區色罩（城鎮/野外分區可辨）
+     if(S.player.scene==='TOWN'||S.player.scene==='FIELD'){ctx.save();ctx.globalAlpha=0.42;drawTile(x+.5,y+.5,zn.color);ctx.restore();}}}}
  const drawables=[];
  for(const d of S.groundDrops)if(d.scene===S.player.scene&&d.floor===S.player.floor)drawables.push({d:d.x+d.y-0.1,fn:()=>{const s=worldToScreen(d.x,d.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
   ctx.fillStyle=rarityOf(d.itemId)==='gold'?'rgba(255,215,106,.8)':rarityOf(d.itemId)==='blue'?'rgba(123,196,255,.8)':'rgba(255,255,255,.7)';
   ctx.fillRect(cx-2,cy-36,4,36);ctx.beginPath();ctx.ellipse(cx,cy,10,5,0,0,7);ctx.fill();}});
- for(const p of S.map.pillars)drawables.push({d:p.x+p.y,fn:()=>{const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
-   const behind=S.player.x+S.player.y<p.x+p.y&&Math.abs(S.player.x-p.x)<1.2&&Math.abs(S.player.y-p.y)<1.2;
-   ctx.globalAlpha=behind?0.35:1;ctx.fillStyle='#5a6a8a';ctx.fillRect(cx-16,cy-90,32,90);ctx.globalAlpha=1;}});
- for(const p of S.map.props)drawables.push({d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawCentralPortal(p);}else drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
-  if(p.questMark){const s=worldToScreen(p.x,p.y),mx=s.x+S.W/2+S.cam.x,my=s.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*4;ctx.save();ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.shadowBlur=12;const mc=p.questMark==='!'?'#ffd76a':p.questMark==='★'?'#3ddc5a':'#9aa4b2';ctx.shadowColor=mc;ctx.fillStyle=mc;ctx.fillText(p.questMark,mx,my);ctx.restore();ctx.textAlign='left';}
+ for(const p of S.map.pillars)drawables.push({d:p.x+p.y,fn:()=>drawPillar(p)});
+ for(const d of(S.map.decor||[]))drawables.push({d:d.x+d.y-0.05,fn:()=>drawDecor(d)});
+ for(const tr of(S.map.traps||[]))drawables.push({d:tr.x+tr.y-0.2,fn:()=>{const c0=scr(tr.x,tr.y),ph=trapPhaseAt(tr,S.time);ctx.save();
+   ctx.fillStyle='#3f3f4e';ctx.beginPath();ctx.ellipse(c0.x,c0.y,27,13,0,0,7);ctx.fill();
+   ctx.fillStyle='#17171f';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){ctx.beginPath();ctx.arc(c0.x+i*13,c0.y+j*6,2.6,0,7);ctx.fill();} // 多孔石板
+   if(ph.phase==='warn'){ctx.globalAlpha=0.45+0.4*Math.abs(Math.sin(S.time*10));ctx.fillStyle='#ff2e2e';ctx.beginPath();ctx.ellipse(c0.x,c0.y,29,14,0,0,7);ctx.fill();ctx.globalAlpha=1;drawLabel('⚠',c0.x,c0.y-22,'#ff6a6a',16);}
+   if(ph.phase==='spike'){ctx.fillStyle='#c8ccd8';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const sx=c0.x+i*13,sy=c0.y+j*6;ctx.beginPath();ctx.moveTo(sx-4,sy);ctx.lineTo(sx,sy-26);ctx.lineTo(sx+4,sy);ctx.closePath();ctx.fill();}}
+   ctx.restore();}});
+ for(const p of S.map.props)drawables.push({d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawCentralPortal(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
+  if(p.questMark){const s=worldToScreen(p.x,p.y),mx=s.x+S.W/2+S.cam.x,my=s.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*4;ctx.save();ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.shadowBlur=12;const mc=p.questMark==='!'?'#ffd76a':p.questMark==='★'?'#3ddc5a':'#9aa4b2';ctx.shadowColor=mc;ctx.fillStyle=mc;if(p.questMark==='!')ctx.globalAlpha=0.45+0.55*Math.abs(Math.sin(S.time*4));ctx.fillText(p.questMark==='!'?'[!]':p.questMark,mx,my);ctx.restore();ctx.textAlign='left';}
   if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const s=worldToScreen(p.x,p.y),gx=s.x+S.W/2+S.cam.x,gy=s.y+S.H/2+S.cam.y;ctx.save();ctx.globalAlpha=0.45+0.4*Math.sin(S.time*7);ctx.shadowBlur=26;ctx.shadowColor='#ffd76a';ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(gx,gy,34,17,0,0,7);ctx.stroke();ctx.fillStyle='#ffd76a';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('▼',gx,gy-74+Math.sin(S.time*5)*6);ctx.restore();ctx.textAlign='left';}}});
- if(S.map.chest&&!S.map.chest.opened)drawables.push({d:S.map.chest.x+S.map.chest.y,fn:()=>drawEntity({x:S.map.chest.x,y:S.map.chest.y,face:0},'#c9932e',14,'寶箱（E）',false)});
- if(S.map.bossDoor)drawables.push({d:S.map.bossDoor.x+S.map.bossDoor.y,fn:()=>drawEntity({x:S.map.bossDoor.x,y:S.map.bossDoor.y,face:0},'#8e2e3a',20,'領主之門（E）',false)});
+ if(S.map.chest&&!S.map.chest.opened)drawables.push({d:S.map.chest.x+S.map.chest.y,fn:()=>drawTreasureChest(S.map.chest)});
+ if(S.map.bossDoor)drawables.push({d:S.map.bossDoor.x+S.map.bossDoor.y,fn:()=>drawBossGate(S.map.bossDoor)});
  for(const m of S.monsters)if(m.hp>0)drawables.push({d:m.x+m.y,fn:()=>{drawEntity(m,m.cfg.color,m.isBoss?33:m.cfg.isElite?20:15,m.cfg.name+(m.enraged?'【狂暴】':''),false);
    const s=worldToScreen(m.x,m.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y-58,p=m.hp/m.cfg.stats.maxHp;
    ctx.fillStyle='#000a';ctx.fillRect(cx-26,cy,52,6);ctx.fillStyle=hpColor(p);ctx.fillRect(cx-26,cy,52*clamp(p,0,1),6);}});
@@ -186,6 +375,10 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
  if(S.player.scene==='FIELD'&&S.player.floor===1&&!S.player.hasSeenFieldGuide){const s0=worldToScreen(S.player.x,S.player.y),wx=s0.x+S.W/2+S.cam.x,wy=s0.y+S.H/2+S.cam.y+46;ctx.save();ctx.globalAlpha=0.5;ctx.fillStyle='#dff6ff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('WASD 移動　F 閃避',wx,wy);ctx.fillText('Space 普攻　K / R 劍技',wx,wy+22);ctx.restore();ctx.textAlign='left';}
  if(S.player.scene==='TOWN'&&!S.player.hasSeenFieldGuide){const g=S.map.props.find(q=>q.kind==='gate');if(g){const s0=worldToScreen(g.x,g.y),gx=s0.x+S.W/2+S.cam.x,gy=s0.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*6;ctx.save();ctx.fillStyle='#ffd76a';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('▼',gx,gy);ctx.font='bold 12px sans-serif';ctx.fillText('轉移門 → 第 1 層野外',gx,gy-24);ctx.restore();ctx.textAlign='left';}}
  drawables.sort((a,b)=>a.d-b.d).forEach(o=>o.fn());
+ // 6-6 戰爭迷霧：僅 LABYRINTH 主畫面遮罩未探索格（TOWN/FIELD/BOSS 全亮無遮罩）
+ if(fogActive()){ctx.save();for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(Math.abs(x-S.player.x)>range||Math.abs(y-S.player.y)>range)continue;
+   if(S.fogSeen.has(x+','+y)||Math.hypot(x+.5-S.player.x,y+.5-S.player.y)<=4)continue;
+   ctx.globalAlpha=0.86;drawTile(x+.5,y+.5,'#05050c');}ctx.restore();}
  // 6-4 櫻花雨先畫，紅色預警圈後畫保持清晰（驗證24）
  if(S.sakuraRainT>0){ctx.save();for(let i=0;i<70;i++){const _sx=(i*137.5+S.time*36*(1+(i%5)*0.22))%(S.W+40)-20,_sy=(i*89.3+S.time*62*(1+(i%4)*0.3))%(S.H+30)-15;ctx.globalAlpha=0.55+0.35*Math.sin(S.time*3+i);ctx.fillStyle=i%3?'#ffb8d8':'#ffd8e8';ctx.beginPath();ctx.ellipse(_sx,_sy,7,4,S.time*2+i,0,7);ctx.fill();}ctx.restore();}
  for(const m of S.monsters){if(m.windup){const sk=m.windup.sk,s=worldToScreen(m.x,m.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
@@ -239,6 +432,7 @@ export function initEngine(){
 addEventListener('resize',resize);
 resize();
 AssetLoader.load();
+TileAssets.loadAll(); // 6-5：背景預載 1~3 層貼圖（非阻塞，失敗退回幾何）
 window.addEventListener('storage',e=>{if(e.key===CONFIG.SAVE_KEY||e.key==='sao_manual_save_v1')S._staleTab=true;});
 }
 
