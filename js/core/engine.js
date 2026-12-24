@@ -1,7 +1,7 @@
-// === SAO-RPG | Version: Build 3-6 | File: engine.js ===
+// === SAO-RPG | Version: Build 3-8 | File: engine.js ===
 // js/core/engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
-export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
+export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,showSpriteBaseline:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
 import { ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, VFX_CONFIG, WEAPON_TYPE_OF } from '../config/data.js';
 import { getComputedStats, maxHp, newPlayer, partnerMaxHp, weaponGlowColor, weaponType, weaponUpgradeLv } from '../systems/gameplay.js';
 import { drawMiniMap, rarityOf } from '../systems/ui.js';
@@ -23,7 +23,7 @@ export function drawSkillVfx(){ctx.save();ctx.globalCompositeOperation='lighter'
   ctx.strokeStyle=VFX_CONFIG.SYSTEM_VFX.SWITCH_FLASH.color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,34+(1-a)*30,18+(1-a)*16,0,0,7);ctx.stroke();
   ctx.fillStyle=VFX_CONFIG.SYSTEM_VFX.SWITCH_FLASH.color;ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(VFX_CONFIG.SYSTEM_VFX.SWITCH_FLASH.text,cx,cy-64);ctx.textAlign='left';}
  ctx.restore();}
-export function walkable(x,y){if(typeof S.map==='undefined')return true;if(x<0.6||y<0.6||x>S.map.w-0.6||y>S.map.h-0.6)return false;if(S.map.walls){const gx=Math.floor(x),gy=Math.floor(y);if(gy<0||gx<0||gy>=S.map.h||gx>=S.map.w||S.map.walls[gy][gx]===1)return false;}for(const p of(S.map.pillars||[]))if(Math.hypot(x-p.x,y-p.y)<0.75)return false;return true;}
+export function walkable(x,y){if(typeof S.map==='undefined')return true;if(x<0.6||y<0.6||x>S.map.w-0.6||y>S.map.h-0.6)return false;if(S.map.walls){const gx=Math.floor(x),gy=Math.floor(y);if(gy<0||gx<0||gy>=S.map.h||gx>=S.map.w||S.map.walls[gy][gx]===1)return false;}for(const p of(S.map.pillars||[]))if(Math.hypot(x-p.x,y-p.y)<0.75)return false;for(const p of(S.map.landmarks||[]))if(Math.hypot(x-p.x,y-p.y)<(p.collisionR||0.8))return false;return true;}
 // [2. ENGINE, ISO MATH & PRELOADER]
 export const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 export function resize(){S.W=canvas.width=innerWidth;S.H=canvas.height=innerHeight;}
@@ -50,6 +50,51 @@ export const TileAssets={images:{},status:{},started:false,
  get(floor,kind){const k=this.key(floor,kind);return this.status[k]==='ready'?(this.images[k]||null):null;},
  // 測試/除錯用：重置註冊表（不影響遊戲存檔）
  reset(){this.images={};this.status={};this.started=false;}};
+
+// ===== 6-8（Build 3-7）十層地標貼圖非阻塞預載與 2.5D 貼模渲染 =====
+// WebP 失敗自動試同名 PNG；雙失敗/超時退回幾何地標，永不阻塞 LINK START、絕不破圖報錯。
+export const LandmarkAssets={images:{},status:{},attempts:{},started:false,
+ loadAll(){if(this.started)return false;this.started=true;
+  for(const f of Object.keys(ASSET_CONFIG.LANDMARKS))this.loadOne(+f);
+  return true;},
+ loadOne(floor,src){const primary=ASSET_CONFIG.LANDMARKS[floor];if(!primary)return false;
+  if(this.status[floor]==='loading'||this.status[floor]==='ready')return false;
+  const url=src||primary;this.status[floor]='loading';this.attempts[floor]=(this.attempts[floor]||0)+1;
+  try{const img=new Image();let settled=false;
+   const timer=setTimeout(()=>{if(!settled&&this.status[floor]==='loading')this.status[floor]='timeout';},ASSET_CONFIG.timeoutMs);
+   img.onload=()=>{settled=true;clearTimeout(timer);this.images[floor]=img;this.status[floor]='ready';};
+   img.onerror=()=>{settled=true;clearTimeout(timer);delete this.images[floor];
+    if(/\.webp$/i.test(url)){this.status[floor]='fallback-png';this.loadOne(floor,url.replace(/\.webp$/i,'.png'));}
+    else this.status[floor]='error';};
+   img.src=url;
+  }catch(e){this.status[floor]='error';}
+  return true;},
+ get(floor){return this.status[floor]==='ready'?(this.images[floor]||null):null;},
+ reset(){this.images={};this.status={};this.attempts={};this.started=false;}};
+// 地標顯示尺寸：width(160) x scale，落在建議 130~160px；高度依原圖比例（160x200）
+export function landmarkDrawSize(p){const cfg=ASSET_CONFIG.landmarkLayout[p.floor]||{},img=LandmarkAssets.get(p.floor);
+ const w=(p.width||cfg.width||160)*(p.scale==null?(cfg.scale==null?1:cfg.scale):p.scale);
+ const ratio=img&&img.naturalWidth?(img.naturalHeight/img.naturalWidth):1.25;
+ return{w,h:w*ratio};}
+// 角色（主角/搭檔）在地標後方且與圖片框重疊時半透明，避免被建築擋住
+export function landmarkBehindAlpha(p){const c=screenPos(p.x,p.y),size=landmarkDrawSize(p);
+ for(const e of[S.player,S.partner]){if(!e)continue;
+  if(e.x+e.y>=p.x+p.y)continue;
+  const ep=screenPos(e.x,e.y);
+  if(ep.x>=c.x-size.w/2&&ep.x<=c.x+size.w/2&&ep.y>=c.y-size.h&&ep.y<=c.y)return 0.35;}
+ return 1;}
+// 底部正中央（建築底座中心）嚴格對齊邏輯座標 (screenX,screenY)；載入失敗退回幾何地標
+export function drawLandmark(p){const c=screenPos(p.x,p.y),cx=c.x,cy=c.y,img=LandmarkAssets.get(p.floor),size=landmarkDrawSize(p),alpha=landmarkBehindAlpha(p);
+ if(!img){const cfg=ASSET_CONFIG.landmarkLayout[p.floor]||{},gk=p.geometryKind||cfg.geometryKind;
+  if(gk==='portal')drawCentralPortal(p);
+  else drawDecor({x:p.x,y:p.y,kind:gk,label:p.label||p.name});
+  return{mode:'geometry',x:cx-size.w/2,y:cy-size.h,w:size.w,h:size.h,anchorX:cx,anchorY:cy,alpha};}
+ ctx.save();ctx.globalAlpha=alpha;
+ ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(cx,cy,size.w*0.34,Math.max(9,size.w*0.09),0,0,7);ctx.fill();
+ ctx.drawImage(img,cx-size.w/2,cy-size.h,size.w,size.h);
+ if(p.label||p.name)drawLabel(p.label||p.name,cx,cy-size.h-12,p.kind==='portal'?'#dff6ff':'#fff2d8',13);
+ ctx.restore();ctx.textAlign='left';
+ return{mode:'image',x:cx-size.w/2,y:cy-size.h,w:size.w,h:size.h,anchorX:cx,anchorY:cy,alpha};}
 // 地板磚繪製參數：圖片中心對齊格子螢幕座標，寬高各 +seamPx(1.5) 消亞像素白線接縫
 export const TILE_DRAW={floorW:CONFIG.TILE_W+ASSET_CONFIG.seamPx,floorH:CONFIG.TILE_H+ASSET_CONFIG.seamPx,wallW:128,wallH:160,seamPx:ASSET_CONFIG.seamPx};
 export function drawFloorTile(x,y,color){const s=worldToScreen(x,y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
@@ -107,7 +152,39 @@ export function drawWeaponShape(x,y,ang,kind,color,scale,glow){ctx.save();if(glo
  if(kind==='SWORD')line(x-dy*7*scale,y+dx*4*scale,x+dy*7*scale,y-dx*4*scale,color,3);
  if(kind==='RAPIER'){ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,5*scale,0,7);ctx.stroke();}
  ctx.restore();}
+
+// ===== 6-9（Build 3-8）角色/領主精靈貼圖非阻塞預載、錨點校正與容錯 =====
+// 角色池 8 位中 AGIL_AXE 未供圖（維持幾何）；實際 ID KLEIN_KATANA/SILICA_TAMER 對應使用者命名 RED_SAMURAI/BEAST_TAMER。
+export const CHAR_SPRITE_ALIAS={KLEIN_KATANA:'RED_SAMURAI',SILICA_TAMER:'BEAST_TAMER'};
+export function charSpriteKey(id){return CHAR_SPRITE_ALIAS[id]||id;}
+export function charSpriteConfig(id){return ASSET_CONFIG.CHARS[charSpriteKey(id)]||null;}
+export function bossSpriteFloor(e){const m=e&&e.cfg&&String(e.cfg.id||'').match(/^BOSS_F(\d+)_/);return m?+m[1]:((S.player&&S.player.floor)||1);}
+export function bossSpriteConfig(e){return ASSET_CONFIG.BOSSES[bossSpriteFloor(e)]||null;}
+export const SpriteAssets={images:{},status:{},started:false,
+ entries(){const out=[];for(const k of Object.keys(ASSET_CONFIG.CHARS))out.push(['char:'+k,ASSET_CONFIG.CHARS[k]]);for(const k of Object.keys(ASSET_CONFIG.BOSSES))out.push(['boss:'+k,ASSET_CONFIG.BOSSES[k]]);return out;},
+ loadAll(){if(this.started)return false;this.started=true;for(const [k,cfg] of this.entries())this.loadOne(k,cfg);return true;},
+ loadOne(key,cfg){if(!cfg||!cfg.src||this.status[key]==='loading'||this.status[key]==='ready')return false;this.status[key]='loading';
+  try{const img=new Image();let settled=false;const timer=setTimeout(()=>{if(!settled&&this.status[key]==='loading')this.status[key]='timeout';},ASSET_CONFIG.timeoutMs);
+   img.onload=()=>{settled=true;clearTimeout(timer);this.images[key]=img;this.status[key]='ready';};
+   img.onerror=()=>{settled=true;clearTimeout(timer);delete this.images[key];this.status[key]='error';};img.src=cfg.src;
+  }catch(e){this.status[key]='error';}return true;},
+ getChar(id){const k='char:'+charSpriteKey(id);return this.status[k]==='ready'?(this.images[k]||null):null;},
+ getBoss(e){const k='boss:'+bossSpriteFloor(e);return this.status[k]==='ready'?(this.images[k]||null):null;},
+ reset(){this.images={};this.status={};this.started=false;}};
+export function spriteFlip(e,cfg){const left=Math.cos(e&&e.face||0)<0;return left!==!!(cfg&&cfg.flipDefault);}
+export function spriteDrawRect(e,cfg,r,cx,cy,kind){const base=kind==='boss'?r*4:r*4.5,w=base*((cfg&&cfg.scale)||1),h=w,anchorY=cy+((cfg&&cfg.offsetY)||0);return{x:cx-w/2,y:anchorY-h,w,h,anchorX:cx,anchorY,flip:spriteFlip(e,cfg)};}
+export function drawSpriteImage(img,rect,flash){ctx.save();if(rect.flip){ctx.translate(rect.anchorX*2,0);ctx.scale(-1,1);}ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h);
+ if(flash){try{ctx.filter='brightness(0) invert(1)';}catch(e){}ctx.globalAlpha=0.85;ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h);}ctx.restore();return rect;}
+export function drawSpriteBaseline(rect){if(!S.showSpriteBaseline)return false;ctx.save();ctx.strokeStyle='#ff2e2e';ctx.fillStyle='#ff2e2e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rect.x,rect.anchorY);ctx.lineTo(rect.x+rect.w,rect.anchorY);ctx.stroke();ctx.beginPath();ctx.arc(rect.anchorX,rect.anchorY,4,0,7);ctx.fill();ctx.restore();return true;}
 export function drawHero(e,id,r,isPlayer,cx,cy){const down=e.down||(isPlayer&&S.player.dead);const st0=CHAR_STYLE[id]||CHAR_STYLE.NOVICE;const st=down?{cape:'#4a4a52',body:'#6a6a72',trim:'#9a9aa2',weapon:'#8a8a92',kind:st0.kind}:(isPlayer&&CAPE_COLORS[S.player.capeColor]?Object.assign({},st0,{cape:CAPE_COLORS[S.player.capeColor].hex}):st0),flash=e.flash>0;
+ const _scfg=charSpriteConfig(id),_simg=SpriteAssets.getChar(id);
+ if(_simg&&_scfg){const _down=e.down||(isPlayer&&S.player.dead),_bob=_down?0:Math.sin(S.time*9+(e.x+e.y)*2)*1.6,_rect=spriteDrawRect(e,_scfg,r,cx,cy-(e.z||0)*40+_bob,'char');
+  ctx.save();if(_down)ctx.globalAlpha=0.65;drawSpriteImage(_simg,_rect,e.flash>0);ctx.restore();drawSpriteBaseline(_rect);
+  const _fx=Math.cos(e.face),_st=CHAR_STYLE[id]||CHAR_STYLE.NOVICE,_glow=isPlayer&&!_down?weaponGlowColor():null,_kind=isPlayer?(WEAPON_TYPE_OF[S.player.equip.WEAPON]||_st.kind):_st.kind;
+  const _swingA=e.face+(isPlayer&&S.player.swing>0?Math.sin((0.18-S.player.swing)/0.18*Math.PI)*0.9-0.45:0.5);
+  drawWeaponShape(cx+_fx*r*0.7,cy-r*1.1+_bob,_swingA,_kind,e.flash>0?'#fff':(_glow||_st.weapon),r/15,_glow);
+  if(id==='BLACK_SWORDSMAN'&&isPlayer&&S.player.ultCd>15&&S.player.state==='sonicStun')drawWeaponShape(cx-_fx*r*0.7,cy-r*1.1+_bob,_swingA+2.6,'SWORD',e.flash>0?'#fff':'#7bc4ff',r/15,'#3d7bd6');
+  return _rect;}
  const wide=id==='HEAVY_AXE'?1.25:1,bob=down?0:Math.sin(S.time*9+(e.x+e.y)*2)*1.6,by=cy-r*1.35-(e.z||0)*40+bob;
  const fx=Math.cos(e.face),fy=Math.sin(e.face);
  if(id==='FLASH_RAPIER'&&!flash&&!down)for(let i=1;i<=3;i++)ell(cx-fx*i*9,by+fy*i*4,r*0.8*wide,r*0.95,'rgba(255,140,190,'+(0.28-i*0.07)+')');
@@ -126,6 +203,10 @@ export function drawHero(e,id,r,isPlayer,cx,cy){const down=e.down||(isPlayer&&S.
  if(id==='BLACK_SWORDSMAN'&&isPlayer&&S.player.ultCd>15&&S.player.state==='sonicStun')drawWeaponShape(cx-fx*r*0.7,by+2,swingA+2.6,'SWORD',flash?'#fff':'#7bc4ff',r/15,'#3d7bd6');
  if(id==='HEAVY_AXE'&&!flash){line(cx-r*wide,by-r*0.5,cx+r*wide,by-r*0.5,st.trim,3);circ(cx,by-r*0.1,4,st.trim);}}
 export function drawMonsterArt(e,r,cx,cy){const id=e.cfg.id,flash=e.flash>0,F=c=>flash?'#fff':c,bob=Math.sin(S.time*8+e.x*3+e.y)*2;
+ if(e.isBoss){const _bcfg=bossSpriteConfig(e),_bimg=SpriteAssets.getBoss(e);
+  if(_bimg&&_bcfg){const _rect=spriteDrawRect(e,_bcfg,r,cx,cy-(e.z||0)*40,'boss');
+   if(e.enraged){ctx.save();ctx.shadowBlur=28;ctx.shadowColor='#ff2e2e';ctx.strokeStyle='rgba(255,46,46,.9)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,r*1.65,r*0.82,0,0,7);ctx.stroke();ctx.fillStyle='rgba(255,46,46,'+(0.16+0.08*Math.sin(S.time*8))+')';ctx.beginPath();ctx.ellipse(cx,_rect.y+_rect.h/2,_rect.w*0.58,_rect.h*0.52,0,0,7);ctx.fill();ctx.restore();}
+   drawSpriteImage(_bimg,_rect,flash);drawSpriteBaseline(_rect);return _rect;}}
  const fx=Math.cos(e.face),fy=Math.sin(e.face),by=cy-r*1.2-(e.z||0)*40;
  if(e.isBoss){ell(cx,cy,r*1.5,r*0.75,'rgba(255,190,60,'+(0.13+0.06*Math.sin(S.time*5))+')');ctx.strokeStyle='rgba(255,200,80,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,r*1.5,r*0.75,0,0,7);ctx.stroke();}
  if(id==='SLIME'){ell(cx,cy-6+bob*0.4,r*1.05,r*0.9,F('rgba(95,211,95,.75)'));circ(cx,cy-10+bob*0.4,r*0.38,F('#d8ffd8'));circ(cx-5,cy-16+bob*0.4,3,F('#123'));circ(cx+5,cy-16+bob*0.4,3,F('#123'));}
@@ -385,6 +466,26 @@ export function drawDecor(d){const c=scr(d.x,d.y),cx=c.x,cy=c.y,t=S.time;
   for(let i=0;i<14;i++){const a=hash2(d.x*7+i,d.y*3)*6.28,r=14+hash2(i,d.x)*38;
    ctx.fillStyle=cols[i%4];ctx.globalAlpha=0.92;ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,cy-92+Math.sin(a)*r*0.45,15+hash2(i*3,d.y)*10,0,7);ctx.fill();}
   ctx.globalAlpha=1;}
+ else if(d.kind==='canyonTotem'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,34,12,0,0,7);ctx.fill();
+  ctx.fillStyle='#7a5c38';ctx.fillRect(cx-13,cy-118,26,118);ctx.fillStyle='#8a6a44';ctx.fillRect(cx-13,cy-118,9,118);
+  ctx.fillStyle='#c22e3a';ctx.fillRect(cx-13,cy-96,26,12);ctx.fillRect(cx-13,cy-58,26,12);
+  for(const side of[-1,1]){ctx.strokeStyle='#d8dde8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx+side*12,cy-104);ctx.lineTo(cx+side*42,cy-132);ctx.stroke();
+   ctx.fillStyle='#aeb8cc';ctx.beginPath();ctx.moveTo(cx+side*42,cy-146);ctx.quadraticCurveTo(cx+side*64,cy-126,cx+side*42,cy-106);ctx.quadraticCurveTo(cx+side*34,cy-126,cx+side*42,cy-146);ctx.fill();}
+  if(d.label)drawLabel(d.label,cx,cy-160,'#ffe9c4',13);}
+ else if(d.kind==='elfTree'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,42,14,0,0,7);ctx.fill();
+  ctx.strokeStyle='#4a3826';ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx-8,cy-58,cx-4,cy-96);ctx.stroke();
+  ctx.lineWidth=8;for(const[dx,dy]of[[-42,-122],[36,-128],[0,-142]]){ctx.beginPath();ctx.moveTo(cx-4,cy-88);ctx.quadraticCurveTo(cx+dx/2,cy-108,cx+dx,cy+dy);ctx.stroke();}
+  const cols=['#2e7d5b','#3da06e','#57c88a','#8ae8b8'];for(let i=0;i<16;i++){const a=hash2(d.x*7+i,d.y*3)*6.28,r=16+hash2(i,d.x)*46;
+   ctx.fillStyle=cols[i%4];ctx.globalAlpha=0.92;ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,cy-128+Math.sin(a)*r*0.42,17+hash2(i*3,d.y)*11,0,7);ctx.fill();}
+  ctx.globalAlpha=1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=18;ctx.shadowColor='#8ae8b8';ctx.fillStyle='#d8ffe8';ctx.beginPath();ctx.arc(cx,cy-72,6,0,7);ctx.fill();ctx.restore();
+  if(d.label)drawLabel(d.label,cx,cy-178,'#d8ffe8',13);}
+ else if(d.kind==='gearTower'){ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(cx,cy,42,14,0,0,7);ctx.fill();
+  ctx.fillStyle='#5e4e2e';ctx.beginPath();ctx.moveTo(cx-30,cy);ctx.lineTo(cx-18,cy-104);ctx.lineTo(cx+18,cy-104);ctx.lineTo(cx+30,cy);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8a6a34';ctx.fillRect(cx-24,cy-118,48,16);
+  drawGear(cx,cy-72,27,t*0.5+d.x,'rgba(255,200,90,.95)');drawGear(cx+24,cy-38,16,-t*0.75+d.y,'rgba(200,150,60,.9)');
+  ctx.strokeStyle='#a86a3a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(cx-26,cy-18);ctx.lineTo(cx-38,cy-86);ctx.stroke();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=16;ctx.shadowColor='#ff4a2e';ctx.fillStyle='rgba(255,74,46,.9)';ctx.beginPath();ctx.arc(cx-38,cy-90,6,0,7);ctx.fill();ctx.restore();
+  if(d.label)drawLabel(d.label,cx,cy-134,'#ffe9a8',13);}
  else if(d.kind==='steamPipe'){const fl=0.7+0.3*Math.sin(t*6+d.x*3);
   ctx.strokeStyle='#8a6a34';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(cx-20,cy-58);ctx.lineTo(cx+20,cy-58);ctx.stroke();
   ctx.strokeStyle='#5e4a24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-20,cy-62);ctx.lineTo(cx+20,cy-62);ctx.stroke();
@@ -491,7 +592,8 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
    if(ph.phase==='warn'){ctx.globalAlpha=0.45+0.4*Math.abs(Math.sin(S.time*10));ctx.fillStyle='#ff2e2e';ctx.beginPath();ctx.ellipse(c0.x,c0.y,29,14,0,0,7);ctx.fill();ctx.globalAlpha=1;drawLabel('⚠',c0.x,c0.y-22,'#ff6a6a',16);}
    if(ph.phase==='spike'){ctx.fillStyle='#c8ccd8';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const sx=c0.x+i*13,sy=c0.y+j*6;ctx.beginPath();ctx.moveTo(sx-4,sy);ctx.lineTo(sx,sy-26);ctx.lineTo(sx+4,sy);ctx.closePath();ctx.fill();}}
    ctx.restore();}});
- for(const p of S.map.props)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawCentralPortal(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
+ for(const p of(S.map.landmarks||[]))if(p.kind==='landmark')drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>drawLandmark(p)}); // 6-8 地標加入 Y-Sorting
+ for(const p of S.map.props)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawLandmark(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
   if(p.questMark){const s=worldToScreen(p.x,p.y),mx=s.x+S.W/2+S.cam.x,my=s.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*4;ctx.save();ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.shadowBlur=12;const mc=p.questMark==='!'?'#ffd76a':p.questMark==='★'?'#3ddc5a':'#9aa4b2';ctx.shadowColor=mc;ctx.fillStyle=mc;if(p.questMark==='!')ctx.globalAlpha=0.45+0.55*Math.abs(Math.sin(S.time*4));ctx.fillText(p.questMark==='!'?'[!]':p.questMark,mx,my);ctx.restore();ctx.textAlign='left';}
   if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const s=worldToScreen(p.x,p.y),gx=s.x+S.W/2+S.cam.x,gy=s.y+S.H/2+S.cam.y;ctx.save();ctx.globalAlpha=0.45+0.4*Math.sin(S.time*7);ctx.shadowBlur=26;ctx.shadowColor='#ffd76a';ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(gx,gy,34,17,0,0,7);ctx.stroke();ctx.fillStyle='#ffd76a';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('▼',gx,gy-74+Math.sin(S.time*5)*6);ctx.restore();ctx.textAlign='left';}}});
  if(S.map.chest&&!S.map.chest.opened)drawables.push({x:S.map.chest.x,y:S.map.chest.y,d:S.map.chest.x+S.map.chest.y,fn:()=>drawTreasureChest(S.map.chest)});
@@ -564,6 +666,8 @@ addEventListener('resize',resize);
 resize();
 AssetLoader.load();
 TileAssets.loadAll(); // 6-5：背景預載 1~3 層貼圖（非阻塞，失敗退回幾何）
+LandmarkAssets.loadAll(); // 6-8：背景預載十層地標（非阻塞，WebP→PNG→幾何容錯）
+SpriteAssets.loadAll(); // 6-9：背景預載 7 角色＋10 領主精靈（非阻塞，失敗退回幾何）
 window.addEventListener('storage',e=>{if(e.key===CONFIG.SAVE_KEY||e.key==='sao_manual_save_v1')S._staleTab=true;});
 }
 
