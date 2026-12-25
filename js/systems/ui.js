@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 4-10 | File: ui.js ===
+// === SAO-RPG | Version: Build 5-2 | File: ui.js ===
 // js/systems/ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
 import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from '../config/data.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../core/engine.js';
@@ -16,12 +16,20 @@ export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.ban
  for(const id of Object.keys(CHARACTER_ROSTER)){const c=CHARACTER_ROSTER[id],dead=(S.player.deadChars||[]).includes(id),un=(S.player.unlockedChars||[]).includes(id);
   const sel=id===S.player.leaderId?' selLeader':id===S.player.partnerId?' selPartner':'';
   const badge=id===S.player.leaderId?'<span class="badge badgeLeader">👑 隊長</span>':id===S.player.partnerId?'<span class="badge badgePartner">⚔️ 搭檔</span>':'';
-  h+='<div class="charCard'+sel+'" data-char="'+id+'">'+charAvatarHtml(id)+'<b>'+c.name+'</b>'+badge+'<br>被動：'+c.passive+'（'+c.passiveDesc+'）<br>擅長'+WEAPON_TYPES[c.preferredWeapon].name+'｜奧義：'+c.ult.name+'（冷卻'+c.ult.cd+'秒）<br>Switch：'+c.switchSkill.name+(dead?'<br>【已陣亡】':un?'':'<br>【未解鎖：'+c.unlock+'】');
+  h+='<div class="charCard'+sel+'" data-char="'+id+'"'+(dead?' style="filter:grayscale(1);opacity:.65"':'')+'>'+charAvatarHtml(id)+'<b>'+c.name+'</b>'+badge+'<br>被動：'+c.passive+'（'+c.passiveDesc+'）<br>擅長'+WEAPON_TYPES[c.preferredWeapon].name+'｜奧義：'+c.ult.name+'（冷卻'+c.ult.cd+'秒）<br>Switch：'+c.switchSkill.name+(dead?'<br>【已陣亡】':un?'':'<br>【未解鎖：'+c.unlock+'】');
+  if(dead)h+='<button data-revive="'+id+'">💎 高級復活水晶復活（持有 x'+(S.player.bag.REVIVE_CRYSTAL_ADVANCED||0)+'）</button>';
   if(un&&!dead)h+='<button data-leader="'+id+'">設為隊長</button>'+((S.player.unlockedChars||[]).length>1?'<button data-partner="'+id+'">設為搭檔</button>':'');
   h+='</div>';}
  h+='</div><button data-partner="">單人出戰</button><button data-close="1">離開</button>';showPanel(h);
  document.querySelectorAll('[data-leader]').forEach(b=>b.onclick=()=>{if(b.dataset.leader===S.player.partnerId)S.player.partnerId=null;S.player.leaderId=b.dataset.leader;S.player.hp=Math.min(S.player.hp,maxHp());S.partner=null;syncPartner();save(true);openSquad();});
  document.querySelectorAll('[data-partner]').forEach(b=>b.onclick=()=>{const id=b.dataset.partner||null;if(id&&id===S.player.leaderId){S.bannerColor=null;S.banner='同一角色不能同時為隊長與搭檔';S.bannerT=2;return;}S.player.partnerId=id;S.partner=null;S.player._partnerHp=null;S.player._partnerDown=false;syncPartner();save(true);openSquad();});
+ document.querySelectorAll('[data-revive]').forEach(b=>b.onclick=()=>{const id=b.dataset.revive;
+   if(!(S.player.bag.REVIVE_CRYSTAL_ADVANCED>0)){S.bannerColor='#ff7b7b';S.banner='沒有高級復活水晶（希爾薇商店 200,000 Col）';S.bannerT=3;return;}
+   showPanel('<h2>💎 高級復活水晶</h2><p>消耗 1 顆高級復活水晶（持有 x'+S.player.bag.REVIVE_CRYSTAL_ADVANCED+'），將已陣亡的 '+CHARACTER_ROSTER[id].name+' 滿血復活回歸隊伍？</p><button id="reviveAdvYes">確認消耗並復活</button><button id="reviveAdvNo">取消</button>');
+   document.getElementById('reviveAdvYes').onclick=()=>{addItem('REVIVE_CRYSTAL_ADVANCED',-1);S.player.deadChars=(S.player.deadChars||[]).filter(x=>x!==id);
+    S.player.charStates=S.player.charStates||{};if(S.player.charStates[id])S.player.charStates[id].hpRatio=1;
+    S.bannerColor='#7be495';S.banner=CHARACTER_ROSTER[id].name+' 已復活回歸隊伍！';S.bannerT=3.5;logMsg('system',CHARACTER_ROSTER[id].name+' 以高級復活水晶復活');save(true);openSquad();};
+   document.getElementById('reviveAdvNo').onclick=()=>openSquad();});
  document.querySelector('[data-close]').onclick=closePanel;}
 export function rarityOf(id){const it=ITEM_CONFIG[id];if(!it)return'white';if(it.price>=900)return'gold';if(it.price>=200||it.slot)return'blue';return'white';}
 // ===== 6-10（Build 3-9）背包/商店 SVG 向量圖示與稀有度光框四級 =====
@@ -65,7 +73,7 @@ export function questText(){const bc=S.player.bossCleared||{};const sceneName=({
  else if(q&&qst==='ready')main='【主線】《'+q.title+'》目標完成，回去找「'+(q.returnName||q.npcName)+'」回報領獎';
  else{const tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!bc[f]);if(!tf)main='【前十層全破】《前線攻略組英雄》自由探索、打寶強化或重刷領主';else main='【第 '+tf+' 層目標】擊敗'+BOSS_CONFIG[tf].name+' → '+(tf<10?'挑戰迷宮領主、解鎖第 '+(tf+1)+' 層':'完成前十層攻略、獲得《前線攻略組英雄》稱號');}
  return '<b>任務追蹤</b> '+main+'<br>目前：第 '+S.player.floor+' 層・'+sceneName+'・累計擊殺 '+(S.player.kills||0)+'・已解鎖至第 '+S.player.unlocked+' 層';}
-export function nearInteractable(){if(S.player.dead||S.paused)return false;for(const p of S.map.props)if(dist(S.player,p)<1.6&&hasLOS(S.player,p))return true;if(S.map.chest&&!S.map.chest.opened&&dist(S.player,S.map.chest)<1.4)return true;if(S.map.bossDoor&&dist(S.player,S.map.bossDoor)<1.6)return true;return false;}
+export function nearInteractable(){if(S.player.dead||S.paused)return false;for(const p of S.map.props)if(dist(S.player,p)<((p.kind==='questSilica'||p.kind==='storyRapier')?2.2:1.6)&&hasLOS(S.player,p))return true;if(S.map.chest&&!S.map.chest.opened&&dist(S.player,S.map.chest)<1.4)return true;if(S.map.bossDoor&&dist(S.player,S.map.bossDoor)<1.6)return true;return false;}
 export const npcLines={};
 export const _uiCache={};
 export function _setText(id,v){if(_uiCache[id]!==v){_uiCache[id]=v;const el=document.getElementById(id);if(el)el.textContent=v;}}
@@ -84,7 +92,7 @@ export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fi
    const setBtn=(act,txt)=>{document.querySelectorAll('button[data-act='+act+']').forEach(b=>{b.innerHTML=txt;b.title=txt.replace(/<[^>]*>/g,' ');});};
    setBtn('sonic','K '+_wt.skill1.name);setBtn('skill2','R '+_wt.skill2.name);setBtn('ult','T '+leader().ult.name);}}
  if(S.banner&&S.bannerT>0&&S.banner!==S._lastBannerLogged){S._lastBannerLogged=S.banner;logMsg(/雜燴兔|警告|狂暴/.test(S.banner)?'monster':'system',S.banner);}if(S.bannerT<=0)S._lastBannerLogged='';
- for(const _n of NPC_CONFIG.TOWN_NPCS)npcLines[_n.kind]=_n.name+'：'+_n.greeting;npcLines.storyRapier='受困的細劍使：救命……蜥蜴人把我困在這裡了！';npcLines.storyAxe='孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！';npcLines.storyElf='黑精靈騎士：水都的運河由我守護，攻略者。';npcLines.questBlack='黑衣劍士：跟緊我的劍。';npcLines.questElf9='黑精靈騎士：精靈戰爭的終點就在前方。';
+ for(const _n of NPC_CONFIG.TOWN_NPCS)npcLines[_n.kind]=_n.name+'：'+_n.greeting;npcLines.storyRapier='受困的閃光細劍使：救命……先清光周圍的怪物！';npcLines.questSilica='馴獸使少女：小龍受傷了，幫幫我……';npcLines.storyAxe='孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！';npcLines.storyElf='黑精靈騎士：水都的運河由我守護，攻略者。';npcLines.questBlack='黑衣劍士：跟緊我的劍。';npcLines.questElf9='黑精靈騎士：精靈戰爭的終點就在前方。';
  for(const pr of S.map.props){if(npcLines[pr.kind]&&dist(S.player,pr)<2.4&&hasLOS(S.player,pr)){const now=Date.now();if(!S._npcLogAt[pr.kind]||now-S._npcLogAt[pr.kind]>20000){S._npcLogAt[pr.kind]=now;logMsg('npc',npcLines[pr.kind]);}break;}}}
 export function showPanel(html){S.paused=true;const o=document.getElementById('overlay');o.style.display='flex';
  const _pn=document.getElementById('panel');_pn.innerHTML=html;_pn.classList.toggle('storyCenter',html.includes('storyModal'));}
@@ -112,7 +120,7 @@ export function openGate(){let h='<h2>轉移門管理員 — 轉移門廣場</h2
  document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>{const f=+b.dataset.floor;closePanel();requestFloor(f);});
  document.querySelector('[data-close]').onclick=closePanel;}
 export function requestFloor(f){if(!FLOOR_CONFIG[f]||f<1||f>CONFIG.MAX_FLOOR){S.bannerColor=null;S.banner='樓層不存在（1~10 層）';S.bannerT=3;return false;}if(f>S.player.unlocked){S.bannerColor=null;S.banner='尚未解鎖第 '+f+' 層';S.bannerT=2;return false;}
- if(CONFIG.FLOOR_RULES[f]==='PERMADEATH'&&S.player.floor!==f){showPanel('<h2 class="warn">【警告】第 '+f+' 層 — 死亡遊戲深淵</h2><p>踏入後主控角色死亡將<b>永久陣亡列入 deadChars（原創新手不永久陣亡，奇跡復活水晶可救）</b>，無法復原。確定要前往嗎？</p><button id="yes3">我明白風險，前往第 '+f+' 層</button><button id="no3">取消</button>');
+ if(f>=7&&S.player.scene==='TOWN'){showPanel('<h2 class="warn">⚠️ 前方為死亡遊戲深淵（HP 歸零將永久陣亡），建議至道具店購買『一般復活水晶 (10,000 Col)』保命！</h2><p>第 '+f+' 層 '+FLOOR_CONFIG[f].name+'：主控角色死亡將永久陣亡（原創新手不永久陣亡；奇跡復活水晶自動 50% 復活、一般復活水晶死亡當下彈窗滿血復活）。目前持有一般復活水晶 x'+(S.player.bag.REVIVE_CRYSTAL_NORMAL||0)+'、奇跡復活水晶 x'+(S.player.bag.REVIVE_CRYSTAL||0)+'。</p><button id="yes3">確認出發</button><button id="no3">返回城鎮準備</button>');
   document.getElementById('yes3').onclick=()=>{closePanel();enterScene('FIELD',f);};
   document.getElementById('no3').onclick=closePanel;return true;}
  enterScene('FIELD',f);return true;}
@@ -126,6 +134,8 @@ export function openBag(){let h='<h2>背包 / 裝備</h2><p>Lv'+S.player.level+'
   if(it.id==='CRYSTAL_ANTIDOTE'){closePanel();useAntidote();return;}
   if(it.id==='POTION_ATK_BUFF'){closePanel();usePowerPotion();return;}
   if(it.id==='REVIVE_CRYSTAL'){S.bannerColor=null;S.banner='奇跡復活水晶：死亡時自動消耗並以 50% HP 復活';S.bannerT=2.5;return;}
+  if(it.id==='REVIVE_CRYSTAL_NORMAL'){S.bannerColor=null;S.banner='一般復活水晶：7層以上死亡當下彈窗使用，滿血復活';S.bannerT=2.5;return;}
+  if(it.id==='REVIVE_CRYSTAL_ADVANCED'){S.bannerColor=null;S.banner='高級復活水晶：城鎮小隊編制所點擊已陣亡夥伴事後復活';S.bannerT=2.5;return;}
   if(it.id==='RAGOUT_RABBIT_MEAT'){showPanel('<h2>S級雜燴兔肉</h2><p>確定要直接食用（永久 HP+50）嗎？若想換取 2000 Col 請前往城鎮商店出售區出售</p><button id="eatMeat">確定食用</button><button id="cancelMeat">取消</button>');document.getElementById('eatMeat').onclick=()=>{if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){openBag();return;}addItem('RAGOUT_RABBIT_MEAT',-1);S.player.permHp=Math.min(5000,(S.player.permHp||0)+50);S.player.hp=Math.min(maxHp(),S.player.hp+50);S.bannerColor=null;S.banner='食用S級雜燴兔肉：最大HP永久+50';S.bannerT=3;save(true);openBag();};document.getElementById('cancelMeat').onclick=openBag;return;}
   if(it.slot){addItem(it.id,-1);const old=S.player.equip[it.slot];if(old)addItem(old,1);S.player.equip[it.slot]=it.id;S.player.hp=Math.min(S.player.hp,maxHp());tutorialOnEquip();save(true);openBag();}});
  document.querySelector('[data-close]').onclick=closePanel;}
