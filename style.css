@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 4-10 | File: style.css === */
+/* === SAO-RPG | Version: Build 5-2 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -351,7 +351,7 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
   .vnCommission{font-size:13px;line-height:1.55}
 }
 
-/* 7-6 Build 4-10 */
+/* 7-6 Build 5-2 */
 .itemIconImg{width:30px;height:30px;object-fit:contain}
 .barIcon{width:22px;height:22px;object-fit:contain;vertical-align:middle}
 #panel button.vnGoldBtn{background:linear-gradient(180deg,#ffe9a8,#ffc93c);color:#3a2600;border:2.5px solid #ffd76a;border-radius:12px;font-size:18px;min-height:62px;text-align:center}
