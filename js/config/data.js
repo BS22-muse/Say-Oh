@@ -1,11 +1,13 @@
-// === SAO-RPG | Version: Build 4-0 | File: data.js ===
+// === SAO-RPG | Version: Build 4-2 | File: data.js ===
 // js/config/data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v4.0.0',build:'Build 4-0 (Release)',label:'Build 4-0 (Release)',changelog:[
+export const VERSION_INFO={version:'v4.2.0',build:'Build 4-2',label:'Build 4-2',changelog:[
+  {build:'Build 4-2',note:'手機直向響應式排版修復（@media max-width:768px：頻道框移至底部搖桿與輪盤之間 bottom:10px/高68px/字體11px、藥水欄40x40間隔4px上提 bottom:275px 與 E 互動留安全空隙、搖桿貼齊左下 left:14px/bottom:14px/直徑86px、任務追蹤 max-width:62vw）；電腦寬螢幕版面、遊戲邏輯與按鈕功能不變；舊存檔相容'},
+  {build:'Build 4-1',note:'移除重複幾何武器（主角與 AI 搭檔外部 .webp 角色貼圖載入成功時，隱藏靜止/移動狀態的程式幾何武器模型，消除手邊白色矩形方塊；攻擊瞬間保留半透明發光劍氣光弧與強化光暈 +4 藍光/+7 金光/+10 紅蓮光，搭檔攻擊同步光弧；貼圖未載入/失敗退回幾何造型時武器照常顯示不裸手）；舊存檔相容'},
   {build:'Build 4-0 (Release)',note:'最終封版：Web Audio API 純程式碼合成音效系統 SoundSynth（零外部音檔，AudioContext 振盪器＋濾波白噪音即時合成；LINK START 點擊初始化喚醒；8 種專屬音效：選單點擊/揮劍風切/劍技蓄力爆發/命中打擊含暴擊金屬音/閃避疾跑破風/Switch 雙音階/升級主線三連音/Boss 警報蜂鳴；連發節流防爆音、音訊不可用靜默容錯；頭像選單新增系統音效開啟/靜音切換並以獨立 localStorage key 記憶）；十層內容與畫面全完成，舊存檔相容'},
   {build:'Build 3-9',note:'城鎮 NPC 貼圖與裝備圖示化（5 位常駐 NPC 96x96 透明 WebP：道具商/武具商/鍛造師/情報官/轉移門管理員，白底合輯圖去背裁切、鞋底貼底、總容量 <40KB；非阻塞預載、失敗退回幾何、底部中心錨點；黑衣劍士與第 3/4/6/8 層劇情救援 NPC 共用 chars 角色貼圖；移除城鎮上方舊中央轉移門（E）浮動標籤消除文字重疊；背包與商店 SVG 向量圖示＋稀有度光框四級：普通灰白/精良電光藍/稀有紫光/傳說金黃發光）；舊存檔相容'},
   {build:'Build 3-8',note:'角色與領主精靈貼圖載入及自動錨點校正（ASSET_CONFIG.CHARS 7 名 128x128＋BOSSES 10 位 220x220 透明 WebP，每筆 src/scale/offsetY/flipDefault；PIL 實測 17 張底部透明留白皆 0px 故 offsetY 校正值皆 0；非阻塞背景預載、失敗退回幾何造型；鞋底底部中心錨點＋橢圓影子、左移/瞄準左半自動水平翻轉結合 flipDefault、強化光暈/劍技光弧/受擊閃白/Boss 紅血氣場疊加保留；頭像框與小隊卡片裁切頭像縮圖；DV 面板鞋底紅點基準線開關。角色池 8 位中 AGIL_AXE 未供圖維持幾何，KLEIN_KATANA 對應 RED_SAMURAI、SILICA_TAMER 對應 BEAST_TAMER，第 9 層雙子共用 boss_f9）；舊存檔相容'},
