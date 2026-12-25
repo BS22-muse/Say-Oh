@@ -1,13 +1,16 @@
-// === SAO-RPG | Version: Build 4-7 | File: data.js ===
+// === SAO-RPG | Version: Build 4-10 | File: data.js ===
 // js/config/data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v4.7.0',build:'Build 4-7',label:'Build 4-7',changelog:[
+export const VERSION_INFO={version:'v4.10.0',build:'Build 4-10',label:'Build 4-10',changelog:[
+  {build:'Build 4-10',note:'7-6：5張合輯圖自動去背網格裁切26張新貼圖（mobs11/props3/items12，WebP q82，腳底/底部對齊與居中圖示）掛載ASSET_CONFIG，怪物/寶箱/死亡墓碑底部中央對齊左移flipX失敗幾何fallback，背包/商店/藥水欄優先webp圖示無圖SVG頂替；黑衣劍士與開局茅場統一三區視覺小說對話（黑衣左char_black右任務/聊天/離開、站位移至6.5,10.5避光柱文字；茅場左npc_admin暗紅框右下一步/跳過教學講完接Q0_1）；狀態3金色按鈕CSS特異性修復金色漸層底；120章/Q0/SWITCH/數值/存檔相容'},
+  {build:'Build 4-9',note:'7-5：三區視覺小說互動版面（左上 NPC 大立繪桌面190px＋發光名牌、右上動態區三狀態、下方長條台詞框，開啟鎖定底層移動點擊；狀態1功能NPC右側[📜任務]金框[!]＋[🏪進入商店/鍛造/編隊/傳送]直達功能、狀態2劇情聊天右側主控隊長立繪面對面說話方全亮放大另一側調暗＋下一步推進、狀態3派發/結算右側金色[✨接取任務]/[🎁完成並領獎]＋台詞框切任務委託單名稱/目標/獎勵）；手機直立立繪128px左右不重疊、台詞框92vw位於頻道bottom:54px上方≥15px、橫擺立繪100px台詞框85px內捲按鈕完整可點；Q0/主線強制立繪、SWITCH主控立繪、冒險日誌不衝突，120章/數值/存檔相容'},
+  {build:'Build 4-8',note:'7-4：真雙人控制權互換 SWITCH（Q 冷卻10秒互換座標與控制權，頭像/血條/名稱/武器/K-R-T技能組即時同步，雙方1.2秒無敵＋連攜Buff，硬直期間禁止切換防取消作弊，AI搭檔普攻40%不搶仇恨、自動閃紅圈、倒地僅力竭鎖Q可藥水/回城復活不掉裝不刪角，死亡懲罰只針對當下主控且裝備欄各自獨立）；任務未完成每次互動強制NPC立繪提示對話並無縫開商店/背包/鍛造、Q0破產保底；Story Modal絕對正中央定位（手機橫擺不溢出）；商店/鐵匠/編隊頂部NPC圓形頭像＋問候；出城藍球改電光藍傳送光柱（雙層魔法陣＋漸層光柱＋粒子上限，Y-Sorting，連點E防抖）；14項反向驗證逐條修復；120章/Q0/數值/存檔相容'},
   {build:'Build 4-7',note:'7-3：茅場（npc_admin）與阿爾戈（npc_argo）立繪去背輕量化（高160px透明WebP，單張<15KB）；視覺小說風格對話立繪視窗（Story Modal/新手導覽對話框上方居中140px立繪＋發光名牌，ADMIN暗紅警告框、ARGO與夥伴/商人/領主共用既有貼圖，載入失敗不破版；城鎮阿爾戈NPC同步立繪貼圖）；茅場3句死亡宣告＋Q0_1~Q0_4動手做新手實戰鏈（贈200Col買藥水→巴爾特贈布衣精鋼劍穿戴→克勞德贈獠牙x2與150Col強化+1→情報官報到接Q1_1，目標NPC金光＋小地圖紅點，右上跳過教學自動發全套獎勵）；獎勵冪等、舊存檔不重跑教學、120章/數值/存檔key不變'},
-  {build:'Build 4-6',note:'7-2 第二批：第 6~10 層主線擴充為每層 12 章共 60 章（Q6_1~Q10_12，新增 js/config/data_f6_10.js 並以 mergeStoryChapters 自動合併進主配置表，第 1~10 層 120 章完整；F6 機關城微笑棺木艾基爾入隊/F7 鬥技場克萊因入隊/F8 雪原西莉卡入隊/F9 雙子聖劍聖潔細劍+15/F10 櫻花終戰英雄稱號；每章 introDialogue/completeDialogue 2~4 句；收集型擊殺指定怪必掉任務材料不軟鎖）；冒險日誌第 1~10 層全 120 章可瀏覽；舊存檔 6~10 層進度遷移 _v4 不回退、獎勵冪等、夥伴已解鎖不收回；手機版面/數值/存檔 key 不變'},
+  {build:'Build 4-10',note:'7-2 第二批：第 6~10 層主線擴充為每層 12 章共 60 章（Q6_1~Q10_12，新增 js/config/data_f6_10.js 並以 mergeStoryChapters 自動合併進主配置表，第 1~10 層 120 章完整；F6 機關城微笑棺木艾基爾入隊/F7 鬥技場克萊因入隊/F8 雪原西莉卡入隊/F9 雙子聖劍聖潔細劍+15/F10 櫻花終戰英雄稱號；每章 introDialogue/completeDialogue 2~4 句；收集型擊殺指定怪必掉任務材料不軟鎖）；冒險日誌第 1~10 層全 120 章可瀏覽；舊存檔 6~10 層進度遷移 _v4 不回退、獎勵冪等、夥伴已解鎖不收回；手機版面/數值/存檔 key 不變'},
   {build:'Build 4-5',note:'7-1 第一批：手機直立安全區修復（底部操作區整體上抬避開 iPhone Safari 工具列：搖桿 left:14px/bottom:54px/直徑80px、頻道框 bottom:54px/高64px/字體11px 置於搖桿與輪盤之間、戰鬥輪盤主普攻 right:14px/bottom:54px 環繞鈕等比上移；小地圖縮小上移 top:12px/right:12px/86x86px 不擋 NPC；藥水欄 36x36px/間距4px/right:12px/bottom:295px 夾於小地圖與 E 互動之間；左上狀態與任務欄 max-width:58vw/字體11px；桌面與橫擺版面不變）；第 1~5 層主線擴充為每層 12 章共 60 章長篇故事（Q1_1~Q5_12，每章 introDialogue/completeDialogue 2~4 句對白，F1 封弊者/F2 鍛造詐欺/F3 精靈戰爭/F4 水都運河/F5 遺跡幽靈雙刀流；收集型任務擊殺指定怪必掉任務材料不軟鎖）；頭像選單新增冒險日誌（第 1~10 層分頁回顧劇情，6~10 層待第二批 data_f6_10.js 合併）；舊存檔主線進度遷移不回退、獎勵冪等、夥伴已解鎖不收回'},
   {build:'Build 4-3',note:'手機直立＋橫擺雙向防重疊排版（直立 @media max-width:768px portrait：頻道框底部中央 bottom:10px/高68px/字體11px、藥水欄38x38間隔4px上提 bottom:270px 與 E 互動留安全空隙、搖桿 left:12px/bottom:12px/直徑82px、任務追蹤 max-width:60vw；橫擺 @media max-height:520px landscape：藥水欄改橫排 flex-direction:row bottom:14px/right:275px/38x38、戰鬥輪盤 scale(0.85) origin bottom right、搖桿76px、小地圖85x85px、頻道框置於搖桿與藥水橫排之間 bottom:10px/高54px）；電腦版（寬>1024px且高>600px）版面、遊戲邏輯與按鈕功能不變；舊存檔相容'},
   {build:'Build 4-2',note:'手機直向響應式排版修復（@media max-width:768px：頻道框移至底部搖桿與輪盤之間 bottom:10px/高68px/字體11px、藥水欄40x40間隔4px上提 bottom:275px 與 E 互動留安全空隙、搖桿貼齊左下 left:14px/bottom:14px/直徑86px、任務追蹤 max-width:62vw）；電腦寬螢幕版面、遊戲邏輯與按鈕功能不變；舊存檔相容'},
@@ -222,7 +225,7 @@ Object.assign(ITEM_CONFIG,{
  MAT_COURAGE_FLAG:{id:'MAT_COURAGE_FLAG',name:'勇氣之旗',price:0,undroppable:true},MAT_RED_BADGE:{id:'MAT_RED_BADGE',name:'紅名公會徽章碎片',price:0,undroppable:true},MAT_BLUE_FEATHER:{id:'MAT_BLUE_FEATHER',name:'藍色羽翼羽毛',price:0,undroppable:true},MAT_ICE_KEY:{id:'MAT_ICE_KEY',name:'寒冰封印鑰匙',price:0,undroppable:true},MAT_ELF_EMBLEM:{id:'MAT_ELF_EMBLEM',name:'古代精靈徽記',price:0,undroppable:true}});
 // 7-1 冒險日誌架構：第 1~10 層每層 12 章共 120 章；本批（第一批）完成 1~5 層 60 章，
 // 6~10 層保留既有主線，第二批以 js/config/data_f6_10.js 提供 MAIN_QUESTS_F6_10 後呼叫 mergeStoryChapters 合併。
-export const STORY_LOG_CONFIG={batch:2,build:'Build 4-6',chaptersPerFloor:12,totalChapters:120,expandedFloors:[1,2,3,4,5,6,7,8,9,10],pendingFloors:[],pendingNote:''};
+export const STORY_LOG_CONFIG={batch:2,build:'Build 4-10',chaptersPerFloor:12,totalChapters:120,expandedFloors:[1,2,3,4,5,6,7,8,9,10],pendingFloors:[],pendingNote:''};
 export { MAIN_QUESTS_F6_10 } from './data_f6_10.js'; // 7-2 第二批：第 6~10 層 60 章（data_f6_10.js）
 export function mergeStoryChapters(extra){
  if(!Array.isArray(extra))return 0;let merged=0;
@@ -288,6 +291,9 @@ export const ASSET_CONFIG={
   8:{src:'./assets/bosses/boss_f8.webp',scale:1.0,offsetY:0,flipDefault:false},
   9:{src:'./assets/bosses/boss_f9.webp',scale:1.0,offsetY:0,flipDefault:false},
   10:{src:'./assets/bosses/boss_f10.webp',scale:1.0,offsetY:0,flipDefault:false}},
+ MOBS:{SLIME:'mob_slime',BOAR:'mob_boar',SENTINEL:'mob_sentinel',WASP:'mob_wasp',LIZARDMAN:'mob_lizard',GOLEM:'mob_golem',ASSASSIN:'mob_assassin',FALLEN_KNIGHT:'mob_knight',RAGOUT_RABBIT:'rare_rabbit',MIMIC_CHEST:'rare_mimic',GOLDEN_LIZARD:'rare_lizard'},
+ PROPS:{chest_closed:'./assets/props/chest_closed.webp',chest_open:'./assets/props/chest_open.webp',death_marker:'./assets/props/death_marker.webp'},
+ ITEM_ICONS:{WPN_TRAINING_SWORD:'icon_wpn_training',WPN_STEEL_SWORD:'icon_wpn_steel',WPN_DARK_REPULSER_PROTO:'icon_wpn_dark',WPN_KNIGHT_RAPIER:'icon_wpn_rapier',WPN_HEAVY_BATTLEAXE:'icon_wpn_axe',ARMOR_CLOTH_TUNIC:'icon_armor',ARMOR_BOAR_LEATHER:'icon_armor',ARMOR_COAT_OF_MIDNIGHT:'icon_armor',ARMOR_SAKURA_HAORI:'icon_armor',ACC_POWER_RING_1:'icon_ring',ACC_WIND_BOOTS:'icon_boots',ACC_BERSERKER_CHARM:'icon_charm',POTION_HP_SMALL:'icon_potion_hp',CRYSTAL_ANTIDOTE:'icon_crystal_anti',CRYSTAL_TELEPORT:'icon_crystal_tp'},
  landmarkLayout:{
   1:{scene:'TOWN',x:9,y:10,width:160,scale:1,collisionR:0.8,name:'城鎮中央轉移門',geometryKind:'portal'},
   2:{scene:'FIELD',x:12,y:12,width:160,scale:0.925,collisionR:0.8,name:'峽谷雙斧圖騰柱',geometryKind:'canyonTotem'},
@@ -342,7 +348,7 @@ export const SCENE_CONFIG={
  render:{cullMarginPx:350}, // 6-7（Build 3-5）：Frustum Culling 緩衝邊距 +350px，修復走下方時上方地板變黑斷層
  town:{
   map:{w:16,h:16},spawn:{x:8,y:12.5},portal:{x:9,y:10},exit:{x:9,y:15},
-  storySpots:{questBlack:{x:6.5,y:14},story:{x:13.5,y:13}},
+  storySpots:{questBlack:{x:6.5,y:10.5},story:{x:13.5,y:13}},
   plaza:{cx:9,cy:10,r:3.4,colors:['#cfd6e4','#aeb8cc']},              // 大理石聖殿區（冷灰/銀白交錯，中心=中央轉移門 9,10）
   shopStreet:{maxY:5.5,color:'#8a4a3a',alt:'#7a3f31'},               // 北側暖磚商店街（暗紅褐磚瓦步道）
   training:{maxX:6,minY:10.5,color:'#5e6e52',alt:'#54654a'},         // 左下攻略組訓練場（木樁獨立區）
