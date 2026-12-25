@@ -1,8 +1,8 @@
-// === SAO-RPG | Version: Build 5-5 | File: ui.js ===
+// === SAO-RPG | Version: Build 5-6 | File: ui.js ===
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
-import { BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
+import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from './engine.js';
-import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv } from './gameplay.js';
+import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv, equipPower, isUpgradeEquip, itemDesc, activeSignatures, argoUnlocked, bossDropText } from './gameplay.js';
 export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),img=SpriteAssets.getChar(id);if(!cfg||!img)return '';return '<img class="'+(cls||'charAvatarThumb')+'" src="'+cfg.src+'" alt="" aria-hidden="true">';}
 export const NPC_HEAD_LINES={shopItem:'歡迎光臨！藥水與水晶都備齊了，活著回來最重要。',shopEquip:'挑把順手的傢伙吧，裝備可是第二條命。',forge:'爐火正旺！把武器交給我，敲出它的極限。',squad:'攻略者，編隊與情報都在這裡——活著攻下下一層。',argo:'喲，情報可是要收費的喔。',gate:'轉移門運作正常，選擇你要前往的樓層。'};
 export function npcHeadHtml(kind){const p=DIALOGUE_PORTRAITS[kind];if(!p)return '';
@@ -97,9 +97,22 @@ export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fi
 export function showPanel(html){S.paused=true;const o=document.getElementById('overlay');o.style.display='flex';
  const _pn=document.getElementById('panel');_pn.innerHTML=html;_pn.classList.toggle('storyCenter',html.includes('storyModal'));}
 export function closePanel(){if(S.player.dead)return;S.paused=false;document.getElementById('overlay').style.display='none';}
-export function shopStockHtml(cfg,after){let h='';for(const e of cfg.itemsForSale){const it=ITEM_CONFIG[e.itemId],locked=S.player.unlocked<e.unlockFloor,equipped=it.slot&&S.player.equip[it.slot]===e.itemId;
-  h+='<button data-buy="'+e.itemId+'"'+(equipped||locked?' disabled style="opacity:.5"':'')+'>'+itemIconHtml(e.itemId)+it.name+(equipped?'（已裝備）':locked?'（第 '+e.unlockFloor+' 層解鎖）':'')+' — '+it.price+' Col'+(it.atk?'（ATK '+it.atk+'）':'')+(it.def?'（DEF '+it.def+'）':'')+(S.player.bag[e.itemId]?' 持有 x'+S.player.bag[e.itemId]:'')+'</button>';}return h;}
-export function bindShopButtons(after){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy,after));
+export const _shopSel={};
+export function shopDetailHtml(cfg,id){const it=ITEM_CONFIG[id];if(!it)return '';
+ const e=cfg.itemsForSale.find(x=>x.itemId===id),locked=e&&S.player.unlocked<e.unlockFloor;
+ const equipped=it.slot&&S.player.equip[it.slot]===id,afford=S.player.col>=it.price;
+ const canBuy=!locked&&!equipped&&afford;
+ let h='<div class="shopDetail"><div class="shopDetailName">'+itemIconHtml(id)+'<b>'+it.name+'</b>'+(isUpgradeEquip(id)?' <span class="upArrow">⬆</span>':'')+'</div>';
+ h+='<p>'+itemDesc(id)+'</p><p>持有 x'+(S.player.bag[id]||0)+(equipped?'（已裝備）':'')+'／價格 '+it.price+' Col（持有 '+S.player.col+' Col）'+(locked?'／第 '+e.unlockFloor+' 層解鎖':'')+'</p>';
+ h+='<button data-confirm-buy="'+id+'"'+(canBuy?'':' disabled class="buyGrey"')+'>💰確認購買（'+it.price+' Col）'+(!afford?'（柯爾不足）':equipped?'（已裝備）':locked?'（未解鎖）':'')+'</button></div>';
+ return h;}
+export function shopStockHtml(cfg,after){let h='';const sel=_shopSel[cfg.shopId]&&cfg.itemsForSale.some(e=>e.itemId===_shopSel[cfg.shopId])?_shopSel[cfg.shopId]:cfg.itemsForSale[0].itemId;
+ _shopSel[cfg.shopId]=sel;
+ for(const e of cfg.itemsForSale){const it=ITEM_CONFIG[e.itemId],locked=S.player.unlocked<e.unlockFloor,equipped=it.slot&&S.player.equip[it.slot]===e.itemId;
+  h+='<button data-select="'+e.itemId+'" data-shop="'+cfg.shopId+'" class="'+(e.itemId===sel?'shopSel':'')+'"'+(locked?' style="opacity:.55"':'')+'>'+itemIconHtml(e.itemId)+it.name+(isUpgradeEquip(e.itemId)?' <span class="upArrow">⬆</span>':'')+(equipped?'（已裝備）':locked?'（第 '+e.unlockFloor+' 層解鎖）':'')+' — '+it.price+' Col'+(it.atk?'（ATK '+it.atk+'）':'')+(it.def?'（DEF '+it.def+'）':'')+(S.player.bag[e.itemId]?' 持有 x'+S.player.bag[e.itemId]:'')+'</button>';}
+ h+=shopDetailHtml(cfg,sel);return h;}
+export function bindShopButtons(after){document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{_shopSel[b.dataset.shop]=b.dataset.select;if(after)after();});
+ document.querySelectorAll('[data-confirm-buy]').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;buyItem(b.dataset.confirmBuy,after);});
  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell,after));
  document.querySelectorAll('[data-alchemy]').forEach(b=>b.onclick=()=>alchemy(+b.dataset.alchemy));
  document.querySelectorAll('[data-salvage]').forEach(b=>b.onclick=()=>salvageEquip(b.dataset.salvage));
@@ -115,7 +128,7 @@ export function openEquipShop(tab){tab=tab||'buy';const cfg=SHOP_CONFIG.EQUIP_SH
  h+='<button data-close="1">離開</button>';showPanel(h);bindShopButtons(()=>openEquipShop(tab));}
 export function openShop(){openItemShop('buy');}
 export function openGate(){let h='<h2>轉移門管理員 — 轉移門廣場</h2><p>選擇樓層（已解鎖至第 '+S.player.unlocked+' 層；1~10 層完整開放）</p>';
- for(let f=1;f<=CONFIG.MAX_FLOOR;f++){const rule=CONFIG.FLOOR_RULES[f],fc=FLOOR_CONFIG[f],locked=f>S.player.unlocked||!fc.playable;h+='<button data-floor="'+f+'" '+(locked?'disabled style="opacity:.4"':'')+'>第 '+f+' 層 '+fc.name+' — '+(rule==='SAFE'?'新手保護（零懲罰）':rule==='DROP_EQUIP'?'死亡掉一件裝備':'主控永久陣亡')+(f>S.player.unlocked?'（未解鎖）':'')+'</button>';}
+ for(let f=1;f<=CONFIG.MAX_FLOOR;f++){const rule=CONFIG.FLOOR_RULES[f],fc=FLOOR_CONFIG[f],locked=f>S.player.unlocked||!fc.playable;h+='<button data-floor="'+f+'" '+(locked?'disabled style="opacity:.4"':'')+'>第 '+f+' 層 '+fc.name+' — '+(rule==='SAFE'?'新手保護（零懲罰）':rule==='DROP_EQUIP'?'死亡掉一件裝備':'主控永久陣亡')+(f>S.player.unlocked?'（未解鎖）':'')+'<br><small>'+(argoUnlocked(f)?bossDropText(f):'領主情報：？？？情報未解鎖（找阿爾戈接情報委託）')+'</small></button>';}
  h+='<button data-close="1">取消</button>';showPanel(h);
  document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>{const f=+b.dataset.floor;closePanel();requestFloor(f);});
  document.querySelector('[data-close]').onclick=closePanel;}
@@ -126,8 +139,8 @@ export function requestFloor(f){if(!FLOOR_CONFIG[f]||f<1||f>CONFIG.MAX_FLOOR){S.
  enterScene('FIELD',f);return true;}
 export function confirmMeat(){if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){S.bannerColor=null;S.banner='沒有S級雜燴兔肉';S.bannerT=2;return;}showPanel('<h2>S級雜燴兔肉</h2><p>確定要直接食用（永久 HP+50）嗎？若想換取 2000 Col 請前往城鎮商店出售區出售</p><button id="eatMeat">確定食用</button><button id="cancelMeat">取消</button>');document.getElementById('eatMeat').onclick=()=>{if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){closePanel();return;}addItem('RAGOUT_RABBIT_MEAT',-1);S.player.permHp=Math.min(5000,(S.player.permHp||0)+50);S.player.hp=Math.min(maxHp(),S.player.hp+50);S.bannerColor=null;S.banner='食用S級雜燴兔肉：最大HP永久+50';S.bannerT=3;save(true);closePanel();};document.getElementById('cancelMeat').onclick=closePanel;}
 export function openBag(){let h='<h2>背包 / 裝備</h2><p>Lv'+S.player.level+' HP '+Math.ceil(S.player.hp)+'/'+maxHp()+' ATK '+playerAtk()+' DEF '+playerDef()+' 柯爾 '+S.player.col+'</p>';
- for(const slot of['WEAPON','ARMOR','ACCESSORY'])h+='<p>'+({WEAPON:'武器',ARMOR:'防具',ACCESSORY:'飾品'})[slot]+'：'+(S.player.equip[slot]?itemIconHtml(S.player.equip[slot])+ITEM_CONFIG[S.player.equip[slot]].name:'（無）')+'</p>';
- for(const id in S.player.bag){if(S.player.bag[id]>0){const it=ITEM_CONFIG[id];h+='<button data-eq="'+id+'">'+itemIconHtml(id)+it.name+' x'+S.player.bag[id]+(it.slot?'（點擊裝備'+(WEAPON_TYPE_OF[id]?' '+WEAPON_TYPES[WEAPON_TYPE_OF[id]].name:'')+'）':id==='RAGOUT_RABBIT_MEAT'?'（點擊食用：永久HP+50；或商店賣2000）':'')+'</button>';}}
+ for(const slot of['WEAPON','ARMOR','ACCESSORY']){const _eid=S.player.equip[slot];const _sig=_eid?activeSignatures().find(x=>x.itemId===_eid):null;h+='<p>'+({WEAPON:'武器',ARMOR:'防具',ACCESSORY:'飾品'})[slot]+'：'+(_eid?itemIconHtml(_eid)+ITEM_CONFIG[_eid].name+'（戰力 '+equipPower(_eid)+'）'+(_sig?' <span class="sigBadge">✨專屬技能已啟動【'+_sig.name+'】</span>':''):'（無）')+'</p>';}
+ for(const id in S.player.bag){if(S.player.bag[id]>0){const it=ITEM_CONFIG[id];h+='<button data-eq="'+id+'">'+itemIconHtml(id)+it.name+(isUpgradeEquip(id)?' <span class="upArrow">⬆</span>':'')+' x'+S.player.bag[id]+(it.slot?'（點擊裝備'+(WEAPON_TYPE_OF[id]?' '+WEAPON_TYPES[WEAPON_TYPE_OF[id]].name:'')+'）':id==='RAGOUT_RABBIT_MEAT'?'（點擊食用：永久HP+50；或商店賣2000）':'')+'</button>';}}
  h+='<p>快捷鍵：1 藥水／2 解毒水晶／3 轉移水晶（Boss房禁用）／C 配點／E 互動／B 背包</p><button data-close="1">關閉</button>';showPanel(h);
  document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const it=ITEM_CONFIG[b.dataset.eq];
   if(it.id==='POTION_HP_SMALL'){closePanel();usePotion();return;}
@@ -140,7 +153,7 @@ export function openBag(){let h='<h2>背包 / 裝備</h2><p>Lv'+S.player.level+'
   if(it.slot){addItem(it.id,-1);const old=S.player.equip[it.slot];if(old)addItem(old,1);S.player.equip[it.slot]=it.id;S.player.hp=Math.min(S.player.hp,maxHp());tutorialOnEquip();save(true);openBag();}});
  document.querySelector('[data-close]').onclick=closePanel;}
 export function openStats(){const st=S.player.stats,cs=getComputedStats();
- let h='<h2>四維素質（自由點 '+(S.player.freePoints||0)+'）</h2><p>攻擊 '+cs.atk+' 防禦 '+cs.def+' HP上限 '+cs.maxHp+' 暴擊 '+Math.round(cs.crit*100)+'% 跑速 '+cs.moveSpeed.toFixed(2)+' 硬直 '+cs.recovery.toFixed(2)+'s</p>';
+ let h='<h2>四維素質（自由點 '+(S.player.freePoints||0)+'）</h2>'+activeSignatures().map(x=>'<p><span class="sigBadge">✨專屬技能已啟動【'+x.name+'】</span> '+x.charName+'：'+x.desc+'</p>').join('')+'<p>攻擊 '+cs.atk+' 防禦 '+cs.def+' HP上限 '+cs.maxHp+' 暴擊 '+Math.round(cs.crit*100)+'% 跑速 '+cs.moveSpeed.toFixed(2)+' 硬直 '+cs.recovery.toFixed(2)+'s</p>';
  for(const k of['str','agi','vit','dex'])h+='<button data-stat="'+k+'">'+({str:'STR 力量（+2攻）',agi:'AGI 敏捷（+1.5%暴擊/跑速）',vit:'VIT 體力（+20HP/+1防）',dex:'DEX 靈巧（-0.02s硬直）'})[k]+'：'+st[k]+' ＋</button>';
  h+='<p>配點不可逆（可洗點重置）；DEX23達硬直下限、AGI暴擊/跑速有上限，封頂後再點無收益。</p><button id="respec">洗點（500柯爾，退回全部點數）</button><button data-close="1">關閉（C）</button>';showPanel(h);
  document.getElementById('respec').onclick=()=>{if(S.player.col<500){S.bannerColor=null;S.banner='柯爾不足';S.bannerT=2;return;}S.player.col-=500;S.player.freePoints=(S.player.freePoints||0)+st.str+st.agi+st.vit+st.dex;S.player.stats={str:0,agi:0,vit:0,dex:0};S.player.hp=Math.min(S.player.hp,maxHp());save(true);openStats();};

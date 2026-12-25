@@ -1,11 +1,12 @@
-// === SAO-RPG | Version: Build 5-5 | File: data.js ===
+// === SAO-RPG | Version: Build 5-6 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v5.5.0',build:'Build 5-5',label:'Build 5-5',changelog:[
+export const VERSION_INFO={version:'v5.6.0',build:'Build 5-6',label:'Build 5-6',changelog:[
+  {build:'Build 5-6',note:'7-10：阿爾戈情報委託鏈（每層2~3階段：奇數層野外5+素材2+迷宮菁英1、偶數層野外5+迷宮菁英1，完成免費解鎖領主弱點/狂暴/精準掉率，未解鎖顯示？？？，300Col付費捷徑保留，阿爾戈第1層城鎮即出現，GM全破全解鎖）；升級與回城雙人100%回滿+解異常+解力竭（綠色治療光效+治療音）；商店兩段購買（點選高亮+詳情框+確認購買，錢不足灰鎖、防連點）；背包更強裝備亮綠⬆；6組專屬共鳴SIGNATURE_GEAR（逐暗者/聖潔細劍/雙手巨斧/精靈秘劍/妖刀．雷光/守護護符，新增5道具）與金色專屬徽章；領主掉率專屬65~75%/稀有材料85%/S級裝備35%（首通保底、重打擲機率，情報窗與傳送門預覽列精準%）；道具/商店重複審計無重複；120章/Q0/SWITCH/存檔相容（新增argoQuests/argoUnlockedFloors舊存檔預設）'},
   {build:'Build 5-5',note:'7-9：JS模組平鋪至根目錄（main/data/data_f6_10/engine/gameplay/ui與index.html、style.css同層，import全改同層./，assets/圖片路徑不變，方便GitHub覆蓋更新）；修復LINK START登入畫面全黑（遮罩調亮0.18/0.48、底色改深藍，浮游城背景清晰可見）；120章/Q0/SWITCH/數值/存檔相容'},
   {build:'Build 5-4',note:'7-8：道具圖示補齊8張（攻擊藥水/雜燴兔肉/精鋼礦/秘銀結晶/保護石/一般復活水晶/高級復活水晶/聖潔細劍，白底合輯去背連通元件裁切64x64透明WebP q82，奇跡復活水晶共用一般復活水晶圖示）掛載ITEM_ICONS，背包/商店/鐵匠鋪自動顯示、快捷欄4兔肉補圖示；LINK START開局背景換浮游城風景圖（1280x720 WebP，80KB內）＋深藍放射遮罩，beam過場動畫不變；120章/Q0/SWITCH/數值/存檔相容'},
   {build:'Build 5-2',note:'7-7：閃光細劍使移回第2層迷宮中繼房解鎖（清怪對話＋討伐2層領主）、領主等級門檻 reqLevel=floor*4-2（F8 Lv30，GM無敵可繞）、雙階級復活水晶（一般10000死亡當下彈窗滿血復活/高級200000城鎮編隊事後復活，奇跡水晶自動50%保留優先）＋7層以上出城警告、馴龍使互動距離2.2格與迷宮寶箱持久修復、第4層水域不可行走（橋/岸通行、Switch不入水）、迷宮地板#1B1F28牆壁#6E7A94白高光；120章/Q0/SWITCH/舊存檔相容'},
@@ -145,7 +146,8 @@ export const ITEM_CONFIG={
  WPN_HOLY_RAPIER:{id:'WPN_HOLY_RAPIER',name:'聖潔細劍',slot:'WEAPON',atk:88,price:20000},WPN_YOKAI_KATANA:{id:'WPN_YOKAI_KATANA',name:'妖刀．櫻吹雪',slot:'WEAPON',atk:96,price:26000},
  ARMOR_SAKURA_HAORI:{id:'ARMOR_SAKURA_HAORI',name:'櫻花羽織',slot:'ARMOR',hpBonus:320,def:22,price:15000},
  MAT_GEAR:{id:'MAT_GEAR',name:'機關齒輪',price:320},MAT_SCORPION_TAIL:{id:'MAT_SCORPION_TAIL',name:'毒蠍尾針',price:420},MAT_FROST_FANG:{id:'MAT_FROST_FANG',name:'冰霜狼牙',price:520},MAT_ELF_ESSENCE:{id:'MAT_ELF_ESSENCE',name:'精靈精華',price:680},MAT_SAKURA_PETAL:{id:'MAT_SAKURA_PETAL',name:'櫻花花瓣',price:850},
- ACC_GEAR_CORE:{id:'ACC_GEAR_CORE',name:'機關核心',slot:'ACCESSORY',str:30,price:9000},ACC_LION_FANG:{id:'ACC_LION_FANG',name:'獅子王獠牙',slot:'ACCESSORY',str:38,price:12000},ACC_FROST_CROWN:{id:'ACC_FROST_CROWN',name:'寒冰王冠',slot:'ACCESSORY',str:46,price:16000},ACC_ELF_TWIN_BADGE:{id:'ACC_ELF_TWIN_BADGE',name:'雙子精靈徽章',slot:'ACCESSORY',str:56,price:22000},ACC_SAKURA_CREST:{id:'ACC_SAKURA_CREST',name:'櫻花家紋',slot:'ACCESSORY',str:70,price:40000}};
+ ACC_GEAR_CORE:{id:'ACC_GEAR_CORE',name:'機關核心',slot:'ACCESSORY',str:30,price:9000},ACC_LION_FANG:{id:'ACC_LION_FANG',name:'獅子王獠牙',slot:'ACCESSORY',str:38,price:12000},ACC_FROST_CROWN:{id:'ACC_FROST_CROWN',name:'寒冰王冠',slot:'ACCESSORY',str:46,price:16000},ACC_ELF_TWIN_BADGE:{id:'ACC_ELF_TWIN_BADGE',name:'雙子精靈徽章',slot:'ACCESSORY',str:56,price:22000},ACC_SAKURA_CREST:{id:'ACC_SAKURA_CREST',name:'櫻花家紋',slot:'ACCESSORY',str:70,price:40000},
+ WPN_ELUCIDATOR:{id:'WPN_ELUCIDATOR',name:'逐暗者',slot:'WEAPON',atk:72,price:12000},WPN_ELF_SECRET_SWORD:{id:'WPN_ELF_SECRET_SWORD',name:'精靈秘劍',slot:'WEAPON',atk:78,price:16000},WPN_RAIKO_KATANA:{id:'WPN_RAIKO_KATANA',name:'妖刀．雷光',slot:'WEAPON',atk:92,price:24000},WPN_TITAN_GREATAXE:{id:'WPN_TITAN_GREATAXE',name:'雙手巨斧',slot:'WEAPON',atk:84,price:18000},ACC_PINA_AMULET:{id:'ACC_PINA_AMULET',name:'守護護符',slot:'ACCESSORY',str:12,price:9000}};
 export const UPGRADE_CONFIG={maxLevel:10,holyMaxLevel:15,holyWeaponId:'WPN_HOLY_RAPIER',atkPerLevelPct:0.08,tiers:[{minLv:1,maxLv:3,successRate:1,colCost:150,reqMat:'BOAR_TUSK',matCount:2},{minLv:4,maxLv:7,successRate:0.65,colCost:500,reqMat:'ORE_STEEL',matCount:2},{minLv:8,maxLv:10,successRate:0.50,colCost:800,reqMat:'ORE_MITHRIL',matCount:2,noDowngrade:true},{minLv:11,maxLv:15,successRate:0.40,colCost:1200,reqMat:'ORE_MITHRIL',matCount:3,noDowngrade:true}]};
 export const VFX_CONFIG={SKILL_VFX:{
  SKILL_SONIC_LEAP:{chargeColor:'#00E5FF',trailColor:'#00B0FF',coreColor:'#FFFFFF',particleCount:18,hitstopSec:0.04,shakeIntensity:6},
@@ -177,7 +179,7 @@ export const WEAPON_TYPES={
  AXE:{name:'雙手大斧',atkCd:0.55,normalCoef:1.25,range:2.1,angle:Math.PI/2,critBonus:0,knockback:0.8,
   skill1:{name:'旋風斬',windup:0.3,dashTime:0.35,speed:5,mult:2.2,cd:3,aoe:true},
   skill2:{name:'大地裂斬',hits:1,mult:3.0,range:2.8,angle:Math.PI,cd:8,stun:0.8}}};
-export const WEAPON_TYPE_OF={WPN_TRAINING_SWORD:'SWORD',WPN_STEEL_SWORD:'SWORD',WPN_DARK_REPULSER_PROTO:'SWORD',WPN_KNIGHT_RAPIER:'RAPIER',WPN_HEAVY_BATTLEAXE:'AXE',WPN_HOLY_RAPIER:'RAPIER',WPN_YOKAI_KATANA:'KATANA'};
+export const WEAPON_TYPE_OF={WPN_TRAINING_SWORD:'SWORD',WPN_STEEL_SWORD:'SWORD',WPN_DARK_REPULSER_PROTO:'SWORD',WPN_KNIGHT_RAPIER:'RAPIER',WPN_HEAVY_BATTLEAXE:'AXE',WPN_HOLY_RAPIER:'RAPIER',WPN_YOKAI_KATANA:'KATANA',WPN_ELUCIDATOR:'SWORD',WPN_ELF_SECRET_SWORD:'SWORD',WPN_RAIKO_KATANA:'KATANA',WPN_TITAN_GREATAXE:'AXE'};
 export const LOOT_TABLES={};
 for(const k in MONSTER_CONFIG)LOOT_TABLES[k]=MONSTER_CONFIG[k].lootTable||[];
 export const RABBIT_CFG={id:'RAGOUT_RABBIT',name:'雜燴兔',color:'#f2f2f2',svda:{str:1,vit:1,dex:20,agi:30},stats:{maxHp:30,moveSpeed:3.36,exp:100,colMin:0,colMax:0},aiRanges:{aggroRadius:6,roamRadius:2,leashRadius:99},skills:[],lootTable:[{itemId:'RAGOUT_RABBIT_MEAT',chance:1,min:1,max:1},{itemId:'ORE_STEEL',chance:1,min:2,max:3}]};
@@ -198,7 +200,31 @@ export const SHOP_CONFIG={
  EQUIP_SHOP:{shopId:'EQUIP_SHOP',name:'前線武具交易所',npc:'武具商．巴爾特',itemsForSale:[{itemId:'ARMOR_CLOTH_TUNIC',unlockFloor:1},{itemId:'WPN_STEEL_SWORD',unlockFloor:1},{itemId:'ACC_POWER_RING_1',unlockFloor:1},{itemId:'ACC_WIND_BOOTS',unlockFloor:2},{itemId:'PROTECT_STONE',unlockFloor:2}]},
  BLACKSMITH:{shopId:'BLACKSMITH',name:'大師鍛造工坊',npc:'鍛造師．克勞德',features:['UPGRADE_WEAPON','SALVAGE_EQUIP'],
   salvageYield:{FLOOR_1_EQUIP:{matId:'BOAR_TUSK',count:2},FLOOR_2_EQUIP:{matId:'ORE_STEEL',count:2},FLOOR_3_EQUIP:{matId:'ORE_MITHRIL',count:2},FLOOR_4_EQUIP:{matId:'ORE_MITHRIL',count:3},FLOOR_5_EQUIP:{matId:'ORE_MITHRIL',count:4},FLOOR_6_EQUIP:{matId:'ORE_MITHRIL',count:5},FLOOR_7_EQUIP:{matId:'ORE_MITHRIL',count:6},FLOOR_8_EQUIP:{matId:'ORE_MITHRIL',count:7},FLOOR_9_EQUIP:{matId:'ORE_MITHRIL',count:8},FLOOR_10_EQUIP:{matId:'ORE_MITHRIL',count:10}}}};
-export const EQUIP_FLOOR={WPN_STEEL_SWORD:1,ARMOR_CLOTH_TUNIC:1,ARMOR_BOAR_LEATHER:1,ACC_POWER_RING_1:1,WPN_KNIGHT_RAPIER:2,WPN_HEAVY_BATTLEAXE:2,ACC_WIND_BOOTS:2,WPN_DARK_REPULSER_PROTO:3,ARMOR_COAT_OF_MIDNIGHT:3,ACC_BERSERKER_CHARM:3,ACC_SHADOW_EMBLEM:3,ACC_PROOF_OF_BEATER:3,ACC_SEA_PEARL:4,ACC_VOID_EMBLEM:5,ACC_GEAR_CORE:6,ACC_LION_FANG:7,ACC_FROST_CROWN:8,ACC_ELF_TWIN_BADGE:9,WPN_HOLY_RAPIER:9,ACC_SAKURA_CREST:10,WPN_YOKAI_KATANA:10,ARMOR_SAKURA_HAORI:10};
+export const EQUIP_FLOOR={WPN_STEEL_SWORD:1,ARMOR_CLOTH_TUNIC:1,ARMOR_BOAR_LEATHER:1,ACC_POWER_RING_1:1,WPN_KNIGHT_RAPIER:2,WPN_HEAVY_BATTLEAXE:2,ACC_WIND_BOOTS:2,WPN_DARK_REPULSER_PROTO:3,ARMOR_COAT_OF_MIDNIGHT:3,ACC_BERSERKER_CHARM:3,ACC_SHADOW_EMBLEM:3,ACC_PROOF_OF_BEATER:3,ACC_SEA_PEARL:4,ACC_VOID_EMBLEM:5,ACC_GEAR_CORE:6,ACC_LION_FANG:7,ACC_FROST_CROWN:8,ACC_ELF_TWIN_BADGE:9,WPN_HOLY_RAPIER:9,ACC_SAKURA_CREST:10,WPN_YOKAI_KATANA:10,ARMOR_SAKURA_HAORI:10,WPN_ELUCIDATOR:5,WPN_TITAN_GREATAXE:6,ACC_PINA_AMULET:8,WPN_ELF_SECRET_SWORD:9,WPN_RAIKO_KATANA:10};
+
+// 7-10（Build 5-6）專屬共鳴：角色裝備指定裝備時啟動（主控看 equip、搭檔看 charStates 各自裝備欄）；艾基爾 AGIL_AXE 與原創新手 NOVICE 無專屬。
+export const SIGNATURE_GEAR={
+ BLACK_SWORDSMAN:{itemId:'WPN_ELUCIDATOR',slot:'WEAPON',name:'二刀流共鳴',desc:'劍技傷害+25%、奧義+2段'},
+ FLASH_RAPIER:{itemId:'WPN_HOLY_RAPIER',slot:'WEAPON',name:'閃光流星',desc:'暴擊率+20%、閃避留下傷害光影（附近敵人受30%攻擊傷害）'},
+ HEAVY_AXE:{itemId:'WPN_TITAN_GREATAXE',slot:'WEAPON',name:'大地粉碎',desc:'普攻30%機率範圍震波（50%攻擊傷害）、防禦+20%'},
+ DARK_ELF_KNIGHT:{itemId:'WPN_ELF_SECRET_SWORD',slot:'WEAPON',name:'暗黑精靈加護',desc:'全屬性+15%（攻擊/防禦/HP上限/暴擊/跑速）'},
+ KLEIN_KATANA:{itemId:'WPN_RAIKO_KATANA',slot:'WEAPON',name:'極速居合',desc:'Switch進場首擊必定暴擊2.5倍'},
+ SILICA_TAMER:{itemId:'ACC_PINA_AMULET',slot:'ACCESSORY',name:'畢娜的祝福',desc:'Switch治療翻倍、戰鬥中每5秒回復2% HP'}};
+// 7-10 領主掉率：專屬武器/防具每層精準65~75%、稀有材料85%、S級稀有裝備35%；首通保底全給，重打才擲機率。
+export const BOSS_DROPS={
+ 1:{signature:{itemId:'ARMOR_COAT_OF_MIDNIGHT',chance:0.65},rareMat:{itemId:'ORE_IRON',chance:0.85,count:2},sGear:{itemId:'ARMOR_BOAR_LEATHER',chance:0.35}},
+ 2:{signature:{itemId:'ACC_BERSERKER_CHARM',chance:0.68},rareMat:{itemId:'ORE_STEEL',chance:0.85,count:2},sGear:{itemId:'WPN_KNIGHT_RAPIER',chance:0.35}},
+ 3:{signature:{itemId:'WPN_DARK_REPULSER_PROTO',chance:0.70},rareMat:{itemId:'ORE_MITHRIL',chance:0.85,count:2},sGear:{itemId:'ACC_SHADOW_EMBLEM',chance:0.35}},
+ 4:{signature:{itemId:'ACC_SEA_PEARL',chance:0.66},rareMat:{itemId:'MAT_MERMAN_SCALE',chance:0.85,count:2},sGear:{itemId:'WPN_DARK_REPULSER_PROTO',chance:0.35}},
+ 5:{signature:{itemId:'WPN_ELUCIDATOR',chance:0.72},rareMat:{itemId:'MAT_ECTOPLASM',chance:0.85,count:2},sGear:{itemId:'ACC_VOID_EMBLEM',chance:0.35}},
+ 6:{signature:{itemId:'WPN_TITAN_GREATAXE',chance:0.70},rareMat:{itemId:'MAT_GEAR',chance:0.85,count:2},sGear:{itemId:'ACC_GEAR_CORE',chance:0.35}},
+ 7:{signature:{itemId:'ACC_LION_FANG',chance:0.68},rareMat:{itemId:'MAT_SCORPION_TAIL',chance:0.85,count:2},sGear:{itemId:'ARMOR_SAKURA_HAORI',chance:0.35}},
+ 8:{signature:{itemId:'ACC_PINA_AMULET',chance:0.75},rareMat:{itemId:'MAT_FROST_FANG',chance:0.85,count:2},sGear:{itemId:'ACC_FROST_CROWN',chance:0.35}},
+ 9:{signature:{itemId:'WPN_ELF_SECRET_SWORD',chance:0.73},rareMat:{itemId:'MAT_ELF_ESSENCE',chance:0.85,count:2},sGear:{itemId:'WPN_HOLY_RAPIER',chance:0.35}},
+ 10:{signature:{itemId:'WPN_RAIKO_KATANA',chance:0.65},rareMat:{itemId:'MAT_SAKURA_PETAL',chance:0.85,count:2},sGear:{itemId:'ACC_SAKURA_CREST',chance:0.35}}};
+// 7-10 阿爾戈情報委託：奇數層3階段（野外小怪5→指定素材持有2→迷宮菁英1），偶數層2階段（野外小怪5→迷宮菁英1）。
+export const ARGO_QUEST_CONFIG={price:300,fieldKills:5,collectCount:2,eliteKills:1,
+ materialByFloor:{1:'BOAR_TUSK',2:'VENOM_SAC',3:'ORE_MITHRIL',4:'MAT_MERMAN_SCALE',5:'MAT_ECTOPLASM',6:'MAT_GEAR',7:'MAT_SCORPION_TAIL',8:'MAT_FROST_FANG',9:'MAT_ELF_ESSENCE',10:'MAT_SAKURA_PETAL'}};
 // 補丁九：[8-8] 全場景 NPC 配置（位置/台詞以 [8-8] 檔為準；互動鍵以使用者訊息為準用 E）
 export const NPC_CONFIG={TOWN_NPCS:[
  {id:'NPC_ITEM_MERCHANT',name:'道具商．希爾薇',role:'SHOP_ITEM',kind:'shopItem',gridPos:{x:4,y:3},indicatorColor:'#00E676',greeting:'歡迎來到補給站！進迷宮前別忘了帶上幾顆「轉移水晶」保命喔。'},
@@ -206,7 +232,7 @@ export const NPC_CONFIG={TOWN_NPCS:[
  {id:'NPC_BLACKSMITH',name:'鍛造師．克勞德',role:'BLACKSMITH',kind:'forge',gridPos:{x:13,y:3.5},indicatorColor:'#FF9100',greeting:'只要有礦石跟 Col，我就能幫你把武器敲上 +10！聖潔細劍更能敲上 +15。超過 +4 記得帶保護石。'},
  {id:'NPC_SQUAD_OFFICER',name:'攻略組情報官',role:'SQUAD_MENU',kind:'squad',gridPos:{x:3,y:7.5},indicatorColor:'#E040FB',greeting:'單打獨鬥在艾恩葛朗特是活不下去的，在這裡編制你的雙人小隊與 Switch 搭檔吧！'},
  {id:'NPC_TELEPORT_GATE',name:'轉移門管理員',role:'FLOOR_TELEPORT',kind:'gate',gridPos:{x:11.5,y:9.5},indicatorColor:'#00E5FF',greeting:'請選擇要傳送的樓層。注意：第 3~6 層死亡掉裝、第 7 層起永久陣亡！'},
- {id:'NPC_ARGO',name:'情報販子．阿爾戈',role:'BOSS_INTEL',kind:'argo',gridPos:{x:13.5,y:7},indicatorColor:'#FFD76A',requiresBossClear:1,greeting:'喲，攻略者。300 Col，下一層領主的弱點與狂暴血量情報，童叟無欺。'}],
+ {id:'NPC_ARGO',name:'情報販子．阿爾戈',role:'BOSS_INTEL',kind:'argo',gridPos:{x:13.5,y:7},indicatorColor:'#FFD76A',greeting:'喲，攻略者。接我的情報委託免費解鎖本層領主情報，或300 Col直接買，童叟無欺。'}],
  EVENT_NPCS:{
   STORY_UNLOCK_RAPIER:{id:'STORY_UNLOCK_RAPIER',name:'受困的閃光細劍使',floor:2,zone:'DUNGEON_MID_ROOM',triggerOnce:true,dialogue:['「呼……謝謝你幫忙引開那些蜥蜴人！討伐第 2 層領主之後，我就正式與你組隊。」','「如果不介意的話，接下來請讓我與你組隊一起攻略吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'FLASH_RAPIER'}},
   STORY_UNLOCK_AXE:{id:'STORY_UNLOCK_AXE',name:'孤軍奮戰的巨斧戰士',floor:3,zone:'FIELD_DEEP',triggerOnce:true,dialogue:['「哈哈！好身手！這層的暗影刺客速度快得要命，差點就交代在這裡了。」','「前面交給我來扛怪，你儘管在背後輸出吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'HEAVY_AXE'}},
@@ -296,7 +322,7 @@ export const ASSET_CONFIG={
   10:{src:'./assets/bosses/boss_f10.webp',scale:1.0,offsetY:0,flipDefault:false}},
  MOBS:{SLIME:'mob_slime',BOAR:'mob_boar',SENTINEL:'mob_sentinel',WASP:'mob_wasp',LIZARDMAN:'mob_lizard',GOLEM:'mob_golem',ASSASSIN:'mob_assassin',FALLEN_KNIGHT:'mob_knight',RAGOUT_RABBIT:'rare_rabbit',MIMIC_CHEST:'rare_mimic',GOLDEN_LIZARD:'rare_lizard'},
  PROPS:{chest_closed:'./assets/props/chest_closed.webp',chest_open:'./assets/props/chest_open.webp',death_marker:'./assets/props/death_marker.webp'},
- ITEM_ICONS:{WPN_TRAINING_SWORD:'icon_wpn_training',WPN_STEEL_SWORD:'icon_wpn_steel',WPN_DARK_REPULSER_PROTO:'icon_wpn_dark',WPN_KNIGHT_RAPIER:'icon_wpn_rapier',WPN_HEAVY_BATTLEAXE:'icon_wpn_axe',ARMOR_CLOTH_TUNIC:'icon_armor',ARMOR_BOAR_LEATHER:'icon_armor',ARMOR_COAT_OF_MIDNIGHT:'icon_armor',ARMOR_SAKURA_HAORI:'icon_armor',ACC_POWER_RING_1:'icon_ring',ACC_WIND_BOOTS:'icon_boots',ACC_BERSERKER_CHARM:'icon_charm',POTION_HP_SMALL:'icon_potion_hp',CRYSTAL_ANTIDOTE:'icon_crystal_anti',CRYSTAL_TELEPORT:'icon_crystal_tp',POTION_ATK_BUFF:'icon_potion_atk',RAGOUT_RABBIT_MEAT:'icon_rabbit_meat',ORE_STEEL:'icon_ore_steel',ORE_MITHRIL:'icon_ore_mithril',PROTECT_STONE:'icon_protect_stone',REVIVE_CRYSTAL_NORMAL:'icon_revive_crystal',REVIVE_CRYSTAL:'icon_revive_crystal',REVIVE_CRYSTAL_ADVANCED:'icon_revive_high',WPN_HOLY_RAPIER:'icon_holy_rapier'},
+ ITEM_ICONS:{WPN_TRAINING_SWORD:'icon_wpn_training',WPN_STEEL_SWORD:'icon_wpn_steel',WPN_DARK_REPULSER_PROTO:'icon_wpn_dark',WPN_KNIGHT_RAPIER:'icon_wpn_rapier',WPN_HEAVY_BATTLEAXE:'icon_wpn_axe',ARMOR_CLOTH_TUNIC:'icon_armor',ARMOR_BOAR_LEATHER:'icon_armor',ARMOR_COAT_OF_MIDNIGHT:'icon_armor',ARMOR_SAKURA_HAORI:'icon_armor',ACC_POWER_RING_1:'icon_ring',ACC_WIND_BOOTS:'icon_boots',ACC_BERSERKER_CHARM:'icon_charm',POTION_HP_SMALL:'icon_potion_hp',CRYSTAL_ANTIDOTE:'icon_crystal_anti',CRYSTAL_TELEPORT:'icon_crystal_tp',POTION_ATK_BUFF:'icon_potion_atk',RAGOUT_RABBIT_MEAT:'icon_rabbit_meat',ORE_STEEL:'icon_ore_steel',ORE_MITHRIL:'icon_ore_mithril',PROTECT_STONE:'icon_protect_stone',REVIVE_CRYSTAL_NORMAL:'icon_revive_crystal',REVIVE_CRYSTAL:'icon_revive_crystal',REVIVE_CRYSTAL_ADVANCED:'icon_revive_high',WPN_HOLY_RAPIER:'icon_holy_rapier',WPN_ELUCIDATOR:'icon_wpn_dark',WPN_ELF_SECRET_SWORD:'icon_wpn_steel',WPN_RAIKO_KATANA:'icon_wpn_dark',WPN_TITAN_GREATAXE:'icon_wpn_axe',ACC_PINA_AMULET:'icon_charm'},
  landmarkLayout:{
   1:{scene:'TOWN',x:9,y:10,width:160,scale:1,collisionR:0.8,name:'城鎮中央轉移門',geometryKind:'portal'},
   2:{scene:'FIELD',x:12,y:12,width:160,scale:0.925,collisionR:0.8,name:'峽谷雙斧圖騰柱',geometryKind:'canyonTotem'},
