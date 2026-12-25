@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-2 | File: engine.js ===
+// === SAO-RPG | Version: Build 6-3 | File: engine.js ===
 // engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
 export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,showSpriteBaseline:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
@@ -157,7 +157,7 @@ export function drawWeaponShape(x,y,ang,kind,color,scale,glow){ctx.save();if(glo
  ctx.restore();}
 
 // ===== 6-9（Build 3-8）角色/領主精靈貼圖非阻塞預載、錨點校正與容錯 =====
-// 角色池 8 位中 AGIL_AXE 未供圖（維持幾何）；實際 ID KLEIN_KATANA/SILICA_TAMER 對應使用者命名 RED_SAMURAI/BEAST_TAMER。
+// 8-3：CHARACTER_ROSTER 9 位與 ASSET_CONFIG.CHARS 逐一對應；AGIL_AXE 共用 char_axe（HEAVY_AXE 圖）、KLEIN_KATANA/SILICA_TAMER 直達 char_samurai/char_tamer（RED_SAMURAI/BEAST_TAMER 別名保留供對話立繪）。
 export const CHAR_SPRITE_ALIAS={KLEIN_KATANA:'RED_SAMURAI',SILICA_TAMER:'BEAST_TAMER'};
 export function charSpriteKey(id){return CHAR_SPRITE_ALIAS[id]||id;}
 export function charSpriteConfig(id){return ASSET_CONFIG.CHARS[charSpriteKey(id)]||null;}
@@ -285,7 +285,7 @@ export function drawNpcProp(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam
  const sp=npcSpriteFor(p);
  if(sp&&sp.img&&sp.cfg){const rect=npcDrawRect(p,sp.cfg,cx,cy);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,17,8.5,0,0,7);ctx.fill();
-  const bob=Math.sin(S.time*2.4+(p.x+p.y)*1.7)*1.2;rect.y+=bob;rect.anchorY+=bob;
+  const bob=p.kind==='argo'?0:Math.sin(S.time*2.4+(p.x+p.y)*1.7)*1.2;rect.y+=bob;rect.anchorY+=bob; // 8-3 阿爾戈鞋底對齊影子不浮動（scale 1.0）
   drawSpriteImage(sp.img,rect,false);drawSpriteBaseline(rect);
   if(p.label){ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,rect.y-6);ctx.textAlign='left';}
   return{mode:'image',source:sp.source,rect};}
@@ -296,6 +296,59 @@ export function drawNpcProp(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam
    return{mode:'image',source:'prop'};}}
  drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
  return{mode:'geometry',source:sp?sp.source:null};}
+
+// ===== 8-3（Build 6-3）地上掉落美化：地面擴散光圈＋漂浮寶石/道具小圖示（移除白色倒T光柱）=====
+export const DROP_PARTICLE_MAX=8; // 每掉落粒子上限（效能）
+export function dropStyleOf(itemId){const it=ITEM_CONFIG[itemId]||{};
+ if(it.slot)return{kind:'equip',core:'#ffd76a',glow:'255,183,47',label:'裝備金光'};
+ if(/^(MAT_|ORE_)/.test(itemId)||['SLIME_GEL','BOAR_TUSK','VENOM_SAC','PROTECT_STONE'].includes(itemId))return{kind:'material',core:'#4dd0e1',glow:'0,191,255',label:'材料電光藍'};
+ return{kind:'consumable',core:'#ffcc80',glow:'255,167,38',label:'消耗品暖黃'};} // 無金幣道具，消耗品以暖黃（金幣色）呈現
+const _dropIconCache={};
+export function dropIconImage(itemId){const name=(ASSET_CONFIG.ITEM_ICONS||{})[itemId];if(!name)return null;
+ if(!(itemId in _dropIconCache)){const img=new Image();img.src='./assets/items/'+name+'.webp';_dropIconCache[itemId]=img;}
+ const img=_dropIconCache[itemId];return(img.complete&&img.naturalWidth>0)?img:null;}
+export function drawGroundDrop(d,cx,cy){const st=dropStyleOf(d.itemId);
+ const pd=S.player?Math.hypot(S.player.x-d.x,S.player.y-d.y):99,near=pd<2.6;
+ const speed=near?7:2.6,pulse=0.5+0.5*Math.sin(S.time*speed+(d.x*3.1+d.y*1.7));
+ const R=near?30+pulse*7:24+pulse*4;
+ ctx.save();
+ // 地面擴散光圈（radialGradient，橢圓壓扁貼地）
+ ctx.translate(cx,cy);ctx.scale(1,0.5);
+ const g=ctx.createRadialGradient(0,0,2,0,0,R);
+ g.addColorStop(0,'rgba('+st.glow+','+(0.55+0.3*pulse)+')');
+ g.addColorStop(0.55,'rgba('+st.glow+',0.28)');g.addColorStop(1,'rgba('+st.glow+',0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+ ctx.strokeStyle='rgba('+st.glow+','+(0.5+0.45*pulse)+')';ctx.lineWidth=near?2.6:1.8;
+ ctx.beginPath();ctx.arc(0,0,R*0.62,0,7);ctx.stroke();
+ ctx.restore();
+ // 上升粒子（確定性偽隨機、每掉落上限 DROP_PARTICLE_MAX，掉落過多自動減量）
+ const nP=S.groundDrops.length>30?3:DROP_PARTICLE_MAX;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<nP;i++){const ph=((S.time*(near?0.9:0.45)+i/nP+((d.x*7+d.y*13)%1))%1);
+  const px=cx+Math.sin(i*2.4+d.x)*13*(1-ph*0.4),py=cy-4-ph*34;
+  ctx.globalAlpha=(1-ph)*(near?0.95:0.6);ctx.fillStyle=st.core;
+  ctx.beginPath();ctx.arc(px,py,near?2.4:1.8,0,7);ctx.fill();}
+ ctx.restore();
+ // 漂浮寶石/道具小圖示
+ const bobY=Math.sin(S.time*(near?5.2:2.8)+(d.x+d.y)*2)*3.2,iy=cy-20+bobY;
+ ctx.save();ctx.shadowBlur=near?20:13;ctx.shadowColor=st.core;
+ const icon=dropIconImage(d.itemId);
+ if(icon){ctx.drawImage(icon,cx-15,iy-15,30,30);}
+ else{ // 幾何寶石 fallback
+  ctx.fillStyle=st.core;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(cx,iy-13);ctx.lineTo(cx+9,iy-2);ctx.lineTo(cx,iy+13);ctx.lineTo(cx-9,iy-2);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(cx,iy-13);ctx.lineTo(cx+4.5,iy-2);ctx.lineTo(cx-4.5,iy-2);ctx.closePath();ctx.fill();}
+ ctx.restore();
+ if(near){ // 靠近加速閃爍＋E 拾取提示（磁吸自動拾取不變，E 亦可實際拾取）
+  ctx.save();ctx.globalAlpha=0.55+0.45*Math.abs(Math.sin(S.time*7));
+  ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  const label='E 拾取 '+(ITEM_CONFIG[d.itemId]?ITEM_CONFIG[d.itemId].name:d.itemId)+(d.n>1?' x'+d.n:'');
+  const tw=ctx.measureText(label).width+16;
+  ctx.fillStyle='rgba(6,18,36,.85)';ctx.strokeStyle=st.core;ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.roundRect(cx-tw/2,iy-42,tw,20,9);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(label,cx,iy-28);ctx.restore();ctx.textAlign='left';}
+ return{kind:st.kind,near,pulse};}
+
 export const EXIT_PARTICLE_MAX=36;
 export function drawExitPortal(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
  ctx.save();
@@ -646,9 +699,7 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
      if(S.player.scene==='TOWN'||S.player.scene==='FIELD'){ctx.save();ctx.globalAlpha=S.player.floor>=4&&S.player.scene==='FIELD'?0.85:0.42;drawTile(x+.5,y+.5,zn.color);ctx.restore();}
      if(S.player.scene==='FIELD')drawThemeTileDetail(x,y,zn.zone);}}}
  const drawables=[];
- for(const d of S.groundDrops)if(d.scene===S.player.scene&&d.floor===S.player.floor)drawables.push({x:d.x,y:d.y,d:d.x+d.y-0.1,fn:()=>{const s=worldToScreen(d.x,d.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
-  ctx.fillStyle=rarityOf(d.itemId)==='gold'?'rgba(255,215,106,.8)':rarityOf(d.itemId)==='blue'?'rgba(123,196,255,.8)':'rgba(255,255,255,.7)';
-  ctx.fillRect(cx-2,cy-36,4,36);ctx.beginPath();ctx.ellipse(cx,cy,10,5,0,0,7);ctx.fill();}});
+ for(const d of S.groundDrops)if(d.scene===S.player.scene&&d.floor===S.player.floor)drawables.push({x:d.x,y:d.y,d:d.x+d.y-0.1,fn:()=>{const s=worldToScreen(d.x,d.y);drawGroundDrop(d,s.x+S.W/2+S.cam.x,s.y+S.H/2+S.cam.y);}});
  for(const p of S.map.pillars)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>drawPillar(p)});
  for(const d of(S.map.decor||[]))drawables.push({x:d.x,y:d.y,d:d.x+d.y-0.05,fn:()=>drawDecor(d)});
  for(const tr of(S.map.traps||[]))drawables.push({x:tr.x,y:tr.y,d:tr.x+tr.y-0.2,fn:()=>{const c0=scr(tr.x,tr.y),ph=trapPhaseAt(tr,S.time);ctx.save();
@@ -692,11 +743,7 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
     pathOf(1);ctx.strokeStyle='rgba(255,30,30,.95)';ctx.lineWidth=2.5;ctx.stroke();ctx.lineWidth=1;
     if(sk.telegraphType==='RING'){ctx.fillStyle='rgba(60,220,120,.35)';const ir=sk.innerSafeRadius*CONFIG.TILE_W/2*1.414;
      ctx.beginPath();ctx.ellipse(cx,cy,ir,ir/2,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText('✓安全',cx,cy+6);ctx.fillText('⚠',cx,cy-ir/2-6);}}}}
- for(const d of S.groundDrops)if(d.scene===S.player.scene&&d.floor===S.player.floor&&shouldDrawObject(d.x,d.y)){const s=worldToScreen(d.x,d.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
-  ctx.fillStyle=rarityOf(d.itemId)==='gold'?'rgba(255,215,106,.85)':rarityOf(d.itemId)==='blue'?'rgba(123,196,255,.85)':'rgba(255,255,255,.75)';
-  ctx.fillRect(cx-2,cy-36,4,36);ctx.beginPath();ctx.ellipse(cx,cy,10,5,0,0,7);ctx.fill();
-  if(WEAPON_TYPE_OF[d.itemId])drawWeaponShape(cx,cy-14,-0.7,WEAPON_TYPE_OF[d.itemId],'#fff',0.75,rarityOf(d.itemId)==='gold'?'#ffd76a':null);
-  else if(ITEM_CONFIG[d.itemId].slot){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(cx-7,cy-24,14,14);}}
+ // 8-3 掉落已由 drawables 的 drawGroundDrop 繪製（光圈/寶石/E提示），此處不再重複畫白色倒T
  if(document.getElementById('debug').checked){ctx.strokeStyle='#0f0';
   for(const e of[S.player,...S.monsters]){const s=worldToScreen(e.x,e.y);ctx.beginPath();
    ctx.ellipse(s.x+S.W/2+S.cam.x,s.y+S.H/2+S.cam.y,20,10,0,0,7);ctx.stroke();}

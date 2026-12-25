@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 6-2 | File: style.css === */
+/* === SAO-RPG | Version: Build 6-3 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -391,3 +391,17 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 #panel button.equipEmpty{cursor:not-allowed}
 .bagDetail{border:1.5px solid #ffd76a;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(50,38,8,.45)}
 @media(max-width:560px){#saoMenu{width:min(232px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}#saoMenu button{min-height:40px;padding:8px 10px;font-size:13.5px}.equipCols{grid-template-columns:1fr 1fr;gap:7px}.equipCol{padding:8px}#panel button.equipSlot{font-size:12px;padding:7px 8px}}
+
+/* 8-3（Build 6-3）編隊卡片左側圓角頭像框＋幾何首字 fallback（絕不留白） */
+.charAvatarFrame{position:relative;float:left;width:56px;height:56px;margin:0 10px 6px 0;border-radius:12px;overflow:hidden;border:1.5px solid rgba(0,229,255,.55);background:rgba(255,255,255,.08);flex:0 0 auto}
+.charAvatarFrame .charAvatarThumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:12px;float:none;margin:0;display:block}
+.charAvatarFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.equipWho .charAvatarFrame{float:none;display:inline-block;vertical-align:middle}
+/* 8-3 冒險手冊最外層（與4母項並列） */
+#saoMenu .menuTopItem{font-weight:800;background:rgba(120,86,10,.55);border-color:rgba(255,215,106,.75);color:#ffe9a8}
+/* 8-3 阿爾戈對話左側立繪高約180px＋情報面板左側立繪 */
+.vnPortraitArgo{height:180px}
+.argoPanelHead{display:flex;align-items:flex-end;gap:14px;text-align:left;margin-bottom:10px}
+.argoPanelPortrait{height:180px;max-width:38vw;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.7));flex:0 0 auto}
+@media(max-width:560px){.vnPortraitArgo{height:128px}.argoPanelPortrait{height:128px}}
+@media(max-height:500px) and (orientation:landscape){.vnPortraitArgo{height:100px}.argoPanelPortrait{height:100px}}

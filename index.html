@@ -1,7 +1,7 @@
-<!-- === SAO-RPG | Version: Build 6-2 | File: index.html === -->
+<!-- === SAO-RPG | Version: Build 6-3 | File: index.html === -->
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>刀劍神域 階段八-2（Build 6-2）</title>
+<title>刀劍神域 階段八-3（Build 6-3）</title>
 <link rel="stylesheet" href="./style.css">
 </head><body>
 <canvas id="game"></canvas>
@@ -20,10 +20,11 @@
 <div id="questPanel" class="glass"></div>
 <div id="saoMenu" class="glass">
 <div class="menuGroup" data-group="char"><button class="menuParent" data-parent="char" aria-expanded="true">👤 角色 <span class="menuArrow">▾</span><span id="menuDot"></span></button><div class="menuChildren"><button data-menu="stats">📊 素質配點 (C)<span id="menuDotSub"></span></button><button data-menu="equip">⚔️ 雙人裝備 (G)</button><button data-menu="squad">👥 小隊編制 (P)</button></div></div>
-<div class="menuGroup" data-group="items"><button class="menuParent" data-parent="items" aria-expanded="false">🎒 物品 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="bag">🎒 道具背包 (B)</button><button data-menu="storylog">📖 冒險手冊</button></div></div>
+<div class="menuGroup" data-group="items"><button class="menuParent" data-parent="items" aria-expanded="false">🎒 物品 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="bag">🎒 道具背包 (B)</button></div></div>
 <div class="menuGroup" data-group="system"><button class="menuParent" data-parent="system" aria-expanded="false">💾 系統 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="save">💾 儲存</button><button data-menu="load">📂 讀取</button><button data-menu="sound" id="menuSound">🔊 音效：開啟</button></div></div>
 <div class="menuGroup" data-group="other"><button class="menuParent" data-parent="other" aria-expanded="false">⚙️ 其他 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="rename">✏️ 修改代號</button><button data-menu="version">ℹ️ 版本資訊</button><button data-menu="logout">🔌 返回 LINK</button></div></div>
-<div id="menuVer">Build 6-2</div></div>
+<button class="menuTopItem" data-menu="storylog">📖 冒險手冊</button>
+<div id="menuVer">Build 6-3</div></div>
 <div id="itemBar"><button data-item="potion"><span class="key">1</span><img class="barIcon" src="./assets/items/icon_potion_hp.webp" alt="" onerror="this.remove()">藥水<br><span class="cnt" id="cntPotion">x0</span></button><button data-item="antidote"><span class="key">2</span><img class="barIcon" src="./assets/items/icon_crystal_anti.webp" alt="" onerror="this.remove()">解毒<br><span class="cnt" id="cntAntidote">x0</span></button><button data-item="crystal"><span class="key">3</span><img class="barIcon" src="./assets/items/icon_crystal_tp.webp" alt="" onerror="this.remove()">水晶<br><span class="cnt" id="cntCrystal">x0</span></button><button data-item="meat"><span class="key">4</span><img class="barIcon" src="./assets/items/icon_rabbit_meat.webp" alt="" onerror="this.remove()">兔肉<br><span class="cnt" id="cntMeat">x0</span></button></div>
 <div id="chatLog" class="glass"><button id="chatGear" title="頻道過濾設定" aria-label="頻道過濾設定">⚙️</button><div id="switchBox"><div class="sbTitle">頻道過濾設定</div><button class="sbRow" id="swExpand" aria-pressed="true"><span>視窗展開</span><span class="sw"></span></button><button class="sbRow" id="swNpc" aria-pressed="true"><span>NPC 頻道</span><span class="sw"></span></button><button class="sbRow" id="swMonster" aria-pressed="true"><span>怪物/領主頻道</span><span class="sw"></span></button><button class="sbRow" id="swSystem" aria-pressed="true"><span>系統/掉落頻道</span><span class="sw"></span></button></div><div class="chatTitle">世界／系統頻道</div><div id="chatLines"></div><button id="chatEnterBtn" title="開啟聊天輸入（Enter）" aria-label="開啟聊天輸入">↵ Enter</button><div id="chatInputWrap" hidden><input id="chatInput" maxlength="80" placeholder="輸入訊息，Enter 送出，Esc 取消" aria-label="聊天輸入"><button id="chatSendBtn">送出</button></div></div>
 <div id="combat"><button data-act="sprint">疾跑<br><small>Shift</small></button><button data-act="interact">E互動</button><button data-act="sonic">K劍技一</button><button data-act="skill2">R劍技二</button><button data-act="ult">T奧義</button><button data-act="switch">Q切換</button><button data-act="dodge">閃避<br><small>F</small></button><button data-act="atk">普攻<br><small>Space</small></button></div>

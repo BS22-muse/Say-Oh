@@ -1,11 +1,15 @@
-// === SAO-RPG | Version: Build 6-2 | File: ui.js ===
+// === SAO-RPG | Version: Build 6-3 | File: ui.js ===
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
 import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from './engine.js';
 import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv, equipPower, isUpgradeEquip, itemDesc, activeSignatures, argoUnlocked, bossDropText, ensureCharStates, syncCharState, equipOfChar } from './gameplay.js';
-export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),img=SpriteAssets.getChar(id);if(!cfg||!img)return '';return '<img class="'+(cls||'charAvatarThumb')+'" src="'+cfg.src+'" alt="" aria-hidden="true">';}
+// 8-3 編隊頭像：不依賴預載完成（舊版 getChar 未 ready 回傳空字串致頭像缺失）；左側圓角框＋幾何首字 fallback，onerror 隱藏圖片露出 fallback，絕不留白
+export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),c=CHARACTER_ROSTER[id]||{name:id,color:'#3a4a7a'};
+ const fb='<span class="charAvatarFallback" style="background:'+c.color+'" aria-hidden="true">'+String(c.name||id).charAt(0)+'</span>';
+ if(!cfg)return '<span class="charAvatarFrame" data-avatar="'+id+'">'+fb+'</span>';
+ return '<span class="charAvatarFrame" data-avatar="'+id+'">'+fb+'<img class="'+(cls||'charAvatarThumb')+'" src="'+cfg.src+'" alt="'+c.name+'" loading="lazy" onerror="this.style.display=\'none\'"></span>';}
 export const NPC_HEAD_LINES={shopItem:'歡迎光臨！藥水與水晶都備齊了，活著回來最重要。',shopEquip:'挑把順手的傢伙吧，裝備可是第二條命。',forge:'爐火正旺！把武器交給我，敲出它的極限。',squad:'攻略者，編隊與情報都在這裡——活著攻下下一層。',argo:'喲，情報可是要收費的喔。',gate:'轉移門運作正常，選擇你要前往的樓層。'};
-export function npcHeadHtml(kind){const p=DIALOGUE_PORTRAITS[kind];if(!p)return '';
+export function npcHeadHtml(kind){const p=DIALOGUE_PORTRAITS[kind]||DIALOGUE_PORTRAITS[{argo:'ARGO',admin:'ADMIN'}[kind]];if(!p)return '';
  return '<div class="npcHead"><img class="npcHeadAvatar" src="'+p.src+'" alt="" onerror="this.style.display=\'none\'"><div><div class="npcHeadName">'+p.name+'</div><div class="npcHeadLine">「'+(NPC_HEAD_LINES[kind]||'歡迎，攻略者。')+'」</div></div></div>';}
 export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.banner='小隊編制所只能在城鎮使用（P或編隊鈕）';S.bannerT=2;return;}
  const _bc=S.player.bossCleared||{},_tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!_bc[f])||10;
@@ -78,8 +82,8 @@ export const npcLines={};
 export const _uiCache={};
 export function _setText(id,v){if(_uiCache[id]!==v){_uiCache[id]=v;const el=document.getElementById(id);if(el)el.textContent=v;}}
 export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fill=document.getElementById('hpFill');if(fill){fill.style.width=(p*100)+'%';fill.style.background=hpColor(p);}const ef=document.getElementById('expFill');if(ef)ef.style.width=(clamp(S.player.exp/(100*S.player.level),0,1)*100)+'%';
- {const _af=document.getElementById('avatarFace'),_acfg=charSpriteConfig(S.player.leaderId),_aimg=SpriteAssets.getChar(S.player.leaderId);
-  if(_af){if(_acfg&&_aimg){if(_af.dataset.spriteSrc!==_acfg.src){_af.dataset.spriteSrc=_acfg.src;_af.innerHTML='<img class="hudAvatarThumb" src="'+_acfg.src+'" alt="">';}}
+ {const _af=document.getElementById('avatarFace'),_acfg=charSpriteConfig(S.player.leaderId);
+  if(_af){if(_acfg){if(_af.dataset.spriteSrc!==_acfg.src){_af.dataset.spriteSrc=_acfg.src;_af.innerHTML='<img class="hudAvatarThumb" src="'+_acfg.src+'" alt="" onerror="this.parentNode.textContent=\''+String(leader().name).charAt(0)+'\'">';}}
    else{if(_af.dataset.spriteSrc){delete _af.dataset.spriteSrc;_af.textContent='';}_setText('avatarFace',((S.player.playerName||leader().name||'新').charAt(0)));}}}_setText('hudName',(S.player.title?'《'+S.player.title+'》':'')+(S.player.playerName||'無名攻略者')+'・'+leader().name+' Lv'+S.player.level+(S.player.poison>0?'  ☠中毒':'')+(S.player.slowT>0?'  ❄減速':'')+(S.godMode?'  🛡️無敵':''));_setText('hpText','HP '+Math.ceil(S.player.hp)+' / '+maxHp());
  _setText('hudSub','第 '+S.player.floor+' 層・'+({TOWN:'城鎮',FIELD:'野外',LABYRINTH:'迷宮',BOSS:'領主房'})[S.player.scene]+'・Col '+S.player.col+'・EXP '+S.player.exp+'/'+(100*S.player.level));
  const dot=document.getElementById('freeDot');if(dot){const fp=S.player.freePoints||0;dot.style.display=fp>0?'block':'none';if(fp>0)_setText('freeDot',String(fp));const md=document.getElementById('menuDot');if(md)md.style.display=fp>0?'block':'none';const mds=document.getElementById('menuDotSub');if(mds)mds.style.display=fp>0?'block':'none';}
@@ -475,7 +479,8 @@ export function showLocationWatermark(scene,floor){const el=document.getElementB
 
 // 7-3（Build 4-7）視覺小說立繪：說話者解析（key/名稱/領主樓層）與立繪 HTML，圖失敗自動隱藏不破版
 export function resolveDialoguePortrait(speaker,title,bodyHtml){
- if(speaker&&DIALOGUE_PORTRAITS[speaker])return Object.assign({key:speaker},DIALOGUE_PORTRAITS[speaker]);
+ const norm={argo:'ARGO',admin:'ADMIN'}[speaker]||speaker; // 8-3 kind 小寫正規化
+ if(norm&&DIALOGUE_PORTRAITS[norm])return Object.assign({key:norm},DIALOGUE_PORTRAITS[norm]);
  const text=String(title||'')+' '+String(bodyHtml||'').replace(/<[^>]*>/g,' ');
  const boss=text.match(/第\s*(20|1[0-9]|[1-9])\s*層領主|領主房|BOSS/i);
  for(const pair of DIALOGUE_PORTRAIT_ALIASES){if(text.includes(pair[0]))return Object.assign({key:pair[1]},DIALOGUE_PORTRAITS[pair[1]]);}
@@ -496,7 +501,8 @@ export function heroPortrait(){const id=S.player.leaderId;
  if(cfg)return{key:id,src:cfg.src,name:(S.player.playerName||'無名攻略者')+'・'+leader().name};
  return{key:id,src:'./assets/chars/char_novice.webp',name:(S.player.playerName||'無名攻略者')};}
 function _vnSideHtml(p,side,active){if(!p)return '<div class="vnSide vn'+side+'"></div>';
- return '<div class="vnSide vn'+side+(active?' vnActive':' vnDim')+'"><img class="vnPortrait" src="'+p.src+'" alt="" onerror="this.style.display=\'none\'"><div class="dlgNameBadge">'+p.name+'</div></div>';}
+ const argoCls=String(p.src).includes('npc_argo')?' vnPortraitArgo':''; // 8-3 阿爾戈左側立繪高約180px
+ return '<div class="vnSide vn'+side+(active?' vnActive':' vnDim')+'" data-portrait="'+(p.key||'')+'"><img class="vnPortrait'+argoCls+'" src="'+p.src+'" alt="'+p.name+'" onerror="this.style.display=\'none\'"><div class="dlgNameBadge">'+p.name+'</div></div>';}
 export function vnLineSpeaker(line,npc){const s=typeof line==='object'&&line?line.speaker:null;
  if(s==='hero'||s==='player')return 'hero';if(s==='npc')return 'npc';
  const text=typeof line==='object'&&line?String(line.text||''):String(line||'');
@@ -564,8 +570,8 @@ function _vnRender(title,opts){
  return true;}
 export function openNpcHub(kind,opts){opts=opts||{};
  VN_STATE.mode='hub';VN_STATE.step=0;VN_STATE.lines=[];VN_STATE.buttons=[];VN_STATE.commission=null;VN_STATE.npcKey=kind;
- const npc=DIALOGUE_PORTRAITS[kind]||resolveDialoguePortrait(kind,'','');
- const name=npc?npc.name:kind;
+ const npc=resolveDialoguePortrait(kind,'','');
+ const name=npc?npc.name:kind; // 8-3 argo→情報販子．阿爾戈（不再顯示英文 kind）
  return _vnRender(name,{speaker:kind,npcPortrait:npc?Object.assign({key:kind},npc):null,
   hasQuest:!!opts.hasQuest,shopLabel:opts.shopLabel||'🏪 進入商店',
   greeting:opts.greeting||(NPC_HEAD_LINES[kind]||'歡迎，攻略者。'),

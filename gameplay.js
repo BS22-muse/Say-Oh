@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-2 | File: gameplay.js ===
+// === SAO-RPG | Version: Build 6-3 | File: gameplay.js ===
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from './data.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from './engine.js';
@@ -422,7 +422,14 @@ export function interact(){if(S.player.dead||S.paused)return false;const sorted=
    document.querySelector('[data-close]').onclick=closePanel;return true;}
   showPanel('<h2 class="warn">樓層領主之門</h2><p>'+argoIntelText(S.player.floor)+'</p><p>'+BOSS_CONFIG[S.player.floor].name+' 就在門後。最低挑戰等級 Lv'+_req+'（目前 Lv'+S.player.level+'），備妥藥水；轉移水晶在 Boss 房內禁用。死亡後果：'+(CONFIG.FLOOR_RULES[S.player.floor]==='SAFE'?'零損失滿血回城':CONFIG.FLOOR_RULES[S.player.floor]==='DROP_EQUIP'?'隨機掉一件穿戴裝備（可重返撿回一次，訓練劍保底）':'主控角色永久陣亡（原創新手不永久陣亡，復活水晶可救）')+'。</p><button id="bossYes">推開大門</button><button id="bossNo">再準備一下</button>');
   document.getElementById('bossYes').onclick=()=>{closePanel();enterScene('BOSS');};
-  document.getElementById('bossNo').onclick=closePanel;return true;}return false;}
+ document.querySelector('[data-close]').onclick=closePanel;return true;}
+ if(pickupNearestDrop())return true; // 8-3：靠近掉落按 E 拾取（無 NPC/寶箱/領主門互動時）
+ return false;}
+export function pickupNearestDrop(range){if(!S.player||S.player.dead)return false;const r=range||2.6;
+ let best=null,bd=1e9;for(const d of S.groundDrops){if(d.scene!==S.player.scene||d.floor!==S.player.floor)continue;const dd=dist(S.player,d);if(dd<r&&dd<bd){bd=dd;best=d;}}
+ if(!best)return false;addItem(best.itemId,best.n);logMsg('drop','獲得 '+ITEM_CONFIG[best.itemId].name+' x'+best.n);
+ floater(S.player,'獲得 '+ITEM_CONFIG[best.itemId].name+' x'+best.n,'#ffd76a');
+ S.groundDrops=S.groundDrops.filter(x=>x!==best);save();return true;}
 
 // ===== 8-1 夥伴羈絆線與支線 =====
 export function ensureBondState(){const p=S.player;if(!p)return;p.bondStories=(p.bondStories&&typeof p.bondStories==='object')?p.bondStories:{};
@@ -499,14 +506,15 @@ export function argoIntelText(tf){const b=BOSS_CONFIG[tf];if(!b)return null;
  if(!argoUnlocked(tf))return '【阿爾戈情報】第 '+tf+' 層領主「'+b.name+'」弱點：？？？情報未解鎖／狂暴：？？？情報未解鎖／掉率：？？？情報未解鎖（找城鎮阿爾戈接情報委託免費解鎖，或300 Col購買）';
  const weak={1:'弱點：狂暴後改持野太刀，居合突進後有硬直，繞背輸出。',2:'弱點：內環重擊與外環震波交替，站位在內外環之間的安全帶。',3:'弱點：全屏審判有安全區，先看地面提示再輸出；毒霧圈勿久站。',4:'弱點：水柱噴發有地面預警圈，海浪推擠時貼近內環可減少位移；狂暴衝鋒後硬直。',5:'弱點：落石與地震波皆為範圍預警，保留閃避給砸地；幽靈小怪須用劍技打全額。',6:'弱點：布拉格冰火吐息交替，冰後必火、火後必冰，依序預判站位。',7:'弱點：納賈咆哮會暈眩，聽到蓄力立刻拉開距離；爪擊後繞背輸出。',8:'弱點：芙蕾雅追蹤冰錐會鎖定，保留閃避無敵幀躲；結冰減速時勿貪刀。',9:'弱點：雙子艾爾與諾亞須在 10 秒內先後擊殺，否則互復活（50% HP）；先壓低兩者血量再收尾。',10:'弱點：雷光櫻花劍氣風暴站內圈安全區；紅血極速拔刀前搖極短，貼身走位勿直線後退。'}[tf]||'弱點：觀察紅色預警範圍，狂暴後保留閃避。';
  return '【阿爾戈情報】第 '+tf+' 層領主「'+b.name+'」（'+b.title+'）HP '+b.stats.maxHp+'，血量剩 25%（約 '+Math.round(b.stats.maxHp*0.25)+'）進入狂暴：'+b.enrage.bannerText+' '+weak+' '+bossDropText(tf);}
+export function argoPanelHeadHtml(){return '<div class="argoPanelHead"><img class="argoPanelPortrait" src="./assets/npcs/npc_argo.webp" alt="情報販子．阿爾戈" onerror="this.style.display=\'none\'"><div><h2>情報販子．阿爾戈</h2><p>喲，攻略者。情報可是要收費的喔——接委託免費，童叟無欺。</p></div></div>';}
 export function buyArgoIntel(floor){const tf=+floor||S.player.floor;ensureArgoState();
- if(argoUnlocked(tf)){showPanel('<h2>情報販子．阿爾戈</h2><p>'+argoIntelText(tf)+'</p><p>（已解鎖情報，免費重看）</p><button data-close="1">離開</button>');document.querySelector('[data-close]').onclick=closePanel;return true;}
+ if(argoUnlocked(tf)){showPanel(argoPanelHeadHtml()+'<h2>情報販子．阿爾戈</h2><p>'+argoIntelText(tf)+'</p><p>（已解鎖情報，免費重看）</p><button data-close="1">離開</button>');document.querySelector('[data-close]').onclick=closePanel;return true;}
  if(S.player.col<ARGO_QUEST_CONFIG.price){S.bannerColor=null;S.banner='情報需 '+ARGO_QUEST_CONFIG.price+' Col，柯爾不足（或接委託免費解鎖）';S.bannerT=2.5;logMsg('npc','情報販子．阿爾戈：300 Col，少一枚都不行喔。接委託倒是免費。');return false;}
  S.player.col-=ARGO_QUEST_CONFIG.price;_argoUnlock(tf,'300 Col購買');
- showPanel('<h2>情報販子．阿爾戈</h2><p>'+argoIntelText(tf)+'</p><p>（已支付 300 Col，持有 '+S.player.col+' Col）</p><button data-close="1">離開</button>');document.querySelector('[data-close]').onclick=closePanel;return true;}
+ showPanel(argoPanelHeadHtml()+'<h2>情報販子．阿爾戈</h2><p>'+argoIntelText(tf)+'</p><p>（已支付 300 Col，持有 '+S.player.col+' Col）</p><button data-close="1">離開</button>');document.querySelector('[data-close]').onclick=closePanel;return true;}
 export function openArgoIntel(){ensureArgoState();argoSync();const tf=S.player.floor;
  const q=S.player.argoQuests[tf],prog=argoStageProgress(tf),unlocked=argoUnlocked(tf);
- let h='<h2>情報販子．阿爾戈</h2><p>喲，攻略者。本層（第 '+tf+' 層）領主情報：'+(unlocked?'已解鎖。':'？？？情報未解鎖——接委託免費解鎖，或300 Col直接買。')+'（持有 '+S.player.col+' Col）</p>';
+ let h=argoPanelHeadHtml()+'<h2>情報販子．阿爾戈</h2><p>喲，攻略者。本層（第 '+tf+' 層）領主情報：'+(unlocked?'已解鎖。':'？？？情報未解鎖——接委託免費解鎖，或300 Col直接買。')+'（持有 '+S.player.col+' Col）</p>';
  if(unlocked)h+='<p>'+argoIntelText(tf)+'</p>';
  else if(q&&q.state==='active'&&prog)h+='<p>委託進行中（階段 '+prog.stage+'/'+prog.total+'）：'+prog.label+'（'+prog.cur+'/'+prog.need+'）</p><p>全部階段：'+argoStages(tf).map(x=>x.label).join(' → ')+'</p>';
  else h+='<p>委託（'+argoStages(tf).length+'階段）：'+argoStages(tf).map(x=>x.label).join(' → ')+'</p><button id="argoAccept">📜 接取情報委託（免費）</button>';

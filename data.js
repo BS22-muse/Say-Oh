@@ -1,11 +1,12 @@
-// === SAO-RPG | Version: Build 6-2 | File: data.js ===
+// === SAO-RPG | Version: Build 6-3 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v6.2.0',build:'Build 6-2',label:'Build 6-2',changelog:[
+export const VERSION_INFO={version:'v6.3.0',build:'Build 6-3',label:'Build 6-3',changelog:[
+  {build:'Build 6-3',note:'8-3：編隊卡片頭像修復（CHARACTER_ROSTER 9位與ASSET_CONFIG.CHARS逐一對應，AGIL_AXE共用char_axe、KLEIN_KATANA共用char_samurai、SILICA_TAMER共用char_tamer，卡片左側圓角頭像框不依賴預載完成、onerror幾何首字fallback絕不留白）；地上掉落美化（移除白色倒T光柱，地面radialGradient擴散光圈＋漂浮寶石/道具小圖示，裝備金光、材料電光藍、消耗品暖黃，靠近加速閃爍並提示E拾取且E可實際拾取、磁吸自動拾取不變，粒子每掉落上限8）；冒險手冊移至頭像樹狀選單最外層與4母項並列；阿爾戈全身圖更新（上傳白底圖>240去背getbbox腳底對齊128x128透明WebP q82覆蓋npc_argo.webp，城鎮scale恢復1.0鞋底對齊影子，對話左側同圖立繪高約180px，修復argo英文名/立繪消失，標題中文「情報販子．阿爾戈」）；170章/數值/舊存檔相容'},
   {build:'Build 6-2',note:'8-2：聖騎士團長char_paladin（128x128）＋11~20層領主boss_f11~boss_f20（220x220）白底合輯連通元件裁切去背WebP q82腳底對齊，綁定ASSET_CONFIG.CHARS.PALADIN/BOSSES 11~20與對話立繪/編隊頭像，載入失敗幾何fallback保留；背包與裝備拆分（🎒道具背包純檢視＋消耗品使用，點裝備只顯示說明與隊長/搭檔戰力比較不穿戴；⚔️雙人裝備隊長3格＋搭檔3格，點格列背包可替換裝備⬆/✨共鳴標示、卸下與雙人互換，共用背包不複製不遺失，G鍵與選單入口，B鍵開背包）；頭像二層樹狀折疊選單（👤角色/🎒物品/💾系統/⚙️其他手風琴同時只展開一類，未分配點數紅點母項與子項可見）；城鎮阿爾戈地圖繪製scale 0.65（對話立繪不變）；170章/數值/舊存檔相容'},
   {build:'Build 6-0',note:'8-1：修第2層迷宮阿絲娜擋首領大門（站位避開門口）、迷宮樓梯改需E互動傳送；三分頁冒險手冊（主線170章/人物羈絆/支線）；11~20層完整開放50章主線Q11_1~Q20_5＋怪物/領主/掉率/阿爾戈情報鏈延伸；20層懲罰重構1~14零懲罰/15~17掉裝/18~20永久陣亡；7夥伴羈絆線CHARACTER_STORIES（指定隊長3幕+永久加成、非指定10句閒聊）；新夥伴聖騎士團長PALADIN（17層解鎖，幾何fallback）；青眼惡魔星爆氣流斬16連、逐暗者強化+20、希茲克利夫4條HP終局+解放者稱號煙火櫻花雨；支線釣魚王傳說/靈魂之花採集；舊存檔相容'},
   {build:'Build 5-6',note:'7-10：阿爾戈情報委託鏈（每層2~3階段：奇數層野外5+素材2+迷宮菁英1、偶數層野外5+迷宮菁英1，完成免費解鎖領主弱點/狂暴/精準掉率，未解鎖顯示？？？，300Col付費捷徑保留，阿爾戈第1層城鎮即出現，GM全破全解鎖）；升級與回城雙人100%回滿+解異常+解力竭（綠色治療光效+治療音）；商店兩段購買（點選高亮+詳情框+確認購買，錢不足灰鎖、防連點）；背包更強裝備亮綠⬆；6組專屬共鳴SIGNATURE_GEAR（逐暗者/聖潔細劍/雙手巨斧/精靈秘劍/妖刀．雷光/守護護符，新增5道具）與金色專屬徽章；領主掉率專屬65~75%/稀有材料85%/S級裝備35%（首通保底、重打擲機率，情報窗與傳送門預覽列精準%）；道具/商店重複審計無重複；120章/Q0/SWITCH/存檔相容（新增argoQuests/argoUnlockedFloors舊存檔預設）'},
@@ -311,7 +312,10 @@ export const ASSET_CONFIG={
   HEAVY_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false},
   RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false},
   BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false},
-  PALADIN:{src:'./assets/chars/char_paladin.webp',scale:1.0,offsetY:0,flipDefault:false}},
+  PALADIN:{src:'./assets/chars/char_paladin.webp',scale:1.0,offsetY:0,flipDefault:false},
+   AGIL_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'HEAVY_AXE'}, // 8-3 判讀：艾基爾無專屬圖（char_axe 為 HEAVY_AXE），共用 char_axe 不留白
+   KLEIN_KATANA:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'RED_SAMURAI'},
+   SILICA_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'BEAST_TAMER'}},
  // 6-10（Build 3-9）城鎮 5 位常駐 NPC 貼圖（96x96 去背 WebP，鞋底貼齊畫布底部）；kind 對應 NPC_CONFIG.TOWN_NPCS
  NPCS:{
   shopItem:{src:'./assets/npcs/npc_item.webp',scale:1.0,offsetY:0,flipDefault:false,name:'道具商．希爾薇'},
@@ -319,7 +323,7 @@ export const ASSET_CONFIG={
   forge:{src:'./assets/npcs/npc_smith.webp',scale:1.0,offsetY:0,flipDefault:false,name:'鍛造師．克勞德'},
   squad:{src:'./assets/npcs/npc_info.webp',scale:1.0,offsetY:0,flipDefault:false,name:'攻略組情報官'},
   gate:{src:'./assets/npcs/npc_gate.webp',scale:1.0,offsetY:0,flipDefault:false,name:'轉移門管理員'},
-  argo:{src:'./assets/npcs/npc_argo.webp',scale:0.65,offsetY:0,flipDefault:false,name:'情報販子．阿爾戈'},
+  argo:{src:'./assets/npcs/npc_argo.webp',scale:1.0,offsetY:0,flipDefault:false,name:'情報販子．阿爾戈'},
   admin:{src:'./assets/npcs/npc_admin.webp',scale:1.0,offsetY:0,flipDefault:false,name:'系統管理員・茅場晶彥'}},
  BOSSES:{
   1:{src:'./assets/bosses/boss_f1.webp',scale:1.0,offsetY:0,flipDefault:false},
@@ -378,7 +382,12 @@ export const DIALOGUE_PORTRAITS={
  HEAVY_AXE:{src:'./assets/chars/char_axe.webp',name:'重裝巨斧使'},
  RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使'},
  BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使少女'},
- PALADIN:{src:'./assets/chars/char_paladin.webp',name:'聖騎士團長'}};
+ PALADIN:{src:'./assets/chars/char_paladin.webp',name:'聖騎士團長'},
+ AGIL_AXE:{src:'./assets/chars/char_axe.webp',name:'重裝巨斧使．艾基爾型'},
+ KLEIN_KATANA:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使．克萊因型'},
+ SILICA_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使．西莉卡型'},
+ argo:{src:'./assets/npcs/npc_argo.webp',name:'情報販子．阿爾戈'}, // 8-3：kind 小寫直達（修 argo 英文名/立繪消失）
+ admin:{src:'./assets/npcs/npc_admin.webp',name:'系統管理員・茅場晶彥',warn:true}};
 export const DIALOGUE_PORTRAIT_ALIASES=[['茅場','ADMIN'],['系統管理員','ADMIN'],['阿爾戈','ARGO'],['希爾薇','shopItem'],['巴爾特','shopEquip'],['克勞德','forge'],['情報官','squad'],['轉移門管理員','gate'],['黑衣劍士','BLACK_SWORDSMAN'],['閃光細劍','FLASH_RAPIER'],['亞絲娜','FLASH_RAPIER'],['基茲梅爾','DARK_ELF_KNIGHT'],['黑精靈','DARK_ELF_KNIGHT'],['重裝巨斧','HEAVY_AXE'],['艾基爾','HEAVY_AXE'],['紅髮太刀','RED_SAMURAI'],['克萊因','RED_SAMURAI'],['馴獸使','BEAST_TAMER'],['西莉卡','BEAST_TAMER'],['聖騎士團長','PALADIN']];
 // 7-3（Build 4-7）Q0 新手實戰任務鏈
 export const TUTORIAL_Q0={steps:[
