@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 4-0 | File: gameplay.js ===
+// === SAO-RPG | Version: Build 4-2 | File: gameplay.js ===
 // js/systems/gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SPEED_MULT, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from '../config/data.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from '../core/engine.js';
@@ -52,7 +52,7 @@ export function partnerPathStep(dt){if(!S.map.walls)return false;const sx=Math.f
  while(prev[cur[0]+','+cur[1]]){cur=prev[cur[0]+','+cur[1]];path.push(cur);}path.reverse();
  const nxt=path[Math.min(1,path.length-1)],gx=nxt[0]+.5,gy=nxt[1]+.5,a=Math.atan2(gy-S.partner.y,gx-S.partner.x);
  S.partner.face=a;moveEntity(S.partner,Math.cos(a)*5.1*dt,Math.sin(a)*5.1*dt);return true;}
-export function updatePartner(dt){syncPartner();if(!S.partner)return;S.partner.flash=Math.max(0,(S.partner.flash||0)-dt);S.partner.atkCd-=dt;S.partner.iframes=Math.max(0,(S.partner.iframes||0)-dt);
+export function updatePartner(dt){syncPartner();if(!S.partner)return;S.partner.flash=Math.max(0,(S.partner.flash||0)-dt);S.partner.atkCd-=dt;S.partner.swing=Math.max(0,(S.partner.swing||0)-dt);S.partner.iframes=Math.max(0,(S.partner.iframes||0)-dt);
  if(S.partner.down||S.player.dead)return;
  const d=dist(S.player,S.partner);
  if(d>8){S.partner.x=S.player.x+1;S.partner.y=S.player.y;if(!walkable(S.partner.x,S.partner.y)){S.partner.x=S.player.x;S.partner.y=S.player.y;}S.partner.stuckT=0;return;}
@@ -72,7 +72,7 @@ export function updatePartner(dt){syncPartner();if(!S.partner)return;S.partner.f
  if(S.player.scene!=='TOWN'&&target&&dist(S.partner,target)<6&&d<=5){
   S.partner.face=Math.atan2(target.y-S.partner.y,target.x-S.partner.x);
   if(dist(S.partner,target)>wt.range*0.85)moveEntity(S.partner,Math.cos(S.partner.face)*4.8*dt,Math.sin(S.partner.face)*4.8*dt);
-  else if(S.partner.atkCd<=0){S.partner.atkCd=wt.atkCd;
+  else if(S.partner.atkCd<=0){S.partner.atkCd=wt.atkCd;S.partner.swing=0.18; // 6-12-1 搭檔攻擊光弧計時（貼圖路徑不畫幾何武器）
    for(const m of[...S.monsters])if(m.hp>0&&!m.isRabbit&&!(m.isBoss&&(S.time-(S.player._lastBossHit||-99))>6)&&dist(S.partner,m)<=wt.range+1e-9&&hasLOS(S.partner,m)&&angDiff(Math.atan2(m.y-S.partner.y,m.x-S.partner.x),S.partner.face)<=wt.angle+1e-9)
     hitMonster(m,Math.max(1,Math.round(playerAtk()*0.38*(wt.normalCoef||1)*(m.isBoss&&(S.time-(S.player._lastBossHit||-99))>6?0.2:1))),false,wt.knockback,true);}
  }else if(d>1.4){const ox=S.partner.x,oy=S.partner.y;
