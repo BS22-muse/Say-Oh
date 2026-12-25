@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 4-7 | File: engine.js ===
+// === SAO-RPG | Version: Build 4-10 | File: engine.js ===
 // js/core/engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
 export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,showSpriteBaseline:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
@@ -161,7 +161,7 @@ export function charSpriteConfig(id){return ASSET_CONFIG.CHARS[charSpriteKey(id)
 export function bossSpriteFloor(e){const m=e&&e.cfg&&String(e.cfg.id||'').match(/^BOSS_F(\d+)_/);return m?+m[1]:((S.player&&S.player.floor)||1);}
 export function bossSpriteConfig(e){return ASSET_CONFIG.BOSSES[bossSpriteFloor(e)]||null;}
 export const SpriteAssets={images:{},status:{},started:false,
- entries(){const out=[];for(const k of Object.keys(ASSET_CONFIG.CHARS))out.push(['char:'+k,ASSET_CONFIG.CHARS[k]]);for(const k of Object.keys(ASSET_CONFIG.BOSSES))out.push(['boss:'+k,ASSET_CONFIG.BOSSES[k]]);for(const k of Object.keys(ASSET_CONFIG.NPCS||{}))out.push(['npc:'+k,ASSET_CONFIG.NPCS[k]]);return out;},
+ entries(){const out=[];for(const k of Object.keys(ASSET_CONFIG.CHARS))out.push(['char:'+k,ASSET_CONFIG.CHARS[k]]);for(const k of Object.keys(ASSET_CONFIG.BOSSES))out.push(['boss:'+k,ASSET_CONFIG.BOSSES[k]]);for(const k of Object.keys(ASSET_CONFIG.NPCS||{}))out.push(['npc:'+k,ASSET_CONFIG.NPCS[k]]);for(const k of Object.keys(ASSET_CONFIG.MOBS||{}))out.push(['mob:'+k,{src:'./assets/mobs/'+ASSET_CONFIG.MOBS[k]+'.webp',scale:1,offsetY:0,flipDefault:false}]);for(const k of Object.keys(ASSET_CONFIG.PROPS||{}))out.push(['prop:'+k,{src:ASSET_CONFIG.PROPS[k],scale:1,offsetY:0,flipDefault:false}]);return out;},
  loadAll(){if(this.started)return false;this.started=true;for(const [k,cfg] of this.entries())this.loadOne(k,cfg);return true;},
  loadOne(key,cfg){if(!cfg||!cfg.src||this.status[key]==='loading'||this.status[key]==='ready')return false;this.status[key]='loading';
   try{const img=new Image();let settled=false;const timer=setTimeout(()=>{if(!settled&&this.status[key]==='loading')this.status[key]='timeout';},ASSET_CONFIG.timeoutMs);
@@ -171,9 +171,11 @@ export const SpriteAssets={images:{},status:{},started:false,
  getChar(id){const k='char:'+charSpriteKey(id);return this.status[k]==='ready'?(this.images[k]||null):null;},
  getBoss(e){const k='boss:'+bossSpriteFloor(e);return this.status[k]==='ready'?(this.images[k]||null):null;},
  getNpc(kind){const k='npc:'+kind;return this.status[k]==='ready'?(this.images[k]||null):null;},
+ getMob(id){const k='mob:'+id;return this.status[k]==='ready'?(this.images[k]||null):null;},
+ getProp(kind){const k='prop:'+kind;return this.status[k]==='ready'?(this.images[k]||null):null;},
  reset(){this.images={};this.status={};this.started=false;}};
 export function spriteFlip(e,cfg){const left=Math.cos(e&&e.face||0)<0;return left!==!!(cfg&&cfg.flipDefault);}
-export function spriteDrawRect(e,cfg,r,cx,cy,kind){const base=kind==='boss'?r*4:r*4.5,w=base*((cfg&&cfg.scale)||1),h=w,anchorY=cy+((cfg&&cfg.offsetY)||0);return{x:cx-w/2,y:anchorY-h,w,h,anchorX:cx,anchorY,flip:spriteFlip(e,cfg)};}
+export function spriteDrawRect(e,cfg,r,cx,cy,kind){const base=kind==='boss'?r*4:kind==='mob'?r*4.2:r*4.5,w=base*((cfg&&cfg.scale)||1),h=w,anchorY=cy+((cfg&&cfg.offsetY)||0);return{x:cx-w/2,y:anchorY-h,w,h,anchorX:cx,anchorY,flip:spriteFlip(e,cfg)};}
 export function drawSpriteImage(img,rect,flash){ctx.save();if(rect.flip){ctx.translate(rect.anchorX*2,0);ctx.scale(-1,1);}ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h);
  if(flash){try{ctx.filter='brightness(0) invert(1)';}catch(e){}ctx.globalAlpha=0.85;ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h);}ctx.restore();return rect;}
 export function drawSpriteBaseline(rect){if(!S.showSpriteBaseline)return false;ctx.save();ctx.strokeStyle='#ff2e2e';ctx.fillStyle='#ff2e2e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rect.x,rect.anchorY);ctx.lineTo(rect.x+rect.w,rect.anchorY);ctx.stroke();ctx.beginPath();ctx.arc(rect.anchorX,rect.anchorY,4,0,7);ctx.fill();ctx.restore();return true;}
@@ -207,6 +209,9 @@ export function drawHero(e,id,r,isPlayer,cx,cy){const down=e.down||(isPlayer&&S.
  if(id==='BLACK_SWORDSMAN'&&isPlayer&&S.player.ultCd>15&&S.player.state==='sonicStun')drawWeaponShape(cx-fx*r*0.7,by+2,swingA+2.6,'SWORD',flash?'#fff':'#7bc4ff',r/15,'#3d7bd6');
  if(id==='HEAVY_AXE'&&!flash){line(cx-r*wide,by-r*0.5,cx+r*wide,by-r*0.5,st.trim,3);circ(cx,by-r*0.1,4,st.trim);}}
 export function drawMonsterArt(e,r,cx,cy){const id=e.cfg.id,flash=e.flash>0,F=c=>flash?'#fff':c,bob=Math.sin(S.time*8+e.x*3+e.y)*2;
+ if(!e.isBoss&&(ASSET_CONFIG.MOBS||{})[id]){const _mi=SpriteAssets.getMob(id);
+  if(_mi){const _cfg={scale:1,offsetY:0,flipDefault:false},_rect=spriteDrawRect(e,_cfg,r,cx,cy-(e.z||0)*40+bob*0.5,'mob');
+   drawSpriteImage(_mi,_rect,flash);drawSpriteBaseline(_rect);return _rect;}}
  if(e.isBoss){const _bcfg=bossSpriteConfig(e),_bimg=SpriteAssets.getBoss(e);
   if(_bimg&&_bcfg){const _rect=spriteDrawRect(e,_bcfg,r,cx,cy-(e.z||0)*40,'boss');
    if(e.enraged){ctx.save();ctx.shadowBlur=28;ctx.shadowColor='#ff2e2e';ctx.strokeStyle='rgba(255,46,46,.9)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,r*1.65,r*0.82,0,0,7);ctx.stroke();ctx.fillStyle='rgba(255,46,46,'+(0.16+0.08*Math.sin(S.time*8))+')';ctx.beginPath();ctx.ellipse(cx,_rect.y+_rect.h/2,_rect.w*0.58,_rect.h*0.52,0,0,7);ctx.fill();ctx.restore();}
@@ -281,8 +286,38 @@ export function drawNpcProp(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam
   drawSpriteImage(sp.img,rect,false);drawSpriteBaseline(rect);
   if(p.label){ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,rect.y-6);ctx.textAlign='left';}
   return{mode:'image',source:sp.source,rect};}
+ if(p.kind==='lost'){const _dm=SpriteAssets.getProp('death_marker');
+  if(_dm){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,17,8.5,0,0,7);ctx.fill();
+   ctx.drawImage(_dm,cx-28,cy-56,56,56);
+   if(p.label){ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(p.label,cx,cy-62);ctx.textAlign='left';}
+   return{mode:'image',source:'prop'};}}
  drawEntity({x:p.x,y:p.y,face:0},p.color||(p.kind==='lost'?'#ffd76a':'#3d7bd6'),13,p.label,false);
  return{mode:'geometry',source:sp?sp.source:null};}
+export const EXIT_PARTICLE_MAX=36;
+export function drawExitPortal(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2+S.cam.x,cy=s.y+S.H/2+S.cam.y;
+ ctx.save();
+ // 地面雙層發光幾何魔法陣
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=16;ctx.shadowColor='#00E5FF';
+ for(const[rx,ry,lw,sp]of[[46,23,2.6,1],[30,15,2,-1.6]]){ctx.strokeStyle='rgba(0,229,255,.9)';ctx.lineWidth=lw;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(180,245,255,.85)';ctx.lineWidth=1.4;ctx.beginPath();
+  for(let i=0;i<6;i++){const a=S.time*sp+i*Math.PI/3;const px=cx+Math.cos(a)*rx,py=cy+Math.sin(a)*ry;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.stroke();}
+ ctx.restore();
+ // 垂直漸層光柱
+ const g=ctx.createLinearGradient(cx,cy,cx,cy-150);g.addColorStop(0,'rgba(0,229,255,.55)');g.addColorStop(0.6,'rgba(0,229,255,.22)');g.addColorStop(1,'rgba(0,229,255,0)');
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;
+ ctx.beginPath();ctx.moveTo(cx-24,cy);ctx.lineTo(cx-13,cy-150);ctx.lineTo(cx+13,cy-150);ctx.lineTo(cx+24,cy);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(220,250,255,.35)';ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx-4,cy-150);ctx.lineTo(cx+4,cy-150);ctx.lineTo(cx+8,cy);ctx.closePath();ctx.fill();ctx.restore();
+ // 上升微光粒子（數量上限回收）
+ S.exitParticles=S.exitParticles||[];
+ if(S.exitParticles.length<EXIT_PARTICLE_MAX&&Math.random()<0.6)S.exitParticles.push({a:Math.random()*Math.PI*2,r:6+Math.random()*18,h:Math.random()*20,v:26+Math.random()*30});
+ S.exitParticles=S.exitParticles.filter(pt=>pt.h<150).slice(-EXIT_PARTICLE_MAX);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=8;ctx.shadowColor='#00E5FF';
+ for(const pt of S.exitParticles){pt.h+=pt.v*0.016;pt.a+=0.03;const px=cx+Math.cos(pt.a)*pt.r*(1-pt.h/220),py=cy-pt.h;
+  ctx.globalAlpha=Math.max(0,0.9*(1-pt.h/150));ctx.fillStyle='#bffcff';ctx.beginPath();ctx.arc(px,py,2.2,0,7);ctx.fill();}
+ ctx.restore();
+ ctx.fillStyle='#dff6ff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.shadowBlur=10;ctx.shadowColor='#00E5FF';
+ ctx.fillText('出城 ➔ 野外 (E)',cx,cy-162);ctx.restore();ctx.textAlign='left';
+ return{mode:'exitPortal',particles:S.exitParticles.length};}
 export function hpColor(p){return p>0.5?'#3ddc5a':p>0.2?'#ffd23d':'#ff4d4d';}
 
 // 6-4：城鎮中央大型 2.5D 立體傳送門（石柱＋石拱門＋旋轉電光藍漩渦，Y-Sorting 遮擋半透明）
@@ -558,6 +593,8 @@ export function drawExitStairs(p){const c=scr(p.x,p.y),cx=c.x,cy=c.y;
 export function drawTreasureChest(ch){const c=scr(ch.x,ch.y),cx=c.x,cy=c.y,fl=0.8+0.2*Math.sin(S.time*3.4);
  ctx.save();ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy,30,12,0,0,7);ctx.fill();
  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-22,2,cx,cy-22,52);g.addColorStop(0,'rgba(255,215,106,'+(0.42*fl)+')');g.addColorStop(1,'rgba(255,215,106,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-22,52,0,7);ctx.fill();ctx.restore();
+ const _chImg=SpriteAssets.getProp(ch.opened?'chest_open':'chest_closed');
+ if(_chImg){ctx.drawImage(_chImg,cx-32,cy-64,64,64);drawLabel(ch.opened?'寶箱（已開啟）':'寶箱（E）',cx,cy-72,'#ffe9a8',13);ctx.restore();return;}
  ctx.fillStyle='#6e4a22';ctx.fillRect(cx-24,cy-30,48,30);
  ctx.fillStyle='#7d5628';ctx.beginPath();ctx.moveTo(cx-24,cy-30);ctx.quadraticCurveTo(cx,cy-52,cx+24,cy-30);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#ffd76a';ctx.lineWidth=3;ctx.shadowBlur=10;ctx.shadowColor='#ffd76a';ctx.strokeRect(cx-24,cy-30,48,30);
@@ -617,7 +654,7 @@ export function draw(){ctx.fillStyle=S.player.scene==='TOWN'?'#16233f':S.player.
    if(ph.phase==='spike'){ctx.fillStyle='#c8ccd8';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const sx=c0.x+i*13,sy=c0.y+j*6;ctx.beginPath();ctx.moveTo(sx-4,sy);ctx.lineTo(sx,sy-26);ctx.lineTo(sx+4,sy);ctx.closePath();ctx.fill();}}
    ctx.restore();}});
  for(const p of(S.map.landmarks||[]))if(p.kind==='landmark')drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>drawLandmark(p)}); // 6-8 地標加入 Y-Sorting
- for(const p of S.map.props)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawLandmark(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else drawNpcProp(p);
+ for(const p of S.map.props)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>{if(p.kind==='portal'){drawLandmark(p);}else if(p.kind==='dummy'){drawDummy(p);}else if(p.kind==='lab'){drawDungeonEntrance(p);}else if(p.kind==='town'){drawReturnCircle(p);}else if(p.kind==='field'){drawExitStairs(p);}else if(p.kind==='exit'){drawExitPortal(p);}else drawNpcProp(p);
   if(p.questMark){const s=worldToScreen(p.x,p.y),mx=s.x+S.W/2+S.cam.x,my=s.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*4;ctx.save();ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.shadowBlur=12;const mc=p.questMark==='!'?'#ffd76a':p.questMark==='★'?'#3ddc5a':'#9aa4b2';ctx.shadowColor=mc;ctx.fillStyle=mc;if(p.questMark==='!')ctx.globalAlpha=0.45+0.55*Math.abs(Math.sin(S.time*4));ctx.fillText(p.questMark==='!'?'[!]':p.questMark,mx,my);ctx.restore();ctx.textAlign='left';}
   if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const s=worldToScreen(p.x,p.y),gx=s.x+S.W/2+S.cam.x,gy=s.y+S.H/2+S.cam.y;ctx.save();ctx.globalAlpha=0.45+0.4*Math.sin(S.time*7);ctx.shadowBlur=26;ctx.shadowColor='#ffd76a';ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(gx,gy,34,17,0,0,7);ctx.stroke();ctx.fillStyle='#ffd76a';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('▼',gx,gy-74+Math.sin(S.time*5)*6);ctx.restore();ctx.textAlign='left';}}});
  if(S.map.chest&&!S.map.chest.opened)drawables.push({x:S.map.chest.x,y:S.map.chest.y,d:S.map.chest.x+S.map.chest.y,fn:()=>drawTreasureChest(S.map.chest)});
