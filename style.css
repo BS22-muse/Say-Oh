@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 5-2 | File: style.css === */
+/* === SAO-RPG | Version: Build 5-5 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -100,9 +100,9 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 @media(max-width:560px){#saoMenu{top:168px}}
 
 /* 補丁十二：LINK START 開局／編隊卡片／全場景小地圖／存檔鎖定／輪盤貼邊擴張 */
-#onboard{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
+#onboard{position:fixed;inset:0;z-index:30;background-color:#0a1830;background-image:radial-gradient(circle, rgba(5,12,28,0.18) 0%, rgba(2,6,15,0.48) 100%),url('./assets/ui/bg_linkstart.webp');background-position:center;background-size:cover;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
 #onboard[hidden]{display:none}
-#onboard .obTitle{font-size:15px;letter-spacing:.35em;color:#8fd8ff}
+#onboard .obTitle{font-size:15px;letter-spacing:.35em;color:#8fd8ff;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 12px rgba(0,229,255,.45)}
 #linkStartBtn{width:190px;height:190px;border-radius:50%;border:3px solid #00E5FF;background:radial-gradient(circle,rgba(0,90,140,.55) 0 42%,rgba(0,20,50,.9) 68%,#000 72%);color:#fff;font-size:25px;font-weight:bold;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 34px rgba(0,229,255,.95),inset 0 0 34px rgba(0,229,255,.75);animation:linkPulse 1.6s ease-in-out infinite alternate;touch-action:manipulation}
 @keyframes linkPulse{from{box-shadow:0 0 20px rgba(0,229,255,.7),inset 0 0 24px rgba(0,229,255,.55)}to{box-shadow:0 0 46px rgba(0,229,255,1),inset 0 0 44px rgba(0,229,255,.95)}}
 #onboard.beam{background:repeating-conic-gradient(from 0deg at 50% 50%,#00E5FF 0 3deg,#7b2eff 3deg 6deg,#ff2e88 6deg 9deg,#ffd23d 9deg 12deg,#00ff9d 12deg 15deg,#000 15deg 22deg);animation:beamZoom 1.2s linear forwards}
