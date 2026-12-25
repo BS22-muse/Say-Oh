@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 3-9 | File: style.css === */
+/* === SAO-RPG | Version: Build 4-2 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -204,3 +204,33 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 .itemIcon.rarity-fine{border-color:#29b6f6;color:#7fd4ff;box-shadow:0 0 8px rgba(41,182,246,.75)}
 .itemIcon.rarity-rare{border-color:#c77dff;color:#e0aaff;box-shadow:0 0 10px rgba(168,85,247,.85)}
 .itemIcon.rarity-legend{border-color:#ffd76a;color:#ffe9a8;box-shadow:0 0 14px rgba(255,190,60,.95),inset 0 0 8px rgba(255,190,60,.45)}
+
+/* ===== 6-12-2（Build 4-2）：手機直向響應式排版（僅 max-width:768px；桌面版面/邏輯/功能不變） =====
+   版號判讀：使用者原文寫 Build 4-0，惟現行已為 Build 4-1，本輪推進 Build 4-2 避免回退。 */
+@media(max-width:768px){
+  /* 左下搖桿貼齊：86px；knob 以負 margin 校正既有 JS 的 29px 中心座標，拖曳邏輯不變 */
+  #joy{left:14px!important;bottom:14px!important;width:86px!important;height:86px!important}
+  #joyKnob{margin-left:-7px!important;margin-top:-7px!important}
+  /* 頻道移出中央：搖桿右側、輪盤左側、貼底；預設 68px 顯示約 2 行，齒輪/Switch 展開功能保留 */
+  #chatLog{left:106px!important;right:210px!important;bottom:10px!important;transform:none!important;width:auto!important;height:68px!important;padding:5px 44px 5px 32px!important}
+  #chatLog.collapsed{height:34px!important}
+  #chatLog .chatTitle{display:none!important}
+  #chatLines{font-size:11px!important;line-height:1.35!important}
+  #chatGear{left:4px!important;bottom:5px!important;width:24px!important;height:24px!important;font-size:12px!important}
+  #chatEnterBtn{right:5px!important;bottom:6px!important;width:36px!important;min-height:32px!important;padding:2px 0!important;font-size:0!important;white-space:nowrap!important;overflow:hidden!important}
+  #chatEnterBtn::after{content:'↵';font-size:16px;font-weight:bold}
+  #chatInputWrap{left:32px!important;right:5px!important;bottom:5px!important}
+  #switchBox{left:0!important;bottom:76px!important;width:min(196px,62vw)!important}
+  /* 藥水欄縮小上提，與 E 互動留安全空隙 */
+  #itemBar{right:14px!important;bottom:275px!important;gap:4px!important}
+  #itemBar button{width:40px!important;height:40px!important;font-size:9px!important;line-height:1.15!important}
+  #itemBar button .cnt{font-size:11px!important}
+  /* 任務框精簡，避免撞右上小地圖 */
+  #questPanel{max-width:min(62vw,calc(100vw - 196px))!important}
+  /* 輪盤等比縮放讓出底部中央頻道空間（按鈕位置比例與功能不變） */
+  #combat{transform:scale(.75);transform-origin:bottom right}
+}
+@media(max-width:479px){
+  #chatLog{right:172px!important}
+  #combat{transform:scale(.60);transform-origin:bottom right}
+}
