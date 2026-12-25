@@ -1,11 +1,12 @@
-// === SAO-RPG | Version: Build 6-0 | File: data.js ===
+// === SAO-RPG | Version: Build 6-2 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v6.0.0',build:'Build 6-0',label:'Build 6-0',changelog:[
+export const VERSION_INFO={version:'v6.2.0',build:'Build 6-2',label:'Build 6-2',changelog:[
+  {build:'Build 6-2',note:'8-2：聖騎士團長char_paladin（128x128）＋11~20層領主boss_f11~boss_f20（220x220）白底合輯連通元件裁切去背WebP q82腳底對齊，綁定ASSET_CONFIG.CHARS.PALADIN/BOSSES 11~20與對話立繪/編隊頭像，載入失敗幾何fallback保留；背包與裝備拆分（🎒道具背包純檢視＋消耗品使用，點裝備只顯示說明與隊長/搭檔戰力比較不穿戴；⚔️雙人裝備隊長3格＋搭檔3格，點格列背包可替換裝備⬆/✨共鳴標示、卸下與雙人互換，共用背包不複製不遺失，G鍵與選單入口，B鍵開背包）；頭像二層樹狀折疊選單（👤角色/🎒物品/💾系統/⚙️其他手風琴同時只展開一類，未分配點數紅點母項與子項可見）；城鎮阿爾戈地圖繪製scale 0.65（對話立繪不變）；170章/數值/舊存檔相容'},
   {build:'Build 6-0',note:'8-1：修第2層迷宮阿絲娜擋首領大門（站位避開門口）、迷宮樓梯改需E互動傳送；三分頁冒險手冊（主線170章/人物羈絆/支線）；11~20層完整開放50章主線Q11_1~Q20_5＋怪物/領主/掉率/阿爾戈情報鏈延伸；20層懲罰重構1~14零懲罰/15~17掉裝/18~20永久陣亡；7夥伴羈絆線CHARACTER_STORIES（指定隊長3幕+永久加成、非指定10句閒聊）；新夥伴聖騎士團長PALADIN（17層解鎖，幾何fallback）；青眼惡魔星爆氣流斬16連、逐暗者強化+20、希茲克利夫4條HP終局+解放者稱號煙火櫻花雨；支線釣魚王傳說/靈魂之花採集；舊存檔相容'},
   {build:'Build 5-6',note:'7-10：阿爾戈情報委託鏈（每層2~3階段：奇數層野外5+素材2+迷宮菁英1、偶數層野外5+迷宮菁英1，完成免費解鎖領主弱點/狂暴/精準掉率，未解鎖顯示？？？，300Col付費捷徑保留，阿爾戈第1層城鎮即出現，GM全破全解鎖）；升級與回城雙人100%回滿+解異常+解力竭（綠色治療光效+治療音）；商店兩段購買（點選高亮+詳情框+確認購買，錢不足灰鎖、防連點）；背包更強裝備亮綠⬆；6組專屬共鳴SIGNATURE_GEAR（逐暗者/聖潔細劍/雙手巨斧/精靈秘劍/妖刀．雷光/守護護符，新增5道具）與金色專屬徽章；領主掉率專屬65~75%/稀有材料85%/S級裝備35%（首通保底、重打擲機率，情報窗與傳送門預覽列精準%）；道具/商店重複審計無重複；120章/Q0/SWITCH/存檔相容（新增argoQuests/argoUnlockedFloors舊存檔預設）'},
   {build:'Build 5-5',note:'7-9：JS模組平鋪至根目錄（main/data/data_f6_10/engine/gameplay/ui與index.html、style.css同層，import全改同層./，assets/圖片路徑不變，方便GitHub覆蓋更新）；修復LINK START登入畫面全黑（遮罩調亮0.18/0.48、底色改深藍，浮游城背景清晰可見）；120章/Q0/SWITCH/數值/存檔相容'},
@@ -309,7 +310,8 @@ export const ASSET_CONFIG={
   DARK_ELF_KNIGHT:{src:'./assets/chars/char_darkelf.webp',scale:1.0,offsetY:0,flipDefault:false},
   HEAVY_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false},
   RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false},
-  BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false}},
+  BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false},
+  PALADIN:{src:'./assets/chars/char_paladin.webp',scale:1.0,offsetY:0,flipDefault:false}},
  // 6-10（Build 3-9）城鎮 5 位常駐 NPC 貼圖（96x96 去背 WebP，鞋底貼齊畫布底部）；kind 對應 NPC_CONFIG.TOWN_NPCS
  NPCS:{
   shopItem:{src:'./assets/npcs/npc_item.webp',scale:1.0,offsetY:0,flipDefault:false,name:'道具商．希爾薇'},
@@ -317,7 +319,7 @@ export const ASSET_CONFIG={
   forge:{src:'./assets/npcs/npc_smith.webp',scale:1.0,offsetY:0,flipDefault:false,name:'鍛造師．克勞德'},
   squad:{src:'./assets/npcs/npc_info.webp',scale:1.0,offsetY:0,flipDefault:false,name:'攻略組情報官'},
   gate:{src:'./assets/npcs/npc_gate.webp',scale:1.0,offsetY:0,flipDefault:false,name:'轉移門管理員'},
-  argo:{src:'./assets/npcs/npc_argo.webp',scale:1.0,offsetY:0,flipDefault:false,name:'情報販子．阿爾戈'},
+  argo:{src:'./assets/npcs/npc_argo.webp',scale:0.65,offsetY:0,flipDefault:false,name:'情報販子．阿爾戈'},
   admin:{src:'./assets/npcs/npc_admin.webp',scale:1.0,offsetY:0,flipDefault:false,name:'系統管理員・茅場晶彥'}},
  BOSSES:{
   1:{src:'./assets/bosses/boss_f1.webp',scale:1.0,offsetY:0,flipDefault:false},
@@ -329,7 +331,17 @@ export const ASSET_CONFIG={
   7:{src:'./assets/bosses/boss_f7.webp',scale:1.0,offsetY:0,flipDefault:false},
   8:{src:'./assets/bosses/boss_f8.webp',scale:1.0,offsetY:0,flipDefault:false},
   9:{src:'./assets/bosses/boss_f9.webp',scale:1.0,offsetY:0,flipDefault:false},
-  10:{src:'./assets/bosses/boss_f10.webp',scale:1.0,offsetY:0,flipDefault:false}},
+  10:{src:'./assets/bosses/boss_f10.webp',scale:1.0,offsetY:0,flipDefault:false},
+  11:{src:'./assets/bosses/boss_f11.webp',scale:1.0,offsetY:0,flipDefault:false},
+  12:{src:'./assets/bosses/boss_f12.webp',scale:1.0,offsetY:0,flipDefault:false},
+  13:{src:'./assets/bosses/boss_f13.webp',scale:1.0,offsetY:0,flipDefault:false},
+  14:{src:'./assets/bosses/boss_f14.webp',scale:1.0,offsetY:0,flipDefault:false},
+  15:{src:'./assets/bosses/boss_f15.webp',scale:1.0,offsetY:0,flipDefault:false},
+  16:{src:'./assets/bosses/boss_f16.webp',scale:1.0,offsetY:0,flipDefault:false},
+  17:{src:'./assets/bosses/boss_f17.webp',scale:1.0,offsetY:0,flipDefault:false},
+  18:{src:'./assets/bosses/boss_f18.webp',scale:1.0,offsetY:0,flipDefault:false},
+  19:{src:'./assets/bosses/boss_f19.webp',scale:1.0,offsetY:0,flipDefault:false},
+  20:{src:'./assets/bosses/boss_f20.webp',scale:1.0,offsetY:0,flipDefault:false}},
  MOBS:{SLIME:'mob_slime',BOAR:'mob_boar',SENTINEL:'mob_sentinel',WASP:'mob_wasp',LIZARDMAN:'mob_lizard',GOLEM:'mob_golem',ASSASSIN:'mob_assassin',FALLEN_KNIGHT:'mob_knight',RAGOUT_RABBIT:'rare_rabbit',MIMIC_CHEST:'rare_mimic',GOLDEN_LIZARD:'rare_lizard'},
  PROPS:{chest_closed:'./assets/props/chest_closed.webp',chest_open:'./assets/props/chest_open.webp',death_marker:'./assets/props/death_marker.webp'},
  ITEM_ICONS:{WPN_TRAINING_SWORD:'icon_wpn_training',WPN_STEEL_SWORD:'icon_wpn_steel',WPN_DARK_REPULSER_PROTO:'icon_wpn_dark',WPN_KNIGHT_RAPIER:'icon_wpn_rapier',WPN_HEAVY_BATTLEAXE:'icon_wpn_axe',ARMOR_CLOTH_TUNIC:'icon_armor',ARMOR_BOAR_LEATHER:'icon_armor',ARMOR_COAT_OF_MIDNIGHT:'icon_armor',ARMOR_SAKURA_HAORI:'icon_armor',ACC_POWER_RING_1:'icon_ring',ACC_WIND_BOOTS:'icon_boots',ACC_BERSERKER_CHARM:'icon_charm',POTION_HP_SMALL:'icon_potion_hp',CRYSTAL_ANTIDOTE:'icon_crystal_anti',CRYSTAL_TELEPORT:'icon_crystal_tp',POTION_ATK_BUFF:'icon_potion_atk',RAGOUT_RABBIT_MEAT:'icon_rabbit_meat',ORE_STEEL:'icon_ore_steel',ORE_MITHRIL:'icon_ore_mithril',PROTECT_STONE:'icon_protect_stone',REVIVE_CRYSTAL_NORMAL:'icon_revive_crystal',REVIVE_CRYSTAL:'icon_revive_crystal',REVIVE_CRYSTAL_ADVANCED:'icon_revive_high',WPN_HOLY_RAPIER:'icon_holy_rapier',WPN_ELUCIDATOR:'icon_wpn_dark',WPN_ELF_SECRET_SWORD:'icon_wpn_steel',WPN_RAIKO_KATANA:'icon_wpn_dark',WPN_TITAN_GREATAXE:'icon_wpn_axe',ACC_PINA_AMULET:'icon_charm'},
@@ -365,12 +377,13 @@ export const DIALOGUE_PORTRAITS={
  DARK_ELF_KNIGHT:{src:'./assets/chars/char_darkelf.webp',name:'黑精靈騎士．基茲梅爾'},
  HEAVY_AXE:{src:'./assets/chars/char_axe.webp',name:'重裝巨斧使'},
  RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使'},
- BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使少女'}};
-export const DIALOGUE_PORTRAIT_ALIASES=[['茅場','ADMIN'],['系統管理員','ADMIN'],['阿爾戈','ARGO'],['希爾薇','shopItem'],['巴爾特','shopEquip'],['克勞德','forge'],['情報官','squad'],['轉移門管理員','gate'],['黑衣劍士','BLACK_SWORDSMAN'],['閃光細劍','FLASH_RAPIER'],['亞絲娜','FLASH_RAPIER'],['基茲梅爾','DARK_ELF_KNIGHT'],['黑精靈','DARK_ELF_KNIGHT'],['重裝巨斧','HEAVY_AXE'],['艾基爾','HEAVY_AXE'],['紅髮太刀','RED_SAMURAI'],['克萊因','RED_SAMURAI'],['馴獸使','BEAST_TAMER'],['西莉卡','BEAST_TAMER']];
+ BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使少女'},
+ PALADIN:{src:'./assets/chars/char_paladin.webp',name:'聖騎士團長'}};
+export const DIALOGUE_PORTRAIT_ALIASES=[['茅場','ADMIN'],['系統管理員','ADMIN'],['阿爾戈','ARGO'],['希爾薇','shopItem'],['巴爾特','shopEquip'],['克勞德','forge'],['情報官','squad'],['轉移門管理員','gate'],['黑衣劍士','BLACK_SWORDSMAN'],['閃光細劍','FLASH_RAPIER'],['亞絲娜','FLASH_RAPIER'],['基茲梅爾','DARK_ELF_KNIGHT'],['黑精靈','DARK_ELF_KNIGHT'],['重裝巨斧','HEAVY_AXE'],['艾基爾','HEAVY_AXE'],['紅髮太刀','RED_SAMURAI'],['克萊因','RED_SAMURAI'],['馴獸使','BEAST_TAMER'],['西莉卡','BEAST_TAMER'],['聖騎士團長','PALADIN']];
 // 7-3（Build 4-7）Q0 新手實戰任務鏈
 export const TUTORIAL_Q0={steps:[
  {id:'Q0_1',title:'補給的準備',kind:'shopItem',npcName:'道具商．希爾薇',label:'找道具商．希爾薇，親手購買 1 瓶「初級回復藥水」'},
- {id:'Q0_2',title:'武裝的整備',kind:'shopEquip',npcName:'武具商．巴爾特',label:'找武具商．巴爾特領取新手布衣與精鋼長劍，並打開背包穿戴上去'},
+ {id:'Q0_2',title:'武裝的整備',kind:'shopEquip',npcName:'武具商．巴爾特',label:'找武具商．巴爾特領取新手布衣與精鋼長劍，並打開雙人裝備（G）穿戴上去'},
  {id:'Q0_3',title:'鍛造的奧秘',kind:'forge',npcName:'鍛造師．克勞德',label:'找鍛造師．克勞德領取野豬獠牙 x2 與 150 Col，將武器強化至 +1'},
  {id:'Q0_4',title:'踏上攻略之路',kind:'squad',npcName:'攻略組情報官',label:'找攻略組情報官報到，正式接取第 1 層主線 Q1_1'}],
  startCol:200,forgeCol:150};

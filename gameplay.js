@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-0 | File: gameplay.js ===
+// === SAO-RPG | Version: Build 6-2 | File: gameplay.js ===
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from './data.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from './engine.js';
@@ -12,10 +12,13 @@ export function weaponType(){return WEAPON_TYPES[WEAPON_TYPE_OF[S.player.equip.W
 export function leader(){return CHARACTER_ROSTER[S.player.leaderId]||CHARACTER_ROSTER.NOVICE;}
 // 7-10 專屬共鳴判定：裝備欄每角色一套（charStates）；主控看 S.player.equip，搭檔看 charStates[partnerId].equip（無紀錄時退回主控欄）。
 export function signatureFor(charId){return SIGNATURE_GEAR[charId]||null;}
+export function equipOfChar(charId){if(!charId||!S.player)return{WEAPON:null,ARMOR:null,ACCESSORY:null};
+ if(charId===S.player.leaderId)return S.player.equip;
+ const cs=S.player.charStates&&S.player.charStates[charId];
+ return (cs&&cs.equip)||{WEAPON:null,ARMOR:null,ACCESSORY:null};}
 export function signatureActive(charId){const sig=SIGNATURE_GEAR[charId];if(!sig||!S.player)return false;
- if(charId===S.player.leaderId)return S.player.equip[sig.slot]===sig.itemId;
- if(charId===S.player.partnerId){const cs=S.player.charStates&&S.player.charStates[charId];const eq=(cs&&cs.equip)||S.player.equip;return eq[sig.slot]===sig.itemId;}
- return false;}
+ if(charId!==S.player.leaderId&&charId!==S.player.partnerId)return false;
+ return equipOfChar(charId)[sig.slot]===sig.itemId;}
 export function activeSignatures(){return [S.player.leaderId,S.player.partnerId].filter(id=>id&&signatureActive(id)).map(id=>({charId:id,charName:CHARACTER_ROSTER[id].name,...SIGNATURE_GEAR[id]}));}
 export function skillDamageMult(){return signatureActive('BLACK_SWORDSMAN')?1.25:1;}
 // 7-10 綜合戰力：武器=atk×(1+8%×該武器強化級)；防具=def×8+hpBonus/10；飾品=str×6+特殊效果加權（疾風靴30/暗影徽章40/守護護符50）。
@@ -23,7 +26,7 @@ export function equipPower(id){const it=ITEM_CONFIG[id];if(!it||!it.slot)return 
  if(it.slot==='WEAPON')return Math.round((it.atk||0)*(1+UPGRADE_CONFIG.atkPerLevelPct*((S.player.upgrades&&S.player.upgrades[id])||0)));
  if(it.slot==='ARMOR')return Math.round((it.def||0)*8+(it.hpBonus||0)/10);
  return Math.round((it.str||0)*6+({ACC_WIND_BOOTS:30,ACC_SHADOW_EMBLEM:40,ACC_PINA_AMULET:50}[id]||0));}
-export function isUpgradeEquip(id){const it=ITEM_CONFIG[id];if(!it||!it.slot)return false;const cur=S.player.equip[it.slot];if(cur===id)return false;return equipPower(id)>(cur?equipPower(cur):0);}
+export function isUpgradeEquip(id,charId){const it=ITEM_CONFIG[id];if(!it||!it.slot)return false;const cur=equipOfChar(charId||S.player.leaderId)[it.slot];if(cur===id)return false;return equipPower(id)>(cur?equipPower(cur):0);}
 export function itemDesc(id){const it=ITEM_CONFIG[id];if(!it)return '';
  const special={ACC_WIND_BOOTS:'移動速度+10%',ACC_SHADOW_EMBLEM:'暴擊率+20%',ACC_BERSERKER_CHARM:'攻擊+10%',ARMOR_COAT_OF_MIDNIGHT:'暴擊率+8%',POTION_HP_SMALL:'3秒內回復50% HP（搭檔力竭時改為復活搭檔50% HP）',CRYSTAL_TELEPORT:'傳送回城鎮（領主房禁用）',CRYSTAL_ANTIDOTE:'解除中毒',POTION_ATK_BUFF:'攻擊+25%，持續30秒',REVIVE_CRYSTAL:'死亡時自動消耗，以50% HP復活',REVIVE_CRYSTAL_NORMAL:'7層以上死亡當下彈窗使用，滿血復活',REVIVE_CRYSTAL_ADVANCED:'城鎮編隊所事後復活已陣亡夥伴',RAGOUT_RABBIT_MEAT:'食用永久HP+50，或商店出售2000 Col',PROTECT_STONE:'武器強化失敗時抵銷降級'};
  let d=[];if(it.atk)d.push('ATK '+it.atk);if(it.def)d.push('DEF '+it.def);if(it.hpBonus)d.push('HP上限+'+it.hpBonus);if(it.str)d.push('STR+'+it.str);
@@ -50,11 +53,12 @@ export function syncPartner(){if(!S.player.partnerId||S.player.partnerId===S.pla
 // ===== 7-4（Build 4-8）真雙人控制權互換：每角色獨立 HP 比例與裝備欄 =====
 export function ensureCharStates(){const p=S.player;p.charStates=p.charStates||{};
  for(const id of[p.leaderId,p.partnerId]){if(!id)continue;
-  if(!p.charStates[id])p.charStates[id]={hpRatio:1,equip:Object.assign({},p.equip)};}
+  if(!p.charStates[id])p.charStates[id]={hpRatio:1,equip:id===p.leaderId?Object.assign({},p.equip):{WEAPON:null,ARMOR:null,ACCESSORY:null}};
+  if(!p.charStates[id].equip)p.charStates[id].equip=id===p.leaderId?Object.assign({},p.equip):{WEAPON:null,ARMOR:null,ACCESSORY:null};}
  return p.charStates;}
 export function syncCharState(){const p=S.player;ensureCharStates();
  p.charStates[p.leaderId]={hpRatio:clamp(p.hp/maxHp(),0,1),equip:Object.assign({},p.equip)};
- if(p.partnerId&&S.partner)p.charStates[p.partnerId]={hpRatio:clamp(S.partner.hp/Math.max(1,partnerMaxHp()),0,1),equip:(p.charStates[p.partnerId]&&p.charStates[p.partnerId].equip)||Object.assign({},p.equip)};
+ if(p.partnerId)p.charStates[p.partnerId]={hpRatio:S.partner?clamp(S.partner.hp/Math.max(1,partnerMaxHp()),0,1):((p.charStates[p.partnerId]&&p.charStates[p.partnerId].hpRatio)!=null?p.charStates[p.partnerId].hpRatio:1),equip:(p.charStates[p.partnerId]&&p.charStates[p.partnerId].equip)||{WEAPON:null,ARMOR:null,ACCESSORY:null}};
  return p.charStates;}
 function _preferredWeaponId(charId){const wt=CHARACTER_ROSTER[charId].preferredWeapon;
  const owned=Object.keys(WEAPON_TYPE_OF).filter(id=>WEAPON_TYPE_OF[id]===wt&&(S.player.bag[id]>0));
@@ -76,11 +80,10 @@ export function trySwitch(){const rej=m=>{S.bannerColor=null;S.banner=m;S.banner
  S.partner.x=px;S.partner.y=py;S.partner.face=pf;
  S.player.leaderId=newLeader;S.player.partnerId=oldLeader;S.partner.id=oldLeader;
  const cs=ensureCharStates();
- S.player.equip=Object.assign({},(cs[newLeader]&&cs[newLeader].equip)||S.player.equip);
+ S.player.equip=Object.assign({WEAPON:null,ARMOR:null,ACCESSORY:null},(cs[newLeader]&&cs[newLeader].equip)||{});
  if(WEAPON_TYPE_OF[S.player.equip.WEAPON]!==CHARACTER_ROSTER[newLeader].preferredWeapon){
   const wid=_preferredWeaponId(newLeader);
-  if(S.player.bag[wid]>0)addItem(wid,-1);
-  S.player.equip.WEAPON=wid;}
+  if(S.player.bag[wid]>0){addItem(wid,-1);if(S.player.equip.WEAPON)addItem(S.player.equip.WEAPON,1);S.player.equip.WEAPON=wid;}}
  S.player.hp=Math.max(1,Math.round(maxHp()*newHpRatio));
  S.partner.hp=Math.max(1,Math.round(partnerMaxHp()*oldHpRatio));S.partner.down=false;
  S.player._partnerHp=S.partner.hp;S.player._partnerDown=false;
@@ -943,8 +946,8 @@ export function tutorialInteract(p){const t=ensureTutorialQ0();if(!t||t.done)ret
    [{label:'✨ 接取任務',fn:()=>openItemShop('buy')}],'shopItem',{commission:{name:'Q0_1【補給的準備】',objective:'親手購買 1 瓶「初級回復藥水」',reward:'啟動資金 200 Col（已發放）'}});return true;}
  if(t.step===1){if(!t.rewarded.equip){t.rewarded.equip=true;t.talked.equip=true;
    addItem('ARMOR_CLOTH_TUNIC',1);addItem('WPN_STEEL_SWORD',1);save(true);}
-  openStoryModal('【新手教學 Q0_2】《武裝的整備》','巴爾特：「新手布衣和精鋼長劍都給你了——打開背包，把兩件裝備親手穿戴上去，別光著身子出城！」',
-   [{label:'✨ 接取任務',fn:()=>{if(typeof window!=='undefined'&&window.__openBag)window.__openBag();}}],'shopEquip',{commission:{name:'Q0_2【武裝的整備】',objective:'打開背包穿戴新手布衣與精鋼長劍',reward:'新手布衣＋精鋼長劍（已贈送）'}});return true;}
+  openStoryModal('【新手教學 Q0_2】《武裝的整備》','巴爾特：「新手布衣和精鋼長劍都給你了——打開雙人裝備（G鍵），點隊長的武器與防具格，把兩件裝備親手穿戴上去，別光著身子出城！」',
+   [{label:'✨ 接取任務',fn:()=>{if(typeof window!=='undefined'&&window.__openEquip)window.__openEquip();}}],'shopEquip',{commission:{name:'Q0_2【武裝的整備】',objective:'打開雙人裝備（G）穿戴新手布衣與精鋼長劍',reward:'新手布衣＋精鋼長劍（已贈送）'}});return true;}
  if(t.step===2){if(!t.rewarded.forge){t.rewarded.forge=true;t.talked.forge=true;
    addItem('BOAR_TUSK',2);S.player.col+=TUTORIAL_Q0.forgeCol;save(true);tutorialBankruptcyGuard();}
   openStoryModal('【新手教學 Q0_3】《鍛造的奧秘》','克勞德：「野豬獠牙和 Col 都齊了——打開鐵匠鋪，親手把武器強化到 +1，敲一次你就懂了！（持有 '+S.player.col+' Col）」',

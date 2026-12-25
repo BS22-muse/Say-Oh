@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 6-0 | File: style.css === */
+/* === SAO-RPG | Version: Build 6-2 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -373,3 +373,21 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 /* 8-1 三分頁冒險手冊 */
 .handbookTabs button{font-size:14px;font-weight:700}
 .handbookTabs button.sel{background:linear-gradient(180deg,#ffe9a8,#ffc93c);color:#3a2600}
+
+/* 8-2（Build 6-2）頭像二層樹狀折疊選單＋雙人裝備 */
+#saoMenu{max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain}
+#saoMenu .menuParent{font-weight:800;background:rgba(0,90,130,.65)}
+#saoMenu .menuChildren{margin-left:14px}
+#saoMenu .menuChildren button{width:calc(100% - 2px);min-height:40px;padding:8px 10px;font-size:13.5px}
+#saoMenu .menuArrow{float:right;color:#8fd8ff}
+#menuDotSub{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px rgba(255,59,48,.95);display:none;animation:menuDotBlink .7s ease-in-out infinite alternate}
+.equipCols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.equipCol{border:1.5px solid #3a4a7a;border-radius:12px;padding:10px;background:rgba(16,24,48,.65);min-width:0}
+.equipCol h3{margin:0 0 6px}
+.equipWho{min-height:56px;overflow:hidden}
+.equipNoPartner{opacity:.55;filter:grayscale(.7)}
+.equipHint{font-size:12.5px;line-height:1.5}
+#panel button.equipSlot{font-size:13px;overflow-wrap:anywhere}
+#panel button.equipEmpty{cursor:not-allowed}
+.bagDetail{border:1.5px solid #ffd76a;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(50,38,8,.45)}
+@media(max-width:560px){#saoMenu{width:min(232px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}#saoMenu button{min-height:40px;padding:8px 10px;font-size:13.5px}.equipCols{grid-template-columns:1fr 1fr;gap:7px}.equipCol{padding:8px}#panel button.equipSlot{font-size:12px;padding:7px 8px}}
