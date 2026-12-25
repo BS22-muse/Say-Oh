@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 4-7 | File: style.css === */
+/* === SAO-RPG | Version: Build 4-10 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -281,3 +281,81 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 .storyModal.warnFrame{border:2.5px solid #ff3b30;border-radius:14px;padding:12px;background:rgba(40,4,8,.55);box-shadow:0 0 26px rgba(255,59,48,.55)}
 #guidePortrait{text-align:center}
 #guideSkip{top:16px;bottom:auto}
+
+/* 7-4（Build 4-8）Story Modal 絕對正中央＋商店 NPC 名牌列 */
+#panel:has(.storyModal){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-width:90vw;max-height:78vh;width:min(520px,90vw);overflow:auto;box-sizing:border-box}
+.storyModal{max-height:calc(78vh - 44px);overflow-y:auto}
+#storyBtns{position:sticky;bottom:0;background:rgba(10,15,25,.95);padding-top:6px}
+.npcHead{display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:10px;padding:8px 10px;border:1.5px solid rgba(0,229,255,.55);border-radius:12px;background:rgba(8,18,36,.72)}
+.npcHeadAvatar{flex:0 0 auto;width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #00E5FF;box-shadow:0 0 12px rgba(0,229,255,.75);background:rgba(255,255,255,.08)}
+.npcHeadName{font-weight:bold;color:#ffe9a8;font-size:15px}
+.npcHeadLine{color:#dff6ff;font-size:13px;line-height:1.5;margin-top:2px}
+@media(max-height:500px) and (orientation:landscape){
+  #panel:has(.storyModal){max-height:92vh}
+  .storyModal{max-height:calc(92vh - 40px)}
+  .dlgPortrait{height:84px}
+  .dlgPortraitWrap{margin-bottom:2px}
+  .storyModal p{line-height:1.45}
+}
+
+#panel.storyCenter{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-width:90vw;max-height:78vh;width:min(520px,90vw);overflow:auto;box-sizing:border-box}
+@media(max-height:500px) and (orientation:landscape){#panel.storyCenter{max-height:92vh}}
+
+/* ===== 7-5（Build 4-9）三區視覺小說互動版面 =====
+   左上 NPC 大立繪＋右上動態區（狀態1任務/商店｜狀態2隊長立繪｜狀態3金色派發）＋下方長條台詞框 */
+#panel:has(.vnStage){width:min(860px,94vw);max-width:94vw}
+.vnStage{display:flex;flex-direction:column;gap:6px}
+.vnTitle{margin:2px 0 0;text-align:center}
+.vnTop{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;min-height:218px;padding:4px 6% 0}
+.vnSide{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 1 auto}
+.vnPortrait{height:190px;max-width:38vw;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.7));transition:transform .18s ease,filter .18s ease,opacity .18s ease}
+.vnActive .vnPortrait{transform:scale(1.06);opacity:1;filter:drop-shadow(0 8px 18px rgba(255,215,106,.45)) brightness(1.08)}
+.vnDim .vnPortrait{transform:scale(.96);opacity:.55;filter:brightness(.62) saturate(.8)}
+.vnDim .dlgNameBadge{opacity:.65}
+.vnRight{align-items:center}
+.vnHub{justify-content:center;gap:14px;min-width:230px}
+.vnHubBtn{width:230px;min-height:58px;font-size:17px;font-weight:bold;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.vnQuestGlow{border:2.5px solid #ffd76a!important;box-shadow:0 0 18px rgba(255,215,106,.9);color:#ffe9a8}
+.vnBang{color:#ffd76a}
+.vnLeave{min-height:42px;font-size:14px;opacity:.9}
+.vnDispatch{justify-content:center;min-width:230px}
+.vnDispatchBtns{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.vnGoldBtn{min-height:62px;font-size:18px;font-weight:bold;color:#3a2600;background:linear-gradient(180deg,#ffe9a8,#ffc93c);border:2.5px solid #ffd76a;border-radius:12px;box-shadow:0 0 22px rgba(255,201,60,.85);cursor:pointer;touch-action:manipulation}
+.vnBottom{border:2px solid rgba(0,229,255,.6);border-radius:12px;background:rgba(6,12,26,.92);padding:12px 16px;min-height:96px;box-sizing:border-box}
+.vnLine{margin:0;line-height:1.75;text-align:left;font-size:16px}
+.vnChatBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.vnNext{min-height:46px;padding:8px 22px;font-weight:bold}
+.vnCommission{text-align:left;line-height:1.8;font-size:15px}
+.vnCommTitle{font-weight:bold;color:#ffd76a;font-size:16px;margin-bottom:4px}
+/* 手機直立：立繪128px左右不重疊、台詞框92vw、整體位於頻道(bottom:54px+高64px)上方≥15px */
+@media(max-width:768px) and (orientation:portrait){
+  #panel:has(.vnStage){top:auto;bottom:133px;left:50%;transform:translateX(-50%);width:92vw;max-width:92vw;max-height:calc(100vh - 150px)}
+  .vnTop{min-height:152px;padding:2px 2% 0;gap:10px}
+  .vnPortrait{height:128px;max-width:42vw}
+  .vnHub{min-width:0;flex:1 1 44%}
+  .vnHubBtn{width:100%;max-width:200px;min-height:52px;font-size:15px}
+  .vnDispatch{min-width:0;flex:1 1 44%}
+  .vnGoldBtn{min-height:54px;font-size:16px}
+  .vnBottom{width:100%;min-height:84px;padding:10px 12px}
+  .vnLine{font-size:14px}
+}
+/* 手機橫擺：立繪100px、台詞框85px內捲、頭不切、按鈕完整可點 */
+@media(max-height:520px) and (orientation:landscape){
+  #panel:has(.vnStage){max-height:96vh;width:min(860px,96vw)}
+  .vnTop{min-height:124px;padding-top:0}
+  .vnPortrait{height:100px;max-width:34vw}
+  .vnHubBtn{min-height:44px;font-size:15px;width:200px}
+  .vnGoldBtn{min-height:48px;font-size:16px}
+  .vnBottom{height:85px;min-height:85px;overflow-y:auto;padding:8px 12px}
+  .vnLine{font-size:14px;line-height:1.5}
+  .vnCommission{font-size:13px;line-height:1.55}
+}
+
+/* 7-6 Build 4-10 */
+.itemIconImg{width:30px;height:30px;object-fit:contain}
+.barIcon{width:22px;height:22px;object-fit:contain;vertical-align:middle}
+#panel button.vnGoldBtn{background:linear-gradient(180deg,#ffe9a8,#ffc93c);color:#3a2600;border:2.5px solid #ffd76a;border-radius:12px;font-size:18px;min-height:62px;text-align:center}
+#panel button.vnHubBtn{width:230px;min-height:58px;font-size:17px;text-align:center}
+#panel button.vnNext{min-height:46px;text-align:center}
+@media (max-width:768px) and (orientation:portrait){#panel button.vnGoldBtn{min-height:54px;font-size:16px}#panel button.vnHubBtn{width:100%;max-width:200px;min-height:52px;font-size:15px}}
+@media (max-height:520px) and (orientation:landscape){#panel button.vnGoldBtn{min-height:48px;font-size:16px}#panel button.vnHubBtn{width:200px;min-height:44px;font-size:15px}}
