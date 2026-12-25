@@ -1,11 +1,12 @@
-// === SAO-RPG | Version: Build 5-6 | File: data.js ===
+// === SAO-RPG | Version: Build 6-0 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
-export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:10,PLAYABLE_FLOOR:10,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'DROP_EQUIP',4:'DROP_EQUIP',5:'DROP_EQUIP',6:'DROP_EQUIP',7:'PERMADEATH',8:'PERMADEATH',9:'PERMADEATH',10:'PERMADEATH'},
+export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v5.6.0',build:'Build 5-6',label:'Build 5-6',changelog:[
+export const VERSION_INFO={version:'v6.0.0',build:'Build 6-0',label:'Build 6-0',changelog:[
+  {build:'Build 6-0',note:'8-1：修第2層迷宮阿絲娜擋首領大門（站位避開門口）、迷宮樓梯改需E互動傳送；三分頁冒險手冊（主線170章/人物羈絆/支線）；11~20層完整開放50章主線Q11_1~Q20_5＋怪物/領主/掉率/阿爾戈情報鏈延伸；20層懲罰重構1~14零懲罰/15~17掉裝/18~20永久陣亡；7夥伴羈絆線CHARACTER_STORIES（指定隊長3幕+永久加成、非指定10句閒聊）；新夥伴聖騎士團長PALADIN（17層解鎖，幾何fallback）；青眼惡魔星爆氣流斬16連、逐暗者強化+20、希茲克利夫4條HP終局+解放者稱號煙火櫻花雨；支線釣魚王傳說/靈魂之花採集；舊存檔相容'},
   {build:'Build 5-6',note:'7-10：阿爾戈情報委託鏈（每層2~3階段：奇數層野外5+素材2+迷宮菁英1、偶數層野外5+迷宮菁英1，完成免費解鎖領主弱點/狂暴/精準掉率，未解鎖顯示？？？，300Col付費捷徑保留，阿爾戈第1層城鎮即出現，GM全破全解鎖）；升級與回城雙人100%回滿+解異常+解力竭（綠色治療光效+治療音）；商店兩段購買（點選高亮+詳情框+確認購買，錢不足灰鎖、防連點）；背包更強裝備亮綠⬆；6組專屬共鳴SIGNATURE_GEAR（逐暗者/聖潔細劍/雙手巨斧/精靈秘劍/妖刀．雷光/守護護符，新增5道具）與金色專屬徽章；領主掉率專屬65~75%/稀有材料85%/S級裝備35%（首通保底、重打擲機率，情報窗與傳送門預覽列精準%）；道具/商店重複審計無重複；120章/Q0/SWITCH/存檔相容（新增argoQuests/argoUnlockedFloors舊存檔預設）'},
   {build:'Build 5-5',note:'7-9：JS模組平鋪至根目錄（main/data/data_f6_10/engine/gameplay/ui與index.html、style.css同層，import全改同層./，assets/圖片路徑不變，方便GitHub覆蓋更新）；修復LINK START登入畫面全黑（遮罩調亮0.18/0.48、底色改深藍，浮游城背景清晰可見）；120章/Q0/SWITCH/數值/存檔相容'},
   {build:'Build 5-4',note:'7-8：道具圖示補齊8張（攻擊藥水/雜燴兔肉/精鋼礦/秘銀結晶/保護石/一般復活水晶/高級復活水晶/聖潔細劍，白底合輯去背連通元件裁切64x64透明WebP q82，奇跡復活水晶共用一般復活水晶圖示）掛載ITEM_ICONS，背包/商店/鐵匠鋪自動顯示、快捷欄4兔肉補圖示；LINK START開局背景換浮游城風景圖（1280x720 WebP，80KB內）＋深藍放射遮罩，beam過場動畫不變；120章/Q0/SWITCH/數值/存檔相容'},
@@ -47,14 +48,14 @@ export const ONBOARDING_FLOW={beamMs:2800,defaultName:'無名攻略者',maxNameL
 export const FLOOR_CONFIG={
  1:{floor:1,name:'起始之層',town:'起始之鎮',field:'起始草原',rule:'SAFE',playable:true},
  2:{floor:2,name:'草原之層',town:'烏爾巴斯',field:'西部草原',rule:'SAFE',playable:true},
- 3:{floor:3,name:'迷霧之層',town:'茲穆弗特',field:'迷霧森林',rule:'DROP_EQUIP',playable:true},
- 4:{floor:4,name:'水都羅維亞．貢多拉運河',town:'水都羅維亞',field:'貢多拉運河',rule:'DROP_EQUIP',playable:true},
- 5:{floor:5,name:'遺跡都市．夜間幽靈突襲',town:'遺跡都市',field:'遺跡荒原',rule:'DROP_EQUIP',playable:true},
- 6:{floor:6,name:'機關之城',town:'機關之城',field:'齒輪迴廊',rule:'DROP_EQUIP',playable:true},
- 7:{floor:7,name:'地下鬥技場',town:'鬥技士之鎮',field:'沙漠鬥技場',rule:'PERMADEATH',playable:true},
- 8:{floor:8,name:'冰雪凍原',town:'雪原驛站鎮',field:'冰雪凍原',rule:'PERMADEATH',playable:true},
- 9:{floor:9,name:'精靈戰爭',town:'精靈前哨營地',field:'腐化精靈之森',rule:'PERMADEATH',playable:true},
- 10:{floor:10,name:'和風古都櫻花城',town:'櫻花城',field:'櫻花古道',rule:'PERMADEATH',playable:true}};
+ 3:{floor:3,name:'迷霧之層',town:'茲穆弗特',field:'迷霧森林',rule:'SAFE',playable:true},
+ 4:{floor:4,name:'水都羅維亞．貢多拉運河',town:'水都羅維亞',field:'貢多拉運河',rule:'SAFE',playable:true},
+ 5:{floor:5,name:'遺跡都市．夜間幽靈突襲',town:'遺跡都市',field:'遺跡荒原',rule:'SAFE',playable:true},
+ 6:{floor:6,name:'機關之城',town:'機關之城',field:'齒輪迴廊',rule:'SAFE',playable:true},
+ 7:{floor:7,name:'地下鬥技場',town:'鬥技士之鎮',field:'沙漠鬥技場',rule:'SAFE',playable:true},
+ 8:{floor:8,name:'冰雪凍原',town:'雪原驛站鎮',field:'冰雪凍原',rule:'SAFE',playable:true},
+ 9:{floor:9,name:'精靈戰爭',town:'精靈前哨營地',field:'腐化精靈之森',rule:'SAFE',playable:true},
+ 10:{floor:10,name:'和風古都櫻花城',town:'櫻花城',field:'櫻花古道',rule:'SAFE',playable:true}};
 export const MONSTER_CONFIG={
  SLIME:{id:'SLIME',name:'疾風史萊姆',floor:1,zone:'FIELD',color:'#5fd35f',svda:{str:4,vit:6,dex:3,agi:4},stats:{maxHp:60,moveSpeed:1.8,exp:15,colMin:10,colMax:20},aiRanges:{aggroRadius:3.5,roamRadius:2.5,leashRadius:8},skills:[{id:'SLIME_POUNCE',name:'黏液飛撲',triggerRange:1.2,telegraphType:'CIRCLE',telegraphRadius:1.1,windupTime:0.8,dmgMultiplier:1,cooldown:2}],lootTable:[{itemId:'SLIME_GEL',chance:.7,min:1,max:2},{itemId:'POTION_HP_SMALL',chance:.1,min:1,max:1}]},
  BOAR:{id:'BOAR',name:'狂暴野豬',floor:1,zone:'FIELD',color:'#b07a4a',svda:{str:9,vit:10,dex:5,agi:7},stats:{maxHp:110,moveSpeed:2.4,exp:30,colMin:25,colMax:40},aiRanges:{aggroRadius:4.5,roamRadius:3.5,leashRadius:10},skills:[{id:'SAVAGE_CHARGE',name:'野蠻衝鋒',triggerRange:4,telegraphType:'LINE',telegraphLength:4.5,telegraphWidth:1,windupTime:.9,dmgMultiplier:1.3,cooldown:3.5,effect:'CHARGE'}],lootTable:[{itemId:'BOAR_TUSK',chance:.6,min:1,max:1},{itemId:'ARMOR_BOAR_LEATHER',chance:.12,min:1,max:1}]},
@@ -164,7 +165,7 @@ export const VFX_CONFIG={SKILL_VFX:{
  WEAPON_GLOW_TIERS:{TIER_0:null,TIER_4:'#40C4FF',TIER_7:'#FFAB00',TIER_10:'#FF1744'},
  DEATH_SHATTER:{playerPolygonColor:'#00E5FF',enemyPolygonColor:'#FF5252',fragmentCount:24}}};
 export const VFX_SKILL_OF={SWORD:['SKILL_SONIC_LEAP','SKILL_HORIZONTAL_SQUARE'],RAPIER:['SKILL_LINEAR','SKILL_STAR_SPLASH'],AXE:['SKILL_WHIRLWIND','SKILL_EARTH_CLEAVE'],KATANA:['SKILL_SONIC_LEAP','SKILL_STAR_SPLASH']};
-export const VFX_ULT_OF={NOVICE:'ULT_STARBURST_STREAM',BLACK_SWORDSMAN:'ULT_STARBURST_STREAM',FLASH_RAPIER:'ULT_MOTHERS_ROSARIO',HEAVY_AXE:'ULT_TITAN_SLAM',DARK_ELF_KNIGHT:'ULT_STARBURST_STREAM',AGIL_AXE:'ULT_TITAN_SLAM',KLEIN_KATANA:'ULT_STARBURST_STREAM',SILICA_TAMER:'ULT_MOTHERS_ROSARIO'};
+export const VFX_ULT_OF={NOVICE:'ULT_STARBURST_STREAM',BLACK_SWORDSMAN:'ULT_STARBURST_STREAM',FLASH_RAPIER:'ULT_MOTHERS_ROSARIO',HEAVY_AXE:'ULT_TITAN_SLAM',DARK_ELF_KNIGHT:'ULT_STARBURST_STREAM',AGIL_AXE:'ULT_TITAN_SLAM',KLEIN_KATANA:'ULT_STARBURST_STREAM',SILICA_TAMER:'ULT_MOTHERS_ROSARIO',PALADIN:'ULT_STARBURST_STREAM'};
 export const MIN_RECOVERY_TIME=0.15,MAX_MOVE_SPEED=6.3,SPEED_MULT=1.5;
 export const WEAPON_TYPES={
  SWORD:{name:'單手劍',atkCd:0.38,normalCoef:1,range:1.9,angle:Math.PI/3,critBonus:0,knockback:0.3,
@@ -191,7 +192,8 @@ export const CHARACTER_ROSTER={
  DARK_ELF_KNIGHT:{id:'DARK_ELF_KNIGHT',name:'黑精靈騎士',color:'#2a2a4a',preferredWeapon:'SWORD',baseSvda:{str:18,vit:16,dex:20,agi:18},baseHp:230,moveSpeed:3.2,passive:'暗精靈劍舞',passiveDesc:'Switch進場全屬性+15%（8秒）',growthPerLv:{str:3,vit:4,dex:4,agi:3},unlock:'第4層水都羅維亞劇情對話',ult:{name:'暗黑精靈斬．奧義',cd:15,hits:5,mult:1.0,range:2.8,angle:Math.PI*2/3},switchSkill:{name:'暗黑精靈斬',mult:1.9,buff:'allStats'}},
  AGIL_AXE:{id:'AGIL_AXE',name:'重裝巨斧使．艾基爾型',color:'#5a3a1e',preferredWeapon:'AXE',baseSvda:{str:24,vit:28,dex:12,agi:12},baseHp:380,moveSpeed:2.8,passive:'鐵壁商人',passiveDesc:'霸體+防禦大幅提升',growthPerLv:{str:4,vit:6,dex:2,agi:2},unlock:'擊敗第6層領主雙頭魔像．布拉格',ult:{name:'泰坦崩山擊．改',cd:16,hits:1,mult:4.2,range:4,angle:Math.PI,stun:2},switchSkill:{name:'震地巨斧',mult:1.8,buff:'shield'}},
  KLEIN_KATANA:{id:'KLEIN_KATANA',name:'紅髮太刀使．克萊因型',color:'#c23a22',preferredWeapon:'KATANA',baseSvda:{str:26,vit:22,dex:28,agi:26},baseHp:320,moveSpeed:3.3,passive:'風林火山',passiveDesc:'Switch火炎太刀斬灼燒周圍敵人',growthPerLv:{str:4,vit:4,dex:4,agi:3},unlock:'擊敗第7層領主獅子王．納賈',ult:{name:'火炎太刀奧義',cd:15,hits:6,mult:1.0,range:2.8,angle:Math.PI*2/3},switchSkill:{name:'火炎太刀斬',mult:2.1,buff:'flame'}},
- SILICA_TAMER:{id:'SILICA_TAMER',name:'馴獸使．西莉卡型',color:'#e88ab0',preferredWeapon:'RAPIER',baseSvda:{str:20,vit:20,dex:30,agi:30},baseHp:290,moveSpeed:3.4,passive:'小龍的祝福',passiveDesc:'Switch小龍噴火並持續回復隊長HP',growthPerLv:{str:3,vit:4,dex:5,agi:4},unlock:'擊敗第8層領主寒冰女王．芙蕾雅',ult:{name:'小龍吐息連擊',cd:15,hits:6,mult:0.95,range:2.8,angle:Math.PI/2},switchSkill:{name:'小龍噴火',mult:1.8,buff:'dragonHeal'}}};
+ SILICA_TAMER:{id:'SILICA_TAMER',name:'馴獸使．西莉卡型',color:'#e88ab0',preferredWeapon:'RAPIER',baseSvda:{str:20,vit:20,dex:30,agi:30},baseHp:290,moveSpeed:3.4,passive:'小龍的祝福',passiveDesc:'Switch小龍噴火並持續回復隊長HP',growthPerLv:{str:3,vit:4,dex:5,agi:4},unlock:'擊敗第8層領主寒冰女王．芙蕾雅',ult:{name:'小龍吐息連擊',cd:15,hits:6,mult:0.95,range:2.8,angle:Math.PI/2},switchSkill:{name:'小龍噴火',mult:1.8,buff:'dragonHeal'}},
+ PALADIN:{id:'PALADIN',name:'聖騎士團長',color:'#e8e8f2',preferredWeapon:'SWORD',baseSvda:{str:34,vit:40,dex:30,agi:24},baseHp:520,moveSpeed:3.0,passive:'最強之盾',passiveDesc:'防禦大幅提升、Switch神聖盾反',growthPerLv:{str:4,vit:6,dex:3,agi:2},unlock:'第17層擊敗神聖劍影試煉',ult:{name:'神聖劍．天罰連斬',cd:16,hits:8,mult:1.05,range:2.8,angle:Math.PI/4},switchSkill:{name:'神聖盾反',mult:1.9,buff:'shield'}}};
 export const SHOP_STOCK=['POTION_HP_SMALL','CRYSTAL_ANTIDOTE','CRYSTAL_TELEPORT','PROTECT_STONE','WPN_STEEL_SWORD','ARMOR_CLOTH_TUNIC','ARMOR_BOAR_LEATHER','ACC_POWER_RING_1','WPN_KNIGHT_RAPIER','WPN_HEAVY_BATTLEAXE'];
 // 補丁九：[8-7] 三大商店配置（價格/解鎖樓層/煉金配方/拆解回饋以 [8-7] 檔為準）
 export const SHOP_CONFIG={
@@ -237,7 +239,7 @@ export const NPC_CONFIG={TOWN_NPCS:[
   STORY_UNLOCK_RAPIER:{id:'STORY_UNLOCK_RAPIER',name:'受困的閃光細劍使',floor:2,zone:'DUNGEON_MID_ROOM',triggerOnce:true,dialogue:['「呼……謝謝你幫忙引開那些蜥蜴人！討伐第 2 層領主之後，我就正式與你組隊。」','「如果不介意的話，接下來請讓我與你組隊一起攻略吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'FLASH_RAPIER'}},
   STORY_UNLOCK_AXE:{id:'STORY_UNLOCK_AXE',name:'孤軍奮戰的巨斧戰士',floor:3,zone:'FIELD_DEEP',triggerOnce:true,dialogue:['「哈哈！好身手！這層的暗影刺客速度快得要命，差點就交代在這裡了。」','「前面交給我來扛怪，你儘管在背後輸出吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'HEAVY_AXE'}},
   STORY_UNLOCK_ELF:{id:'STORY_UNLOCK_ELF',name:'黑精靈騎士',floor:4,zone:'TOWN',triggerOnce:true,dialogue:['「我是黑精靈騎士，奉命守護水都羅維亞的運河。」','「你的劍……值得信任。接下來的攻略，讓我以 Switch 搭檔的身分與你並肩作戰。」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'DARK_ELF_KNIGHT'}}}};
-export const CHAR_STYLE={NOVICE:{cape:'#1d3f8e',body:'#3d7bd6',trim:'#cfe0ff',weapon:'#e8f2ff',kind:'SWORD'},BLACK_SWORDSMAN:{cape:'#0c0c12',body:'#1a1a22',trim:'#5a6a8a',weapon:'#2a2a3a',kind:'SWORD'},FLASH_RAPIER:{cape:'#c22e3a',body:'#f2f2f8',trim:'#c22e3a',weapon:'#f4f8ff',kind:'RAPIER'},HEAVY_AXE:{cape:'#6e4a22',body:'#a8763e',trim:'#e8c98a',weapon:'#d8b078',kind:'AXE'},DARK_ELF_KNIGHT:{cape:'#1a1a3a',body:'#3a3a6e',trim:'#b8a8ff',weapon:'#c8b8ff',kind:'SWORD'},AGIL_AXE:{cape:'#4a2e16',body:'#7a5230',trim:'#e8c98a',weapon:'#d8b078',kind:'AXE'},KLEIN_KATANA:{cape:'#8e1f1f',body:'#c23a22',trim:'#ffd76a',weapon:'#ffb02e',kind:'KATANA'},SILICA_TAMER:{cape:'#a54a72',body:'#e88ab0',trim:'#fff0f6',weapon:'#ffd8e8',kind:'RAPIER'}};
+export const CHAR_STYLE={NOVICE:{cape:'#1d3f8e',body:'#3d7bd6',trim:'#cfe0ff',weapon:'#e8f2ff',kind:'SWORD'},BLACK_SWORDSMAN:{cape:'#0c0c12',body:'#1a1a22',trim:'#5a6a8a',weapon:'#2a2a3a',kind:'SWORD'},FLASH_RAPIER:{cape:'#c22e3a',body:'#f2f2f8',trim:'#c22e3a',weapon:'#f4f8ff',kind:'RAPIER'},HEAVY_AXE:{cape:'#6e4a22',body:'#a8763e',trim:'#e8c98a',weapon:'#d8b078',kind:'AXE'},DARK_ELF_KNIGHT:{cape:'#1a1a3a',body:'#3a3a6e',trim:'#b8a8ff',weapon:'#c8b8ff',kind:'SWORD'},AGIL_AXE:{cape:'#4a2e16',body:'#7a5230',trim:'#e8c98a',weapon:'#d8b078',kind:'AXE'},KLEIN_KATANA:{cape:'#8e1f1f',body:'#c23a22',trim:'#ffd76a',weapon:'#ffb02e',kind:'KATANA'},SILICA_TAMER:{cape:'#a54a72',body:'#e88ab0',trim:'#fff0f6',weapon:'#ffd8e8',kind:'RAPIER'},PALADIN:{cape:'#c22e3a',body:'#f2f2f8',trim:'#c9a227',weapon:'#ffe9a8',kind:'SWORD'}};
 
 // 6-3：聊天頻道與 GM 密技（精確比對、trim 容錯；大小寫須完全一致 iloveMTK）
 
@@ -254,7 +256,7 @@ Object.assign(ITEM_CONFIG,{
  MAT_COURAGE_FLAG:{id:'MAT_COURAGE_FLAG',name:'勇氣之旗',price:0,undroppable:true},MAT_RED_BADGE:{id:'MAT_RED_BADGE',name:'紅名公會徽章碎片',price:0,undroppable:true},MAT_BLUE_FEATHER:{id:'MAT_BLUE_FEATHER',name:'藍色羽翼羽毛',price:0,undroppable:true},MAT_ICE_KEY:{id:'MAT_ICE_KEY',name:'寒冰封印鑰匙',price:0,undroppable:true},MAT_ELF_EMBLEM:{id:'MAT_ELF_EMBLEM',name:'古代精靈徽記',price:0,undroppable:true}});
 // 7-1 冒險日誌架構：第 1~10 層每層 12 章共 120 章；本批（第一批）完成 1~5 層 60 章，
 // 6~10 層保留既有主線，第二批以 data_f6_10.js 提供 MAIN_QUESTS_F6_10 後呼叫 mergeStoryChapters 合併。
-export const STORY_LOG_CONFIG={batch:2,build:'Build 4-10',chaptersPerFloor:12,totalChapters:120,expandedFloors:[1,2,3,4,5,6,7,8,9,10],pendingFloors:[],pendingNote:''};
+export const STORY_LOG_CONFIG={batch:3,build:'Build 6-0',chaptersPerFloor:12,totalChapters:170,expandedFloors:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],pendingFloors:[],pendingNote:''};
 export { MAIN_QUESTS_F6_10 } from './data_f6_10.js'; // 7-2 第二批：第 6~10 層 60 章（data_f6_10.js）
 export function mergeStoryChapters(extra){
  if(!Array.isArray(extra))return 0;let merged=0;
@@ -263,6 +265,14 @@ export function mergeStoryChapters(extra){
  return merged;}
 import { MAIN_QUESTS_F6_10 as _F6_10 } from './data_f6_10.js';
 mergeStoryChapters(_F6_10); // 7-2：自動合併第 6~10 層 60 章進主配置表（120 章完整）
+// 8-1（Build 6-0）：第 11~20 層資料合併（data_f11_20.js 平鋪根目錄）
+import { MAIN_QUESTS_F11_20 as _F11_20, FLOOR_CONFIG_F11_20 as _FC1120, MONSTERS_F11_20 as _MON1120, BOSSES_F11_20 as _BOSS1120, ITEMS_F11_20 as _ITEM1120, BOSS_DROPS_F11_20 as _DROP1120, FLOOR_THEMES_F11_20 as _THEME1120, ARGO_MATERIALS_F11_20 as _ARGO1120, CHARACTER_STORIES as _STORIES, SIDE_QUESTS as _SIDE } from './data_f11_20.js';
+export { CHARACTER_STORIES, SIDE_QUESTS, MAIN_QUESTS_F11_20 } from './data_f11_20.js';
+Object.assign(FLOOR_CONFIG,_FC1120);Object.assign(MONSTER_CONFIG,_MON1120);Object.assign(BOSS_CONFIG,_BOSS1120);
+Object.assign(ITEM_CONFIG,_ITEM1120);Object.assign(BOSS_DROPS,_DROP1120);
+Object.assign(ARGO_QUEST_CONFIG.materialByFloor,_ARGO1120);
+for(const _q of _F11_20)if(!MAIN_QUESTS.find(x=>x.floor===_q.floor))MAIN_QUESTS.push(_q);
+MAIN_QUESTS.sort((a,b)=>a.floor-b.floor); // 主線 1~20 層共 170 章（120+50）
 
 export const CHAT_CONFIG={maxLen:80,gmCode:'iloveMTK'};
 // 6-3：茅場晶彥新手導覽步驟（5 核心 NPC 鏡頭平移 -> UI 高光；kind 對應城鎮 prop.kind，selectors 對應 DOM）
@@ -404,3 +414,5 @@ export const SCENE_CONFIG={
 // ===== 6-7（Build 3-6）十層環境主題配置表 =====
 // weatherEffect: none/sand（沙塵）/snow（飄雪）/sakura（櫻花雨）；landmark 為專屬裝飾地標類型；純 Canvas 繪製、零額外圖片。
 export const FLOOR_THEMES={"1": {"name": "起始草原", "fieldBgColor": "#12261c", "tileMainColor": "#2e6e3e", "tileSubColor": "#2a6339", "wallColor": "#5a6a8a", "dungeonMainColor": "#33333f", "dungeonSubColor": "#2c2c38", "weatherEffect": "none", "weatherLabel": "無", "landmark": "grassland", "accent": "#7bc47f"}, "2": {"name": "西部峽谷", "fieldBgColor": "#2a1e14", "tileMainColor": "#8a6a44", "tileSubColor": "#7a5c38", "wallColor": "#6e5238", "dungeonMainColor": "#3a322a", "dungeonSubColor": "#322a24", "weatherEffect": "none", "weatherLabel": "無", "landmark": "canyon", "accent": "#d8a86a"}, "3": {"name": "迷霧森林", "fieldBgColor": "#10241e", "tileMainColor": "#24503e", "tileSubColor": "#1e4434", "wallColor": "#2e5a44", "dungeonMainColor": "#26332c", "dungeonSubColor": "#202b25", "weatherEffect": "none", "weatherLabel": "無", "landmark": "forest", "accent": "#5ac8a0"}, "4": {"name": "水都羅維亞", "fieldBgColor": "#0a1e3a", "tileMainColor": "#14467e", "tileSubColor": "#0f3a6e", "wallColor": "#2a5a8a", "dungeonMainColor": "#16383e", "dungeonSubColor": "#122e34", "weatherEffect": "none", "weatherLabel": "無", "landmark": "gondola", "accent": "#4dc3ff", "bridgeColor": "#b8bcc6", "bridgeAlt": "#a4a8b4"}, "5": {"name": "遺跡都市", "fieldBgColor": "#1c1626", "tileMainColor": "#4a4258", "tileSubColor": "#3e3850", "wallColor": "#5a506e", "dungeonMainColor": "#1e1c26", "dungeonSubColor": "#17151f", "weatherEffect": "none", "weatherLabel": "無", "landmark": "flagAltar", "accent": "#5a8aff"}, "6": {"name": "機關之城", "fieldBgColor": "#241a10", "tileMainColor": "#6e5a34", "tileSubColor": "#4a4238", "wallColor": "#8a6a34", "dungeonMainColor": "#5e4e2e", "dungeonSubColor": "#3e3830", "weatherEffect": "none", "weatherLabel": "無", "landmark": "gear", "accent": "#ffd76a"}, "7": {"name": "地下鬥技場", "fieldBgColor": "#2e2010", "tileMainColor": "#c8a05e", "tileSubColor": "#b8904e", "wallColor": "#7a4a34", "dungeonMainColor": "#4e2c22", "dungeonSubColor": "#40241c", "weatherEffect": "sand", "weatherLabel": "沙塵", "landmark": "weaponRack", "accent": "#e85a3a", "maxParticles": 70}, "8": {"name": "冰雪凍原", "fieldBgColor": "#16283e", "tileMainColor": "#dcecf8", "tileSubColor": "#a8cce8", "wallColor": "#7ab0d8", "dungeonMainColor": "#1e3a56", "dungeonSubColor": "#182e46", "weatherEffect": "snow", "weatherLabel": "飄雪", "landmark": "iceCrystal", "accent": "#bfe8ff", "maxParticles": 90, "iceSlide": true}, "9": {"name": "精靈戰爭聖壇", "fieldBgColor": "#0e2418", "tileMainColor": "#1e5a3e", "tileSubColor": "#184c34", "wallColor": "#3a2a56", "dungeonMainColor": "#2a1e3e", "dungeonSubColor": "#221834", "weatherEffect": "none", "weatherLabel": "無", "landmark": "twinSwords", "accent": "#ffd76a"}, "10": {"name": "和風古都櫻花城", "fieldBgColor": "#2a1620", "tileMainColor": "#8a7a6a", "tileSubColor": "#7a6a5c", "wallColor": "#6e4a34", "dungeonMainColor": "#5e4632", "dungeonSubColor": "#4e3a2a", "weatherEffect": "sakura", "weatherLabel": "櫻花雨", "landmark": "torii", "accent": "#ffb8d8", "maxParticles": 80, "carpetColor": "#7a2434"}};
+
+Object.assign(FLOOR_THEMES,_THEME1120); // 8-1 11~20層主題（定義於檔尾故在此合併）

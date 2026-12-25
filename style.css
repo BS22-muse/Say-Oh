@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 5-6 | File: style.css === */
+/* === SAO-RPG | Version: Build 6-0 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh}
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -369,3 +369,7 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 .sigBadge{color:#3a2600;background:linear-gradient(180deg,#ffe9a8,#ffc93c);border:1.5px solid #ffd76a;border-radius:8px;padding:2px 8px;font-weight:800;display:inline-block;max-width:100%;box-sizing:border-box}
 #panel button small{color:#bcd0ff;overflow-wrap:anywhere}
 @media (max-width:768px){.shopDetail{padding:8px}.sigBadge{font-size:13px}}
+
+/* 8-1 三分頁冒險手冊 */
+.handbookTabs button{font-size:14px;font-weight:700}
+.handbookTabs button.sel{background:linear-gradient(180deg,#ffe9a8,#ffc93c);color:#3a2600}
