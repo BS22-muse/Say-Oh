@@ -1,11 +1,12 @@
-// === SAO-RPG | Version: Build 6-4 | File: data.js ===
+// === SAO-RPG | Version: Build 6-5 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v6.4.0',build:'Build 6-4',label:'Build 6-4',changelog:[
+export const VERSION_INFO={version:'v6.5.0',build:'Build 6-5',label:'Build 6-5',changelog:[
+  {build:'Build 6-5',note:'8-5：兩位斧頭男色調/標籤區分（不新增圖檔，HEAVY_AXE 重裝巨斧使維持 char_axe 原色＋「🪓 野外傭兵」徽章＋F3野外邀請副標；AGIL_AXE 重裝巨斧使．艾基爾型共用 char_axe 套暖銅深色濾鏡 sepia/saturate/hue-rotate/brightness，編隊卡頭像、對話/VN立繪、HUD頭像、地圖角色繪製四處一致＋「🏪 艾基爾型・商人」徽章＋F6主線加入副標；標籤/來源寫入 CHARACTER_ROSTER badge/origin、濾鏡寫入 ASSET_CONFIG.CHARS.AGIL_AXE.tint 與 DIALOGUE_PORTRAITS.AGIL_AXE.filter 可維護；修對話別名「艾基爾」誤指 HEAVY_AXE 改指 AGIL_AXE 且優先於「重裝巨斧」；幾何 fallback 艾基爾深膚光頭寬身區分；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-4',note:'8-4：200玩家人格DV851~1050全破關壓力測試（20原型x10變體，Node/jsdom驅動真實邏輯模擬170章/羈絆7線/支線/阿爾戈20層/雜燴兔/20領主/死亡三段/商店背包/存讀檔/邊界，非真人實機）修復：讀檔白名單截斷11~20層進度（bossCleared/chestOpened/mazeSeeds/argoUnlockedFloors/mainQuests驗證只到10層、bondStories/sideQuests/endingSeen/starburst16/elucidatorPlus20被未知欄位刪除、逐暗者+20讀檔被夾回+10、cleared只認10層）全改1~20層保留；鍛造階梯缺16~20級致逐暗者+15→+16例外崩潰，新增16~20階梯（35%/1500Col/秘銀x4/不降級）與upgradeTier防呆；阿爾戈委託第4層無菁英怪、第19層菁英地獄獵犬僅野外不在迷宮致免費委託永遠無法完成，沼澤巨蛙標記菁英、地獄獵犬改野外+迷宮雙區；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-3',note:'8-3：編隊卡片頭像修復（CHARACTER_ROSTER 9位與ASSET_CONFIG.CHARS逐一對應，AGIL_AXE共用char_axe、KLEIN_KATANA共用char_samurai、SILICA_TAMER共用char_tamer，卡片左側圓角頭像框不依賴預載完成、onerror幾何首字fallback絕不留白）；地上掉落美化（移除白色倒T光柱，地面radialGradient擴散光圈＋漂浮寶石/道具小圖示，裝備金光、材料電光藍、消耗品暖黃，靠近加速閃爍並提示E拾取且E可實際拾取、磁吸自動拾取不變，粒子每掉落上限8）；冒險手冊移至頭像樹狀選單最外層與4母項並列；阿爾戈全身圖更新（上傳白底圖>240去背getbbox腳底對齊128x128透明WebP q82覆蓋npc_argo.webp，城鎮scale恢復1.0鞋底對齊影子，對話左側同圖立繪高約180px，修復argo英文名/立繪消失，標題中文「情報販子．阿爾戈」）；170章/數值/舊存檔相容'},
   {build:'Build 6-2',note:'8-2：聖騎士團長char_paladin（128x128）＋11~20層領主boss_f11~boss_f20（220x220）白底合輯連通元件裁切去背WebP q82腳底對齊，綁定ASSET_CONFIG.CHARS.PALADIN/BOSSES 11~20與對話立繪/編隊頭像，載入失敗幾何fallback保留；背包與裝備拆分（🎒道具背包純檢視＋消耗品使用，點裝備只顯示說明與隊長/搭檔戰力比較不穿戴；⚔️雙人裝備隊長3格＋搭檔3格，點格列背包可替換裝備⬆/✨共鳴標示、卸下與雙人互換，共用背包不複製不遺失，G鍵與選單入口，B鍵開背包）；頭像二層樹狀折疊選單（👤角色/🎒物品/💾系統/⚙️其他手風琴同時只展開一類，未分配點數紅點母項與子項可見）；城鎮阿爾戈地圖繪製scale 0.65（對話立繪不變）；170章/數值/舊存檔相容'},
@@ -191,9 +192,9 @@ export const CHARACTER_ROSTER={
  NOVICE:{id:'NOVICE',name:'原創新手',color:'#3d7bd6',preferredWeapon:'SWORD',isImmortal:true,baseSvda:{str:8,vit:10,dex:8,agi:8},baseHp:150,moveSpeed:2.8,passive:'不屈意志',passiveDesc:'HP<30%受傷-20%',growthPerLv:{str:2,vit:2,dex:2,agi:3},unlock:'初始角色',ult:{name:'勇氣連斬',cd:12,hits:3,mult:1.1,range:2.4,angle:Math.PI*2/3,heal:0.15},switchSkill:{name:'救援斜斬',mult:1.4,buff:'heal'}},
  BLACK_SWORDSMAN:{id:'BLACK_SWORDSMAN',name:'黑衣劍士',color:'#1a1a22',preferredWeapon:'SWORD',baseSvda:{str:14,vit:11,dex:16,agi:14},baseHp:180,moveSpeed:3.1,passive:'封弊者反應',passiveDesc:'劍技後搖-15%',growthPerLv:{str:3,vit:4,dex:3,agi:2},unlock:'擊敗第1層領主',ult:{name:'星光連流擊',cd:16,hits:8,mult:0.75,range:2.6,angle:Math.PI*110/180},switchSkill:{name:'魔劍侵襲',mult:2.0,buff:'atk'}},
  FLASH_RAPIER:{id:'FLASH_RAPIER',name:'閃光細劍使',color:'#e8e8f2',preferredWeapon:'RAPIER',baseSvda:{str:12,vit:10,dex:15,agi:18},baseHp:165,moveSpeed:3.3,passive:'閃光連擊',passiveDesc:'普攻20%追加一刺',growthPerLv:{str:2,vit:3,dex:5,agi:2},unlock:'抵達第2層迷宮',ult:{name:'聖詠六連刺',cd:15,hits:6,mult:0.9,range:2.8,angle:Math.PI/6,crit:true},switchSkill:{name:'閃光穿刺',mult:1.7,buff:'crit'}},
- HEAVY_AXE:{id:'HEAVY_AXE',name:'重裝巨斧使',color:'#6a4a2a',preferredWeapon:'AXE',baseSvda:{str:16,vit:18,dex:8,agi:8},baseHp:260,moveSpeed:2.7,passive:'鋼鐵之軀',passiveDesc:'霸體+防禦提升',growthPerLv:{str:4,vit:5,dex:1,agi:1},unlock:'抵達第3層野外',ult:{name:'泰坦崩山擊',cd:16,hits:1,mult:3.8,range:3.8,angle:Math.PI,stun:2},switchSkill:{name:'震地嘲諷',mult:1.5,buff:'shield'}},
+ HEAVY_AXE:{id:'HEAVY_AXE',name:'重裝巨斧使',badge:'🪓 野外傭兵',origin:'F3 野外邀請加入',color:'#6a4a2a',preferredWeapon:'AXE',baseSvda:{str:16,vit:18,dex:8,agi:8},baseHp:260,moveSpeed:2.7,passive:'鋼鐵之軀',passiveDesc:'霸體+防禦提升',growthPerLv:{str:4,vit:5,dex:1,agi:1},unlock:'抵達第3層野外',ult:{name:'泰坦崩山擊',cd:16,hits:1,mult:3.8,range:3.8,angle:Math.PI,stun:2},switchSkill:{name:'震地嘲諷',mult:1.5,buff:'shield'}},
  DARK_ELF_KNIGHT:{id:'DARK_ELF_KNIGHT',name:'黑精靈騎士',color:'#2a2a4a',preferredWeapon:'SWORD',baseSvda:{str:18,vit:16,dex:20,agi:18},baseHp:230,moveSpeed:3.2,passive:'暗精靈劍舞',passiveDesc:'Switch進場全屬性+15%（8秒）',growthPerLv:{str:3,vit:4,dex:4,agi:3},unlock:'第4層水都羅維亞劇情對話',ult:{name:'暗黑精靈斬．奧義',cd:15,hits:5,mult:1.0,range:2.8,angle:Math.PI*2/3},switchSkill:{name:'暗黑精靈斬',mult:1.9,buff:'allStats'}},
- AGIL_AXE:{id:'AGIL_AXE',name:'重裝巨斧使．艾基爾型',color:'#5a3a1e',preferredWeapon:'AXE',baseSvda:{str:24,vit:28,dex:12,agi:12},baseHp:380,moveSpeed:2.8,passive:'鐵壁商人',passiveDesc:'霸體+防禦大幅提升',growthPerLv:{str:4,vit:6,dex:2,agi:2},unlock:'擊敗第6層領主雙頭魔像．布拉格',ult:{name:'泰坦崩山擊．改',cd:16,hits:1,mult:4.2,range:4,angle:Math.PI,stun:2},switchSkill:{name:'震地巨斧',mult:1.8,buff:'shield'}},
+ AGIL_AXE:{id:'AGIL_AXE',name:'重裝巨斧使．艾基爾型',badge:'🏪 艾基爾型・商人',origin:'F6 主線加入',color:'#5a3a1e',preferredWeapon:'AXE',baseSvda:{str:24,vit:28,dex:12,agi:12},baseHp:380,moveSpeed:2.8,passive:'鐵壁商人',passiveDesc:'霸體+防禦大幅提升',growthPerLv:{str:4,vit:6,dex:2,agi:2},unlock:'擊敗第6層領主雙頭魔像．布拉格',ult:{name:'泰坦崩山擊．改',cd:16,hits:1,mult:4.2,range:4,angle:Math.PI,stun:2},switchSkill:{name:'震地巨斧',mult:1.8,buff:'shield'}},
  KLEIN_KATANA:{id:'KLEIN_KATANA',name:'紅髮太刀使．克萊因型',color:'#c23a22',preferredWeapon:'KATANA',baseSvda:{str:26,vit:22,dex:28,agi:26},baseHp:320,moveSpeed:3.3,passive:'風林火山',passiveDesc:'Switch火炎太刀斬灼燒周圍敵人',growthPerLv:{str:4,vit:4,dex:4,agi:3},unlock:'擊敗第7層領主獅子王．納賈',ult:{name:'火炎太刀奧義',cd:15,hits:6,mult:1.0,range:2.8,angle:Math.PI*2/3},switchSkill:{name:'火炎太刀斬',mult:2.1,buff:'flame'}},
  SILICA_TAMER:{id:'SILICA_TAMER',name:'馴獸使．西莉卡型',color:'#e88ab0',preferredWeapon:'RAPIER',baseSvda:{str:20,vit:20,dex:30,agi:30},baseHp:290,moveSpeed:3.4,passive:'小龍的祝福',passiveDesc:'Switch小龍噴火並持續回復隊長HP',growthPerLv:{str:3,vit:4,dex:5,agi:4},unlock:'擊敗第8層領主寒冰女王．芙蕾雅',ult:{name:'小龍吐息連擊',cd:15,hits:6,mult:0.95,range:2.8,angle:Math.PI/2},switchSkill:{name:'小龍噴火',mult:1.8,buff:'dragonHeal'}},
  PALADIN:{id:'PALADIN',name:'聖騎士團長',color:'#e8e8f2',preferredWeapon:'SWORD',baseSvda:{str:34,vit:40,dex:30,agi:24},baseHp:520,moveSpeed:3.0,passive:'最強之盾',passiveDesc:'防禦大幅提升、Switch神聖盾反',growthPerLv:{str:4,vit:6,dex:3,agi:2},unlock:'第17層擊敗神聖劍影試煉',ult:{name:'神聖劍．天罰連斬',cd:16,hits:8,mult:1.05,range:2.8,angle:Math.PI/4},switchSkill:{name:'神聖盾反',mult:1.9,buff:'shield'}}};
@@ -314,7 +315,7 @@ export const ASSET_CONFIG={
   RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false},
   BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false},
   PALADIN:{src:'./assets/chars/char_paladin.webp',scale:1.0,offsetY:0,flipDefault:false},
-   AGIL_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'HEAVY_AXE'}, // 8-3 判讀：艾基爾無專屬圖（char_axe 為 HEAVY_AXE），共用 char_axe 不留白
+   AGIL_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'HEAVY_AXE',tint:'sepia(.75) saturate(2) hue-rotate(-22deg) brightness(.68) contrast(1.12)'}, // 8-5：艾基爾無專屬圖共用 char_axe，暖銅深色濾鏡區分（編隊/對話/HUD/地圖一致，HEAVY_AXE 原色）
    KLEIN_KATANA:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'RED_SAMURAI'},
    SILICA_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'BEAST_TAMER'}},
  // 6-10（Build 3-9）城鎮 5 位常駐 NPC 貼圖（96x96 去背 WebP，鞋底貼齊畫布底部）；kind 對應 NPC_CONFIG.TOWN_NPCS
@@ -384,12 +385,12 @@ export const DIALOGUE_PORTRAITS={
  RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使'},
  BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使少女'},
  PALADIN:{src:'./assets/chars/char_paladin.webp',name:'聖騎士團長'},
- AGIL_AXE:{src:'./assets/chars/char_axe.webp',name:'重裝巨斧使．艾基爾型'},
+ AGIL_AXE:{src:'./assets/chars/char_axe.webp',name:'重裝巨斧使．艾基爾型',filter:'sepia(.75) saturate(2) hue-rotate(-22deg) brightness(.68) contrast(1.12)'}, // 8-5 與 ASSET_CONFIG.CHARS.AGIL_AXE.tint 同步
  KLEIN_KATANA:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使．克萊因型'},
  SILICA_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使．西莉卡型'},
  argo:{src:'./assets/npcs/npc_argo.webp',name:'情報販子．阿爾戈'}, // 8-3：kind 小寫直達（修 argo 英文名/立繪消失）
  admin:{src:'./assets/npcs/npc_admin.webp',name:'系統管理員・茅場晶彥',warn:true}};
-export const DIALOGUE_PORTRAIT_ALIASES=[['茅場','ADMIN'],['系統管理員','ADMIN'],['阿爾戈','ARGO'],['希爾薇','shopItem'],['巴爾特','shopEquip'],['克勞德','forge'],['情報官','squad'],['轉移門管理員','gate'],['黑衣劍士','BLACK_SWORDSMAN'],['閃光細劍','FLASH_RAPIER'],['亞絲娜','FLASH_RAPIER'],['基茲梅爾','DARK_ELF_KNIGHT'],['黑精靈','DARK_ELF_KNIGHT'],['重裝巨斧','HEAVY_AXE'],['艾基爾','HEAVY_AXE'],['紅髮太刀','RED_SAMURAI'],['克萊因','RED_SAMURAI'],['馴獸使','BEAST_TAMER'],['西莉卡','BEAST_TAMER'],['聖騎士團長','PALADIN']];
+export const DIALOGUE_PORTRAIT_ALIASES=[['茅場','ADMIN'],['系統管理員','ADMIN'],['阿爾戈','ARGO'],['希爾薇','shopItem'],['巴爾特','shopEquip'],['克勞德','forge'],['情報官','squad'],['轉移門管理員','gate'],['黑衣劍士','BLACK_SWORDSMAN'],['閃光細劍','FLASH_RAPIER'],['亞絲娜','FLASH_RAPIER'],['基茲梅爾','DARK_ELF_KNIGHT'],['黑精靈','DARK_ELF_KNIGHT'],['艾基爾','AGIL_AXE'],['重裝巨斧','HEAVY_AXE'],['紅髮太刀','RED_SAMURAI'],['克萊因','RED_SAMURAI'],['馴獸使','BEAST_TAMER'],['西莉卡','BEAST_TAMER'],['聖騎士團長','PALADIN']];
 // 7-3（Build 4-7）Q0 新手實戰任務鏈
 export const TUTORIAL_Q0={steps:[
  {id:'Q0_1',title:'補給的準備',kind:'shopItem',npcName:'道具商．希爾薇',label:'找道具商．希爾薇，親手購買 1 瓶「初級回復藥水」'},

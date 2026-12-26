@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-4 | File: ui.js ===
+// === SAO-RPG | Version: Build 6-5 | File: ui.js ===
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
 import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from './engine.js';
@@ -7,20 +7,20 @@ import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, 
 export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),c=CHARACTER_ROSTER[id]||{name:id,color:'#3a4a7a'};
  const fb='<span class="charAvatarFallback" style="background:'+c.color+'" aria-hidden="true">'+String(c.name||id).charAt(0)+'</span>';
  if(!cfg)return '<span class="charAvatarFrame" data-avatar="'+id+'">'+fb+'</span>';
- return '<span class="charAvatarFrame" data-avatar="'+id+'">'+fb+'<img class="'+(cls||'charAvatarThumb')+'" src="'+cfg.src+'" alt="'+c.name+'" loading="lazy" onerror="this.style.display=\'none\'"></span>';}
+ return '<span class="charAvatarFrame" data-avatar="'+id+'">'+fb+'<img class="'+(cls||'charAvatarThumb')+'" src="'+cfg.src+'" alt="'+c.name+'" loading="lazy"'+(cfg.tint?' style="filter:'+cfg.tint+'" data-tint="1"':'')+' onerror="this.style.display=\'none\'"></span>';} // 8-5 共用圖色調區分
 export const NPC_HEAD_LINES={shopItem:'歡迎光臨！藥水與水晶都備齊了，活著回來最重要。',shopEquip:'挑把順手的傢伙吧，裝備可是第二條命。',forge:'爐火正旺！把武器交給我，敲出它的極限。',squad:'攻略者，編隊與情報都在這裡——活著攻下下一層。',argo:'喲，情報可是要收費的喔。',gate:'轉移門運作正常，選擇你要前往的樓層。'};
 export function npcHeadHtml(kind){const p=DIALOGUE_PORTRAITS[kind]||DIALOGUE_PORTRAITS[{argo:'ARGO',admin:'ADMIN'}[kind]];if(!p)return '';
- return '<div class="npcHead"><img class="npcHeadAvatar" src="'+p.src+'" alt="" onerror="this.style.display=\'none\'"><div><div class="npcHeadName">'+p.name+'</div><div class="npcHeadLine">「'+(NPC_HEAD_LINES[kind]||'歡迎，攻略者。')+'」</div></div></div>';}
+ return '<div class="npcHead"><img class="npcHeadAvatar" src="'+p.src+'" alt=""'+(p.filter?' style="filter:'+p.filter+'"':'')+' onerror="this.style.display=\'none\'"><div><div class="npcHeadName">'+p.name+'</div><div class="npcHeadLine">「'+(NPC_HEAD_LINES[kind]||'歡迎，攻略者。')+'」</div></div></div>';}
 export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.banner='小隊編制所只能在城鎮使用（P或編隊鈕）';S.bannerT=2;return;}
  const _bc=S.player.bossCleared||{},_tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!_bc[f])||10;
  const _pc=S.player.partnerId?CHARACTER_ROSTER[S.player.partnerId]:null;
  let h=npcHeadHtml('squad')+'<h2>攻略組情報官 — 小隊編制所</h2><p>情報：'+(_bc[10]?'前十層領主已全破，《前線攻略組英雄》！':'下一目標第 '+_tf+' 層領主「'+BOSS_CONFIG[_tf].name+'」，血量剩 25% 進入狂暴，注意紅色預警範圍與安全區提示。')+'</p><p>隊長主控、搭檔AI自動戰鬥（普攻40%）。Q 真雙人控制權互換+連攜（冷卻10秒，硬直中不可切換），T奧義。搭檔力竭回城復活，不掉裝不陣亡。</p>';
- h+='<div class="squadTop"><div class="squadTopCard leaderCard"><div class="role">👑 主控隊長</div><b>'+leader().name+'</b><br>被動：'+leader().passive+'</div><div class="squadTopCard partnerCard"><div class="role">⚔️ AI 搭檔</div><b>'+(_pc?_pc.name:'（單人出戰）')+'</b><br>'+(_pc?'被動：'+_pc.passive:'尚未編入搭檔')+'</div></div>';
+ h+='<div class="squadTop"><div class="squadTopCard leaderCard"><div class="role">👑 主控隊長</div><b>'+leader().name+'</b>'+(leader().badge?'<span class="badge charBadge">'+leader().badge+'</span>':'')+(leader().origin?'<div class="charOrigin">'+leader().origin+'</div>':'')+'被動：'+leader().passive+'</div><div class="squadTopCard partnerCard"><div class="role">⚔️ AI 搭檔</div><b>'+(_pc?_pc.name:'（單人出戰）')+'</b>'+(_pc&&_pc.badge?'<span class="badge charBadge">'+_pc.badge+'</span>':'')+(_pc&&_pc.origin?'<div class="charOrigin">'+_pc.origin+'</div>':'<br>')+(_pc?'被動：'+_pc.passive:'尚未編入搭檔')+'</div></div>';
  h+='<div class="squadGrid">';
  for(const id of Object.keys(CHARACTER_ROSTER)){const c=CHARACTER_ROSTER[id],dead=(S.player.deadChars||[]).includes(id),un=(S.player.unlockedChars||[]).includes(id);
   const sel=id===S.player.leaderId?' selLeader':id===S.player.partnerId?' selPartner':'';
   const badge=id===S.player.leaderId?'<span class="badge badgeLeader">👑 隊長</span>':id===S.player.partnerId?'<span class="badge badgePartner">⚔️ 搭檔</span>':'';
-  h+='<div class="charCard'+sel+'" data-char="'+id+'"'+(dead?' style="filter:grayscale(1);opacity:.65"':'')+'>'+charAvatarHtml(id)+'<b>'+c.name+'</b>'+badge+'<br>被動：'+c.passive+'（'+c.passiveDesc+'）<br>擅長'+WEAPON_TYPES[c.preferredWeapon].name+'｜奧義：'+c.ult.name+'（冷卻'+c.ult.cd+'秒）<br>Switch：'+c.switchSkill.name+(dead?'<br>【已陣亡】':un?'':'<br>【未解鎖：'+c.unlock+'】');
+  h+='<div class="charCard'+sel+'" data-char="'+id+'"'+(dead?' style="filter:grayscale(1);opacity:.65"':'')+'>'+charAvatarHtml(id)+'<b>'+c.name+'</b>'+badge+(c.badge?'<span class="badge charBadge" data-char-badge="'+id+'">'+c.badge+'</span>':'')+(c.origin?'<div class="charOrigin" data-char-origin="'+id+'">'+c.origin+'</div>':'')+'被動：'+c.passive+'（'+c.passiveDesc+'）<br>擅長'+WEAPON_TYPES[c.preferredWeapon].name+'｜奧義：'+c.ult.name+'（冷卻'+c.ult.cd+'秒）<br>Switch：'+c.switchSkill.name+(dead?'<br>【已陣亡】':un?'':'<br>【未解鎖：'+c.unlock+'】');
   if(dead)h+='<button data-revive="'+id+'">💎 高級復活水晶復活（持有 x'+(S.player.bag.REVIVE_CRYSTAL_ADVANCED||0)+'）</button>';
   if(un&&!dead)h+='<button data-leader="'+id+'">設為隊長</button>'+((S.player.unlockedChars||[]).length>1?'<button data-partner="'+id+'">設為搭檔</button>':'');
   h+='</div>';}
@@ -83,7 +83,7 @@ export const _uiCache={};
 export function _setText(id,v){if(_uiCache[id]!==v){_uiCache[id]=v;const el=document.getElementById(id);if(el)el.textContent=v;}}
 export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fill=document.getElementById('hpFill');if(fill){fill.style.width=(p*100)+'%';fill.style.background=hpColor(p);}const ef=document.getElementById('expFill');if(ef)ef.style.width=(clamp(S.player.exp/(100*S.player.level),0,1)*100)+'%';
  {const _af=document.getElementById('avatarFace'),_acfg=charSpriteConfig(S.player.leaderId);
-  if(_af){if(_acfg){if(_af.dataset.spriteSrc!==_acfg.src){_af.dataset.spriteSrc=_acfg.src;_af.innerHTML='<img class="hudAvatarThumb" src="'+_acfg.src+'" alt="" onerror="this.parentNode.textContent=\''+String(leader().name).charAt(0)+'\'">';}}
+  if(_af){if(_acfg){const _akey=S.player.leaderId+'|'+_acfg.src;if(_af.dataset.spriteSrc!==_akey){_af.dataset.spriteSrc=_akey;_af.innerHTML='<img class="hudAvatarThumb" src="'+_acfg.src+'" alt=""'+(_acfg.tint?' style="filter:'+_acfg.tint+'" data-tint="1"':'')+' onerror="this.parentNode.textContent=\''+String(leader().name).charAt(0)+'\'">';}} // 8-5 共用圖換隊長也要更新色調
    else{if(_af.dataset.spriteSrc){delete _af.dataset.spriteSrc;_af.textContent='';}_setText('avatarFace',((S.player.playerName||leader().name||'新').charAt(0)));}}}_setText('hudName',(S.player.title?'《'+S.player.title+'》':'')+(S.player.playerName||'無名攻略者')+'・'+leader().name+' Lv'+S.player.level+(S.player.poison>0?'  ☠中毒':'')+(S.player.slowT>0?'  ❄減速':'')+(S.godMode?'  🛡️無敵':''));_setText('hpText','HP '+Math.ceil(S.player.hp)+' / '+maxHp());
  _setText('hudSub','第 '+S.player.floor+' 層・'+({TOWN:'城鎮',FIELD:'野外',LABYRINTH:'迷宮',BOSS:'領主房'})[S.player.scene]+'・Col '+S.player.col+'・EXP '+S.player.exp+'/'+(100*S.player.level));
  const dot=document.getElementById('freeDot');if(dot){const fp=S.player.freePoints||0;dot.style.display=fp>0?'block':'none';if(fp>0)_setText('freeDot',String(fp));const md=document.getElementById('menuDot');if(md)md.style.display=fp>0?'block':'none';const mds=document.getElementById('menuDotSub');if(mds)mds.style.display=fp>0?'block':'none';}
@@ -487,7 +487,7 @@ export function resolveDialoguePortrait(speaker,title,bodyHtml){
  if(boss&&boss[1])return{key:'BOSS'+boss[1],src:'./assets/bosses/boss_f'+boss[1]+'.webp',name:'第 '+boss[1]+' 層領主'};
  return null;}
 export function dialoguePortraitHtml(speaker,title,bodyHtml){const p=resolveDialoguePortrait(speaker,title,bodyHtml);if(!p)return '';
- return '<div class="dlgPortraitWrap'+(p.warn?' warn':'')+'"><img class="dlgPortrait" src="'+p.src+'" alt="" onerror="this.parentNode.style.display=\'none\'"><div class="dlgNameBadge">'+p.name+'</div></div>';}
+ return '<div class="dlgPortraitWrap'+(p.warn?' warn':'')+'"><img class="dlgPortrait" src="'+p.src+'" alt=""'+(p.filter?' style="--charTint:'+p.filter+'" data-tint="1"':'')+' onerror="this.parentNode.style.display=\'none\'"><div class="dlgNameBadge">'+p.name+'</div></div>';}
 export function setGuidePortrait(speaker){const box=document.getElementById('guideBox');if(!box)return false;
  let wrap=document.getElementById('guidePortrait');if(!wrap){wrap=document.createElement('div');wrap.id='guidePortrait';box.insertBefore(wrap,box.firstChild);}
  wrap.innerHTML=dialoguePortraitHtml(speaker,'','');return true;}
@@ -495,14 +495,14 @@ export function setGuidePortrait(speaker){const box=document.getElementById('gui
 // 狀態1 功能NPC選單（任務/商店）｜狀態2 劇情聊天（隊長立繪面對面、說話方全亮放大）｜狀態3 派發/結算（金色接取/領獎＋任務委託單）
 export const VN_STATE={mode:null,step:0,lines:[],buttons:[],commission:null,npcKey:null,extraButtons:[]};
 export function heroPortrait(){const id=S.player.leaderId;
- const alias={AGIL_AXE:'HEAVY_AXE',KLEIN_KATANA:'RED_SAMURAI',SILICA_TAMER:'BEAST_TAMER'}[id]||id;
+ const alias={KLEIN_KATANA:'RED_SAMURAI',SILICA_TAMER:'BEAST_TAMER'}[id]||id; // 8-5 AGIL_AXE 直達自身立繪（含色調），不再借 HEAVY_AXE
  const p=DIALOGUE_PORTRAITS[alias];const cfg=charSpriteConfig(id);
- if(p)return{key:id,src:p.src,name:(S.player.playerName||'無名攻略者')+'・'+leader().name};
- if(cfg)return{key:id,src:cfg.src,name:(S.player.playerName||'無名攻略者')+'・'+leader().name};
+ if(p)return{key:id,src:p.src,filter:p.filter||null,name:(S.player.playerName||'無名攻略者')+'・'+leader().name};
+ if(cfg)return{key:id,src:cfg.src,filter:cfg.tint||null,name:(S.player.playerName||'無名攻略者')+'・'+leader().name};
  return{key:id,src:'./assets/chars/char_novice.webp',name:(S.player.playerName||'無名攻略者')};}
 function _vnSideHtml(p,side,active){if(!p)return '<div class="vnSide vn'+side+'"></div>';
  const argoCls=String(p.src).includes('npc_argo')?' vnPortraitArgo':''; // 8-3 阿爾戈左側立繪高約180px
- return '<div class="vnSide vn'+side+(active?' vnActive':' vnDim')+'" data-portrait="'+(p.key||'')+'"><img class="vnPortrait'+argoCls+'" src="'+p.src+'" alt="'+p.name+'" onerror="this.style.display=\'none\'"><div class="dlgNameBadge">'+p.name+'</div></div>';}
+ return '<div class="vnSide vn'+side+(active?' vnActive':' vnDim')+'" data-portrait="'+(p.key||'')+'"><img class="vnPortrait'+argoCls+'" src="'+p.src+'" alt="'+p.name+'"'+(p.filter?' style="--charTint:'+p.filter+'" data-tint="1"':'')+' onerror="this.style.display=\'none\'"><div class="dlgNameBadge">'+p.name+'</div></div>';}
 export function vnLineSpeaker(line,npc){const s=typeof line==='object'&&line?line.speaker:null;
  if(s==='hero'||s==='player')return 'hero';if(s==='npc')return 'npc';
  const text=typeof line==='object'&&line?String(line.text||''):String(line||'');

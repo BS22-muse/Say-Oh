@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-4 | File: engine.js ===
+// === SAO-RPG | Version: Build 6-5 | File: engine.js ===
 // engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
 export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,showSpriteBaseline:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
@@ -179,13 +179,13 @@ export const SpriteAssets={images:{},status:{},started:false,
  reset(){this.images={};this.status={};this.started=false;}};
 export function spriteFlip(e,cfg){const left=Math.cos(e&&e.face||0)<0;return left!==!!(cfg&&cfg.flipDefault);}
 export function spriteDrawRect(e,cfg,r,cx,cy,kind){const base=kind==='boss'?r*4:kind==='mob'?r*4.2:r*4.5,w=base*((cfg&&cfg.scale)||1),h=w,anchorY=cy+((cfg&&cfg.offsetY)||0);return{x:cx-w/2,y:anchorY-h,w,h,anchorX:cx,anchorY,flip:spriteFlip(e,cfg)};}
-export function drawSpriteImage(img,rect,flash){ctx.save();if(rect.flip){ctx.translate(rect.anchorX*2,0);ctx.scale(-1,1);}ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h);
+export function drawSpriteImage(img,rect,flash,tint){ctx.save();if(rect.flip){ctx.translate(rect.anchorX*2,0);ctx.scale(-1,1);}if(tint){try{ctx.filter=tint;}catch(e){}}ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h); // 8-5 共用圖色調（艾基爾暖銅深色，ctx.filter 不支援時退回原色＋標籤區分）
  if(flash){try{ctx.filter='brightness(0) invert(1)';}catch(e){}ctx.globalAlpha=0.85;ctx.drawImage(img,rect.x,rect.y,rect.w,rect.h);}ctx.restore();return rect;}
 export function drawSpriteBaseline(rect){if(!S.showSpriteBaseline)return false;ctx.save();ctx.strokeStyle='#ff2e2e';ctx.fillStyle='#ff2e2e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rect.x,rect.anchorY);ctx.lineTo(rect.x+rect.w,rect.anchorY);ctx.stroke();ctx.beginPath();ctx.arc(rect.anchorX,rect.anchorY,4,0,7);ctx.fill();ctx.restore();return true;}
 export function drawHero(e,id,r,isPlayer,cx,cy){const down=e.down||(isPlayer&&S.player.dead);const st0=CHAR_STYLE[id]||CHAR_STYLE.NOVICE;const st=down?{cape:'#4a4a52',body:'#6a6a72',trim:'#9a9aa2',weapon:'#8a8a92',kind:st0.kind}:(isPlayer&&CAPE_COLORS[S.player.capeColor]?Object.assign({},st0,{cape:CAPE_COLORS[S.player.capeColor].hex}):st0),flash=e.flash>0;
  const _scfg=charSpriteConfig(id),_simg=SpriteAssets.getChar(id);
  if(_simg&&_scfg){const _down=e.down||(isPlayer&&S.player.dead),_bob=_down?0:Math.sin(S.time*9+(e.x+e.y)*2)*1.6,_rect=spriteDrawRect(e,_scfg,r,cx,cy-(e.z||0)*40+_bob,'char');
-  ctx.save();if(_down)ctx.globalAlpha=0.65;drawSpriteImage(_simg,_rect,e.flash>0);ctx.restore();drawSpriteBaseline(_rect);
+  ctx.save();if(_down)ctx.globalAlpha=0.65;drawSpriteImage(_simg,_rect,e.flash>0,_scfg.tint||null);ctx.restore();drawSpriteBaseline(_rect);
   // 6-12-1（Build 4-1）貼圖本身已繪有武器：靜止/移動隱藏幾何武器（消除白色矩形塊），僅攻擊瞬間保留發光劍氣光弧與強化光暈（+4 藍/+7 金/+10 紅蓮）。
   const _atk=!_down&&(isPlayer?(S.player.swing>0||S.player.state==='sonicDash'||S.player.state==='sonicWindup'||S.player.state==='sonicStun'):(e.swing>0));
   if(_atk){const _glow=isPlayer?weaponGlowColor():null,_arc=_glow||'#dfe8ff';
@@ -194,7 +194,7 @@ export function drawHero(e,id,r,isPlayer,cx,cy){const down=e.down||(isPlayer&&S.
    if(_glow){ctx.globalAlpha=0.45;ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(cx,cy-r*1.1+_bob,r*1.9,r*1.05,0,e.face-0.9,e.face+0.9);ctx.stroke();}
    ctx.restore();}
   return _rect;}
- const wide=id==='HEAVY_AXE'?1.25:1,bob=down?0:Math.sin(S.time*9+(e.x+e.y)*2)*1.6,by=cy-r*1.35-(e.z||0)*40+bob;
+ const wide=(id==='HEAVY_AXE'||id==='AGIL_AXE')?1.25:1,bob=down?0:Math.sin(S.time*9+(e.x+e.y)*2)*1.6,by=cy-r*1.35-(e.z||0)*40+bob;
  const fx=Math.cos(e.face),fy=Math.sin(e.face);
  if(id==='FLASH_RAPIER'&&!flash&&!down)for(let i=1;i<=3;i++)ell(cx-fx*i*9,by+fy*i*4,r*0.8*wide,r*0.95,'rgba(255,140,190,'+(0.28-i*0.07)+')');
  const sway=Math.sin(S.time*7+(e.x-e.y)*3)*5-(e.vx||0)*2;
@@ -202,7 +202,7 @@ export function drawHero(e,id,r,isPlayer,cx,cy){const down=e.down||(isPlayer&&S.
  const cg=ctx.createLinearGradient(cx,by-r,cx,cy+4);cg.addColorStop(0,flash?'#fff':st.cape);cg.addColorStop(1,flash?'#fff':'#0a0f1e');poly([[cx-r*wide,by-r*0.4],[cx+r*wide,by-r*0.4],[cx+sway-fx*6,cy+2]],cg);line(cx-r*wide,by-r*0.4,cx+sway-fx*6,cy+2,flash?'#fff':st.trim,1.5);line(cx+r*wide,by-r*0.4,cx+sway-fx*6,cy+2,flash?'#fff':st.trim,1.5);
  const bg2=ctx.createLinearGradient(cx-r*wide,by,cx+r*wide,by);bg2.addColorStop(0,flash?'#fff':'#101623');bg2.addColorStop(.5,flash?'#fff':st.body);bg2.addColorStop(1,flash?'#fff':'#05070d');ell(cx,by,r*wide,r*1.05,bg2);circ(cx-r*wide*0.82,by-r*0.55,r*0.34,flash?'#fff':st.trim);circ(cx+r*wide*0.82,by-r*0.55,r*0.34,flash?'#fff':st.trim);line(cx-r*0.6*wide,by+r*0.42,cx+r*0.6*wide,by+r*0.42,flash?'#fff':'#3a2a18',3);circ(cx,by+r*0.42,2.5,flash?'#fff':down?'#8a8a92':'#ffd76a');line(cx,by-r*0.7,cx,by+r*0.4,flash?'#fff':'rgba(255,255,255,.35)',1.2);ctx.strokeStyle=flash?'#fff':down?'rgba(140,140,150,.45)':'rgba(0,229,255,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(cx,by,r*wide,r*1.05,0,0,7);ctx.stroke();
  ell(cx,by-r*0.18,r*0.72*wide,r*0.78,flash?'#fff':st.trim);
- circ(cx,by-r*1.05,r*0.52,flash?'#fff':down?'#9a9aa2':'#f2c9a0');const hair=down?'#55555e':id==='FLASH_RAPIER'?'#7a4a26':id==='HEAVY_AXE'?'#4a3520':'#16181f';for(let hi2=-2;hi2<=2;hi2++)poly([[cx+hi2*r*0.22-r*0.13,by-r*1.32],[cx+hi2*r*0.22+r*0.13,by-r*1.32],[cx+hi2*r*0.3,by-r*(1.72-Math.abs(hi2)*0.13)]],flash?'#fff':hair);ell(cx,by-r*1.3,r*0.52,r*0.3,flash?'#fff':hair);
+ circ(cx,by-r*1.05,r*0.52,flash?'#fff':down?'#9a9aa2':id==='AGIL_AXE'?'#8a5a34':'#f2c9a0');const hair=down?'#55555e':id==='FLASH_RAPIER'?'#7a4a26':id==='HEAVY_AXE'?'#4a3520':'#16181f';if(id!=='AGIL_AXE'){for(let hi2=-2;hi2<=2;hi2++)poly([[cx+hi2*r*0.22-r*0.13,by-r*1.32],[cx+hi2*r*0.22+r*0.13,by-r*1.32],[cx+hi2*r*0.3,by-r*(1.72-Math.abs(hi2)*0.13)]],flash?'#fff':hair);ell(cx,by-r*1.3,r*0.52,r*0.3,flash?'#fff':hair);} // 8-5 艾基爾幾何 fallback 深膚光頭，HEAVY_AXE 保留頭髮
  const gx=cx+fx*r*0.34,gy=by-r*1.08+fy*r*0.18;
  ell(gx,gy,r*0.42,r*0.2,flash?'#fff':down?'#7a7a82':'#00E5FF');line(gx-r*0.42,gy,gx+r*0.42,gy,flash?'#fff':'#0a2a3a',2);
  const lv=isPlayer&&!down?weaponUpgradeLv():0,glow=isPlayer&&!down?weaponGlowColor():null;
