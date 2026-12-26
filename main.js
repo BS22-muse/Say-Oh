@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-3 | File: main.js ===
+// === SAO-RPG | Version: Build 6-4 | File: main.js ===
 // main.js — 進入點：初始化狀態、串接模組、requestAnimationFrame 主迴圈。
 import { ASSET_CONFIG, LANDMARK_LAYOUT, SCENE_CONFIG, FLOOR_THEMES, BOSS_CONFIG, DIALOGUE_PORTRAITS, TUTORIAL_Q0, INITIAL_QUEST_GUIDE, KAYABA_OPENING_LINES, MAIN_QUESTS, CAPE_COLORS, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, ITEM_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, VERSION_INFO, VFX_CONFIG } from './data.js';
 import { S, TILE_DRAW, TileAssets, LandmarkAssets, SpriteAssets, charSpriteKey, charSpriteConfig, bossSpriteFloor, bossSpriteConfig, spriteFlip, spriteDrawRect, drawSpriteBaseline, drawHero, drawMonsterArt, npcDrawRect, npcSpriteFor, drawLandmark, drawGroundDrop, dropStyleOf, DROP_PARTICLE_MAX, landmarkDrawSize, landmarkBehindAlpha, draw, drawFloorTile, drawPillar, fogActive, sceneZoneAt, trapPhaseAt, CULL_MARGIN_PX, inCullView, isExploredTile, shouldDrawObject, floorTheme, weatherKind, weatherCap, updateWeatherParticles, initEngine, joyVec, load, moveEntity, peekSave, save, screenToWorld, walkable, worldToScreen } from './engine.js';

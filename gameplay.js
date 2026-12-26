@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 6-3 | File: gameplay.js ===
+// === SAO-RPG | Version: Build 6-4 | File: gameplay.js ===
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from './data.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from './engine.js';
@@ -161,7 +161,7 @@ export function damagePartner(dmg){if(S.godMode)return;if(!S.partner||S.partner.
 // [3. ENTITIES & STATE MACHINE]
 export function newPlayer(){return{x:8,y:12.5,z:0,hp:150,level:1,exp:0,col:100,playerName:'無名攻略者',capeColor:'deepBlue',hasSeenIntro:false,hasSeenFieldGuide:false,kills:0,floor:1,unlocked:1,scene:'TOWN',
  equip:{WEAPON:'WPN_TRAINING_SWORD',ARMOR:null,ACCESSORY:null},bag:{POTION_HP_SMALL:3,CRYSTAL_TELEPORT:1},
- stats:{str:0,agi:0,vit:0,dex:0},freePoints:0,upgrades:{},permHp:0,skill1Cd:0,skill2Cd:0,state:'idle',t:0,face:0,atkCd:0,dodgeCd:0,potionCd:0,iframes:0,stun:0,poison:0,hot:0,sonicHits:null,dead:false,lost:null,cleared:false,unlockedChars:['NOVICE'],deadChars:[],leaderId:'NOVICE',partnerId:null,switchCd:0,ultCd:0,buffAtkT:0,buffCritT:0,buffShieldT:0,buffAllT:0,tauntT:0,sprintT:0,sprintCd:0,powerT:0,dualBlades:false,argoIntel:{},argoQuests:{},argoUnlockedFloors:[],argoUnlocked:false,slowT:0,title:null,hasSeenGuide:false,mainQuests:{},tutorialQ0:null,charStates:{},rapierMet:false,chestOpened:{},bossCleared:{},mazeSeeds:{}};}
+ stats:{str:0,agi:0,vit:0,dex:0},freePoints:0,upgrades:{},permHp:0,skill1Cd:0,skill2Cd:0,state:'idle',t:0,face:0,atkCd:0,dodgeCd:0,potionCd:0,iframes:0,stun:0,poison:0,hot:0,sonicHits:null,dead:false,lost:null,cleared:false,unlockedChars:['NOVICE'],deadChars:[],leaderId:'NOVICE',partnerId:null,switchCd:0,ultCd:0,buffAtkT:0,buffCritT:0,buffShieldT:0,buffAllT:0,tauntT:0,sprintT:0,sprintCd:0,powerT:0,dualBlades:false,argoIntel:{},argoQuests:{},argoUnlockedFloors:[],argoUnlocked:false,slowT:0,title:null,hasSeenGuide:false,mainQuests:{},tutorialQ0:null,charStates:{},rapierMet:false,chestOpened:{},bossCleared:{},mazeSeeds:{},bondStories:{},sideQuests:{},endingSeen:false,starburst16:false,elucidatorPlus20:false};}
 export function weaponUpgradeLv(){return (S.player.upgrades&&S.player.equip.WEAPON)?(S.player.upgrades[S.player.equip.WEAPON]||0):0;}
 export function getComputedStats(){const st=S.player.stats||{str:0,agi:0,vit:0,dex:0};
  const w=S.player.equip.WEAPON?ITEM_CONFIG[S.player.equip.WEAPON]:null;
@@ -349,7 +349,7 @@ export function salvageEquip(id){const it=ITEM_CONFIG[id];if(!it||!it.slot||it.u
  S.bannerColor=null;S.banner='拆解 '+it.name+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count;S.bannerT=2.5;logMsg('system','裝備拆解：'+it.name+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count);save(true);openForge('salvage');return true;}
 export function tryUpgrade(useProtect){const wid=S.player.equip.WEAPON;if(!wid)return false;
  const lv=weaponUpgradeLv();if(lv>=weaponMaxUpgradeLv(wid))return false;
- const tier=upgradeTier(lv+1);
+ const tier=upgradeTier(lv+1);if(!tier)return false;
  if(S.player.col<tier.colCost||(S.player.bag[tier.reqMat]||0)<tier.matCount){S.bannerColor=null;S.banner='柯爾或材料不足';S.bannerT=2;return false;}
  if(useProtect&&(S.player.bag.PROTECT_STONE||0)<=0){S.bannerColor=null;S.banner='保護石不足';S.bannerT=2;return false;}
  S.player.col-=tier.colCost;addItem(tier.reqMat,-tier.matCount);
