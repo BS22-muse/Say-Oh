@@ -1,11 +1,14 @@
-// === SAO-RPG | Version: Build 6-5 | File: data.js ===
+// === SAO-RPG | Version: Build 7-0 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v6.5.0',build:'Build 6-5',label:'Build 6-5',changelog:[
+export const VERSION_INFO={version:'v7.0.0',build:'Build 7-0',label:'Build 7-0',changelog:[
+  {build:'Build 7-0',note:'8-7-1：經驗曲線x5（升級需求100xLv→500xLv，HUD經驗條/數字同步，升級雙人滿血不變）；地圖面積x3（城鎮16x16→28x28、野外24x24→42x42、迷宮37x37→64x64房間9→16），怪物x3（野外8→24、迷宮總數8→24含寶藏守衛，雜燴兔仍全圖1隻），18格外怪物休眠（領主/兔除外）；任務目標怪小地圖#FFD700閃爍+波紋（主線/情報委託/支線，打滿熄滅）；任務追蹤面板點擊A*自動尋路（繞建築攤位石柱、停NPC旁、導引怪物密集區、跨場景停出城光柱/中央傳送門、WASD/方向鍵/搖桿中斷、迷宮迷霧禁用）；城鎮主題每5層切換（F1-5冷灰大理石紅磚暖黃路燈、F6-10木紋黃銅齒輪櫻花紅燈籠F10櫻花飄落、F11-15雪石冰藍水晶燈湖畔木屋、F16-20白金大理石深紅地毯金色立柱）＋駐守NPC（阿爾戈F2起、F1情報官代理、黑精靈F4、馴獸使F8、聖騎士F17，未解鎖才出現）；傳送門雙分頁[城鎮]/[野外]僅已解鎖樓層，F15-17掉裝警告、F18-20永久陣亡紅色警告確認才傳，出城光柱同警告；170章/存檔key不變，舊存檔座標clamp進新地圖'},
+  {build:'Build 6-7',note:'8-7：BS Company 工作室品牌啟動畫面（Splash Screen）雙段開場——開啟先顯示團隊咖啡廳插畫 bg_bs_company.webp（1280x720 WebP、94100 bytes（q80達164560超標降q42保95KB內）、contain＋深暖棕底#1e1610，直立/橫擺人物與招牌不切，文件相對路徑＋preload），底部 TAP TO START 呼吸光效引導；點擊/觸控/Enter/Space 解鎖 AudioContext＋系統提示音，0.6秒淡出接軌浮游城 LINK START，防重複觸發、登出回 LINK 不重播；170章/數值/玩法/存檔key不變，舊存檔相容'},
+  {build:'Build 6-6',note:'8-6：修F20領主戰畫面錯誤（平板GitHub版canvas bitmap與CSS顯示尺寸不一致被拉伸，血條/貼圖/扇形異常放大重疊；resize改以innerWidth/innerHeight同步bitmap與CSS像素、draw每幀自癒尺寸、orientation/visualViewport監聽；搭檔血條與領主血條改上下堆疊不重疊、寬度clamp畫面內、領主名明確字級）；艾基爾頭像改烘焙暖銅色專屬圖char_agil.webp（不再共用char_axe＋CSS filter，編隊/對話/HUD/地圖一致），編隊頭像改eager載入＋onload隱藏fallback＋失敗自動重試；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-5',note:'8-5：兩位斧頭男色調/標籤區分（不新增圖檔，HEAVY_AXE 重裝巨斧使維持 char_axe 原色＋「🪓 野外傭兵」徽章＋F3野外邀請副標；AGIL_AXE 重裝巨斧使．艾基爾型共用 char_axe 套暖銅深色濾鏡 sepia/saturate/hue-rotate/brightness，編隊卡頭像、對話/VN立繪、HUD頭像、地圖角色繪製四處一致＋「🏪 艾基爾型・商人」徽章＋F6主線加入副標；標籤/來源寫入 CHARACTER_ROSTER badge/origin、濾鏡寫入 ASSET_CONFIG.CHARS.AGIL_AXE.tint 與 DIALOGUE_PORTRAITS.AGIL_AXE.filter 可維護；修對話別名「艾基爾」誤指 HEAVY_AXE 改指 AGIL_AXE 且優先於「重裝巨斧」；幾何 fallback 艾基爾深膚光頭寬身區分；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-4',note:'8-4：200玩家人格DV851~1050全破關壓力測試（20原型x10變體，Node/jsdom驅動真實邏輯模擬170章/羈絆7線/支線/阿爾戈20層/雜燴兔/20領主/死亡三段/商店背包/存讀檔/邊界，非真人實機）修復：讀檔白名單截斷11~20層進度（bossCleared/chestOpened/mazeSeeds/argoUnlockedFloors/mainQuests驗證只到10層、bondStories/sideQuests/endingSeen/starburst16/elucidatorPlus20被未知欄位刪除、逐暗者+20讀檔被夾回+10、cleared只認10層）全改1~20層保留；鍛造階梯缺16~20級致逐暗者+15→+16例外崩潰，新增16~20階梯（35%/1500Col/秘銀x4/不降級）與upgradeTier防呆；阿爾戈委託第4層無菁英怪、第19層菁英地獄獵犬僅野外不在迷宮致免費委託永遠無法完成，沼澤巨蛙標記菁英、地獄獵犬改野外+迷宮雙區；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-3',note:'8-3：編隊卡片頭像修復（CHARACTER_ROSTER 9位與ASSET_CONFIG.CHARS逐一對應，AGIL_AXE共用char_axe、KLEIN_KATANA共用char_samurai、SILICA_TAMER共用char_tamer，卡片左側圓角頭像框不依賴預載完成、onerror幾何首字fallback絕不留白）；地上掉落美化（移除白色倒T光柱，地面radialGradient擴散光圈＋漂浮寶石/道具小圖示，裝備金光、材料電光藍、消耗品暖黃，靠近加速閃爍並提示E拾取且E可實際拾取、磁吸自動拾取不變，粒子每掉落上限8）；冒險手冊移至頭像樹狀選單最外層與4母項並列；阿爾戈全身圖更新（上傳白底圖>240去背getbbox腳底對齊128x128透明WebP q82覆蓋npc_argo.webp，城鎮scale恢復1.0鞋底對齊影子，對話左側同圖立繪高約180px，修復argo英文名/立繪消失，標題中文「情報販子．阿爾戈」）；170章/數值/舊存檔相容'},
@@ -233,12 +236,12 @@ export const ARGO_QUEST_CONFIG={price:300,fieldKills:5,collectCount:2,eliteKills
  materialByFloor:{1:'BOAR_TUSK',2:'VENOM_SAC',3:'ORE_MITHRIL',4:'MAT_MERMAN_SCALE',5:'MAT_ECTOPLASM',6:'MAT_GEAR',7:'MAT_SCORPION_TAIL',8:'MAT_FROST_FANG',9:'MAT_ELF_ESSENCE',10:'MAT_SAKURA_PETAL'}};
 // 補丁九：[8-8] 全場景 NPC 配置（位置/台詞以 [8-8] 檔為準；互動鍵以使用者訊息為準用 E）
 export const NPC_CONFIG={TOWN_NPCS:[
- {id:'NPC_ITEM_MERCHANT',name:'道具商．希爾薇',role:'SHOP_ITEM',kind:'shopItem',gridPos:{x:4,y:3},indicatorColor:'#00E676',greeting:'歡迎來到補給站！進迷宮前別忘了帶上幾顆「轉移水晶」保命喔。'},
- {id:'NPC_EQUIP_MERCHANT',name:'武具商．巴爾特',role:'SHOP_EQUIP',kind:'shopEquip',gridPos:{x:8.5,y:3},indicatorColor:'#29B6F6',greeting:'第 2 層以上死亡可是會噴裝備的，多買幾件備用防具吧！有打到「雜燴兔肉」我出高價收！'},
- {id:'NPC_BLACKSMITH',name:'鍛造師．克勞德',role:'BLACKSMITH',kind:'forge',gridPos:{x:13,y:3.5},indicatorColor:'#FF9100',greeting:'只要有礦石跟 Col，我就能幫你把武器敲上 +10！聖潔細劍更能敲上 +15。超過 +4 記得帶保護石。'},
- {id:'NPC_SQUAD_OFFICER',name:'攻略組情報官',role:'SQUAD_MENU',kind:'squad',gridPos:{x:3,y:7.5},indicatorColor:'#E040FB',greeting:'單打獨鬥在艾恩葛朗特是活不下去的，在這裡編制你的雙人小隊與 Switch 搭檔吧！'},
- {id:'NPC_TELEPORT_GATE',name:'轉移門管理員',role:'FLOOR_TELEPORT',kind:'gate',gridPos:{x:11.5,y:9.5},indicatorColor:'#00E5FF',greeting:'請選擇要傳送的樓層。注意：第 3~6 層死亡掉裝、第 7 層起永久陣亡！'},
- {id:'NPC_ARGO',name:'情報販子．阿爾戈',role:'BOSS_INTEL',kind:'argo',gridPos:{x:13.5,y:7},indicatorColor:'#FFD76A',greeting:'喲，攻略者。接我的情報委託免費解鎖本層領主情報，或300 Col直接買，童叟無欺。'}],
+ {id:'NPC_ITEM_MERCHANT',name:'道具商．希爾薇',role:'SHOP_ITEM',kind:'shopItem',gridPos:{x:7,y:5},indicatorColor:'#00E676',greeting:'歡迎來到補給站！進迷宮前別忘了帶上幾顆「轉移水晶」保命喔。'},
+ {id:'NPC_EQUIP_MERCHANT',name:'武具商．巴爾特',role:'SHOP_EQUIP',kind:'shopEquip',gridPos:{x:15,y:5},indicatorColor:'#29B6F6',greeting:'第 2 層以上死亡可是會噴裝備的，多買幾件備用防具吧！有打到「雜燴兔肉」我出高價收！'},
+ {id:'NPC_BLACKSMITH',name:'鍛造師．克勞德',role:'BLACKSMITH',kind:'forge',gridPos:{x:22.5,y:6},indicatorColor:'#FF9100',greeting:'只要有礦石跟 Col，我就能幫你把武器敲上 +10！聖潔細劍更能敲上 +15。超過 +4 記得帶保護石。'},
+ {id:'NPC_SQUAD_OFFICER',name:'攻略組情報官',role:'SQUAD_MENU',kind:'squad',gridPos:{x:5,y:13},indicatorColor:'#E040FB',greeting:'單打獨鬥在艾恩葛朗特是活不下去的，在這裡編制你的雙人小隊與 Switch 搭檔吧！'},
+ {id:'NPC_TELEPORT_GATE',name:'轉移門管理員',role:'FLOOR_TELEPORT',kind:'gate',gridPos:{x:20,y:16.5},indicatorColor:'#00E5FF',greeting:'請選擇要傳送的樓層。注意：第 3~6 層死亡掉裝、第 7 層起永久陣亡！'},
+ {id:'NPC_ARGO',name:'情報販子．阿爾戈',role:'BOSS_INTEL',kind:'argo',gridPos:{x:23.5,y:12.5},indicatorColor:'#FFD76A',greeting:'喲，攻略者。接我的情報委託免費解鎖本層領主情報，或300 Col直接買，童叟無欺。'}],
  EVENT_NPCS:{
   STORY_UNLOCK_RAPIER:{id:'STORY_UNLOCK_RAPIER',name:'受困的閃光細劍使',floor:2,zone:'DUNGEON_MID_ROOM',triggerOnce:true,dialogue:['「呼……謝謝你幫忙引開那些蜥蜴人！討伐第 2 層領主之後，我就正式與你組隊。」','「如果不介意的話，接下來請讓我與你組隊一起攻略吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'FLASH_RAPIER'}},
   STORY_UNLOCK_AXE:{id:'STORY_UNLOCK_AXE',name:'孤軍奮戰的巨斧戰士',floor:3,zone:'FIELD_DEEP',triggerOnce:true,dialogue:['「哈哈！好身手！這層的暗影刺客速度快得要命，差點就交代在這裡了。」','「前面交給我來扛怪，你儘管在背後輸出吧！」'],rewardAction:{type:'UNLOCK_CHARACTER',charId:'HEAVY_AXE'}},
@@ -315,7 +318,7 @@ export const ASSET_CONFIG={
   RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false},
   BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false},
   PALADIN:{src:'./assets/chars/char_paladin.webp',scale:1.0,offsetY:0,flipDefault:false},
-   AGIL_AXE:{src:'./assets/chars/char_axe.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'HEAVY_AXE',tint:'sepia(.75) saturate(2) hue-rotate(-22deg) brightness(.68) contrast(1.12)'}, // 8-5：艾基爾無專屬圖共用 char_axe，暖銅深色濾鏡區分（編隊/對話/HUD/地圖一致，HEAVY_AXE 原色）
+   AGIL_AXE:{src:'./assets/chars/char_agil.webp',scale:1.0,offsetY:0,flipDefault:false}, // 8-6：艾基爾專屬圖（char_axe 烘焙暖銅深色），不再共用圖＋CSS filter（平板 Safari 編隊卡 filter+lazy 顯示 fallback「重」字），HEAVY_AXE 維持 char_axe 原色
    KLEIN_KATANA:{src:'./assets/chars/char_samurai.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'RED_SAMURAI'},
    SILICA_TAMER:{src:'./assets/chars/char_tamer.webp',scale:1.0,offsetY:0,flipDefault:false,shared:'BEAST_TAMER'}},
  // 6-10（Build 3-9）城鎮 5 位常駐 NPC 貼圖（96x96 去背 WebP，鞋底貼齊畫布底部）；kind 對應 NPC_CONFIG.TOWN_NPCS
@@ -352,16 +355,16 @@ export const ASSET_CONFIG={
  PROPS:{chest_closed:'./assets/props/chest_closed.webp',chest_open:'./assets/props/chest_open.webp',death_marker:'./assets/props/death_marker.webp'},
  ITEM_ICONS:{WPN_TRAINING_SWORD:'icon_wpn_training',WPN_STEEL_SWORD:'icon_wpn_steel',WPN_DARK_REPULSER_PROTO:'icon_wpn_dark',WPN_KNIGHT_RAPIER:'icon_wpn_rapier',WPN_HEAVY_BATTLEAXE:'icon_wpn_axe',ARMOR_CLOTH_TUNIC:'icon_armor',ARMOR_BOAR_LEATHER:'icon_armor',ARMOR_COAT_OF_MIDNIGHT:'icon_armor',ARMOR_SAKURA_HAORI:'icon_armor',ACC_POWER_RING_1:'icon_ring',ACC_WIND_BOOTS:'icon_boots',ACC_BERSERKER_CHARM:'icon_charm',POTION_HP_SMALL:'icon_potion_hp',CRYSTAL_ANTIDOTE:'icon_crystal_anti',CRYSTAL_TELEPORT:'icon_crystal_tp',POTION_ATK_BUFF:'icon_potion_atk',RAGOUT_RABBIT_MEAT:'icon_rabbit_meat',ORE_STEEL:'icon_ore_steel',ORE_MITHRIL:'icon_ore_mithril',PROTECT_STONE:'icon_protect_stone',REVIVE_CRYSTAL_NORMAL:'icon_revive_crystal',REVIVE_CRYSTAL:'icon_revive_crystal',REVIVE_CRYSTAL_ADVANCED:'icon_revive_high',WPN_HOLY_RAPIER:'icon_holy_rapier',WPN_ELUCIDATOR:'icon_wpn_dark',WPN_ELF_SECRET_SWORD:'icon_wpn_steel',WPN_RAIKO_KATANA:'icon_wpn_dark',WPN_TITAN_GREATAXE:'icon_wpn_axe',ACC_PINA_AMULET:'icon_charm'},
  landmarkLayout:{
-  1:{scene:'TOWN',x:9,y:10,width:160,scale:1,collisionR:0.8,name:'城鎮中央轉移門',geometryKind:'portal'},
-  2:{scene:'FIELD',x:12,y:12,width:160,scale:0.925,collisionR:0.8,name:'峽谷雙斧圖騰柱',geometryKind:'canyonTotem'},
-  3:{scene:'FIELD',x:12,y:12,width:160,scale:0.95,collisionR:0.85,name:'迷惘森林精靈古樹',geometryKind:'elfTree'},
-  4:{scene:'FIELD',x:8,y:16,width:160,scale:0.9,collisionR:0.8,name:'水都貢多拉小船',geometryKind:'gondola'},
-  5:{scene:'FIELD',x:12,y:12,width:160,scale:0.9375,collisionR:0.8,name:'遺跡勇氣之旗祭壇',geometryKind:'flagAltar'},
-  6:{scene:'FIELD',x:12,y:12,width:160,scale:0.9375,collisionR:0.85,name:'機關蒸汽黃銅齒輪塔',geometryKind:'gearTower'},
-  7:{scene:'FIELD',x:12,y:12,width:160,scale:0.9,collisionR:0.8,name:'地下鬥技場武器架',geometryKind:'weaponRack'},
-  8:{scene:'FIELD',x:12,y:9,width:160,scale:0.875,collisionR:0.75,name:'冰雪水晶冰柱',geometryKind:'iceCrystal'},
-  9:{scene:'FIELD',x:12,y:12,width:160,scale:0.9375,collisionR:0.8,name:'精靈雙聖劍石碑',geometryKind:'twinSwords'},
-  10:{scene:'FIELD',x:5,y:5,width:160,scale:1,collisionR:0.85,name:'和風朱紅鳥居與櫻花樹',geometryKind:'torii'}}};
+  1:{scene:'TOWN',x:16,y:17.5,width:160,scale:1,collisionR:0.8,name:'城鎮中央轉移門',geometryKind:'portal'},
+  2:{scene:'FIELD',x:21,y:21,width:160,scale:0.925,collisionR:0.8,name:'峽谷雙斧圖騰柱',geometryKind:'canyonTotem'},
+  3:{scene:'FIELD',x:21,y:21,width:160,scale:0.95,collisionR:0.85,name:'迷惘森林精靈古樹',geometryKind:'elfTree'},
+  4:{scene:'FIELD',x:14,y:28,width:160,scale:0.9,collisionR:0.8,name:'水都貢多拉小船',geometryKind:'gondola'},
+  5:{scene:'FIELD',x:21,y:21,width:160,scale:0.9375,collisionR:0.8,name:'遺跡勇氣之旗祭壇',geometryKind:'flagAltar'},
+  6:{scene:'FIELD',x:21,y:21,width:160,scale:0.9375,collisionR:0.85,name:'機關蒸汽黃銅齒輪塔',geometryKind:'gearTower'},
+  7:{scene:'FIELD',x:21,y:21,width:160,scale:0.9,collisionR:0.8,name:'地下鬥技場武器架',geometryKind:'weaponRack'},
+  8:{scene:'FIELD',x:21,y:16,width:160,scale:0.875,collisionR:0.75,name:'冰雪水晶冰柱',geometryKind:'iceCrystal'},
+  9:{scene:'FIELD',x:21,y:21,width:160,scale:0.9375,collisionR:0.8,name:'精靈雙聖劍石碑',geometryKind:'twinSwords'},
+  10:{scene:'FIELD',x:9,y:9,width:160,scale:1,collisionR:0.85,name:'和風朱紅鳥居與櫻花樹',geometryKind:'torii'}}};
 export const LANDMARK_LAYOUT=ASSET_CONFIG.landmarkLayout;
 // 6-5：茅場晶彥世界觀開場白（NPC 介紹之前，紅框對話、鏡頭定格廣場中央、全程可跳過）
 export const KAYABA_OPENING_LINES=[
@@ -385,7 +388,7 @@ export const DIALOGUE_PORTRAITS={
  RED_SAMURAI:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使'},
  BEAST_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使少女'},
  PALADIN:{src:'./assets/chars/char_paladin.webp',name:'聖騎士團長'},
- AGIL_AXE:{src:'./assets/chars/char_axe.webp',name:'重裝巨斧使．艾基爾型',filter:'sepia(.75) saturate(2) hue-rotate(-22deg) brightness(.68) contrast(1.12)'}, // 8-5 與 ASSET_CONFIG.CHARS.AGIL_AXE.tint 同步
+ AGIL_AXE:{src:'./assets/chars/char_agil.webp',name:'重裝巨斧使．艾基爾型'}, // 8-6 專屬烘焙圖，不再用 filter
  KLEIN_KATANA:{src:'./assets/chars/char_samurai.webp',name:'紅髮太刀使．克萊因型'},
  SILICA_TAMER:{src:'./assets/chars/char_tamer.webp',name:'馴獸使．西莉卡型'},
  argo:{src:'./assets/npcs/npc_argo.webp',name:'情報販子．阿爾戈'}, // 8-3：kind 小寫直達（修 argo 英文名/立繪消失）
@@ -399,7 +402,7 @@ export const TUTORIAL_Q0={steps:[
  {id:'Q0_4',title:'踏上攻略之路',kind:'squad',npcName:'攻略組情報官',label:'找攻略組情報官報到，正式接取第 1 層主線 Q1_1'}],
  startCol:200,forgeCol:150};
 
-export const KAYABA_OPENING_FOCUS={x:9,y:10}; // 6-7：城鎮廣場偏中下方中央轉移門位置（9,10）
+export const KAYABA_OPENING_FOCUS={x:16,y:17.5}; // 6-7：城鎮廣場偏中下方中央轉移門位置（9,10）
 // 6-5：初始主線任務導引（未接第 1 層主線時左上角追蹤欄預設顯示）
 export const INITIAL_QUEST_GUIDE={floor:1,npcKind:'squad',npcName:'攻略組情報官',
  text:'【主線導引】前往城鎮尋找「攻略組情報官」接取第 1 層任務'};
@@ -410,31 +413,47 @@ export const SCENE_CONFIG={
  fog:{TOWN:false,FIELD:false,LABYRINTH:true,BOSS:false},
  render:{cullMarginPx:350}, // 6-7（Build 3-5）：Frustum Culling 緩衝邊距 +350px，修復走下方時上方地板變黑斷層
  town:{
-  map:{w:16,h:16},spawn:{x:8,y:12.5},portal:{x:9,y:10},exit:{x:9,y:15},
-  storySpots:{questBlack:{x:6.5,y:10.5},story:{x:13.5,y:13}},
-  plaza:{cx:9,cy:10,r:3.4,colors:['#cfd6e4','#aeb8cc']},              // 大理石聖殿區（冷灰/銀白交錯，中心=中央轉移門 9,10）
-  shopStreet:{maxY:5.5,color:'#8a4a3a',alt:'#7a3f31'},               // 北側暖磚商店街（暗紅褐磚瓦步道）
-  training:{maxX:6,minY:10.5,color:'#5e6e52',alt:'#54654a'},         // 左下攻略組訓練場（木樁獨立區）
+  map:{w:28,h:28},spawn:{x:14,y:22},portal:{x:16,y:17.5},exit:{x:16,y:26.5},
+  storySpots:{questBlack:{x:11.5,y:18.5},story:{x:23.5,y:22.5}},
+  plaza:{cx:16,cy:17.5,r:6,colors:['#cfd6e4','#aeb8cc']},
+  shopStreet:{maxY:9.5,color:'#8a4a3a',alt:'#7a3f31'},
+  training:{maxX:10.5,minY:18.5,color:'#5e6e52',alt:'#54654a'},
   base:{color:'#3d4a68',alt:'#36425e'},
-  stalls:[{x:4,y:1.7,kind:'stall',label:'道具攤位',awning:'#2e9e6b'},
-          {x:8.5,y:1.7,kind:'stall',label:'武具攤位',awning:'#2e7bd6'},
-          {x:13,y:2,kind:'workshop',label:'鍛造工坊',awning:'#c96a2e'}],
-  furnace:{x:14.6,y:4.6,kind:'furnace',label:'打鐵熔爐'},
-  dummies:[{x:2.5,y:11.5},{x:4,y:12.5}],                            // 左下獨立訓練區（遠離情報官 3,7.5）
-  lamps:[{x:2,y:2},{x:14,y:2},{x:2,y:14},{x:14,y:14}],              // 廣場四個角落歐式路燈（移除門前擋路路燈）
-  flowerbeds:[{x:6,y:5.5},{x:12,y:6.5},{x:5.5,y:9.5},{x:10.5,y:13.5}]},
+  stalls:[{x:7,y:3,kind:'stall',label:'道具攤位',awning:'#2e9e6b'},
+          {x:15,y:3,kind:'stall',label:'武具攤位',awning:'#2e7bd6'},
+          {x:22.5,y:3.5,kind:'workshop',label:'鍛造工坊',awning:'#c96a2e'}],
+  buildings:[{x:3,y:2.2},{x:11,y:2.2},{x:19,y:2.2},{x:26,y:2.2},{x:2.2,y:9},{x:25.8,y:9.5},{x:2.2,y:15.5},{x:25.8,y:20}],
+  furnace:{x:25.5,y:7,kind:'furnace',label:'打鐵熔爐'},
+  dummies:[{x:4.5,y:20},{x:7,y:22},{x:4.5,y:24}],
+  lamps:[{x:3.5,y:5.5},{x:24.5,y:5.5},{x:3.5,y:24.5},{x:24.5,y:24.5},{x:11,y:12.5},{x:21,y:12.5},{x:11,y:22.5},{x:21,y:22.5}],
+  flowerbeds:[{x:10.5,y:9.5},{x:21,y:11},{x:9.5,y:16},{x:18.5,y:24},{x:5,y:9},{x:24,y:15.5}]},
  field:{
-  start:{x:2,y:2,r:2.6,color:'#9aa4b8',alt:'#8b95ab'},                // 起點區石板圓台（回城傳送陣）
+  map:{w:42,h:42},
+  start:{x:2,y:2,r:2.6,color:'#9aa4b8',alt:'#8b95ab'},
   signpost:{x:3.6,y:1.6,kind:'signpost',label:'路標：迷宮 →'},
-  grassland:{color:'#2e6e3e',alt:'#2a6339'},                          // 中央草原綠色青苔石磚（1~3 層）
-  outpost:{x:21,y:21,r:4.2,color:'#5a5a66',alt:'#4e4e5a'},            // 迷宮入口前哨殘破灰石板
-  decorCount:46},                                                     // 草叢/小花/碎石（不擋路、無碰撞）
+  grassland:{color:'#2e6e3e',alt:'#2a6339'},
+  outpost:{x:38,y:38,r:4.2,color:'#5a5a66',alt:'#4e4e5a'},
+  labEntrance:{x:38,y:38},
+  pillars:[{x:14,y:14},{x:28,y:26},{x:14,y:28},{x:28,y:14}],
+  decorCount:138},
  dungeon:{
   floor:{color:'#33333f',alt:'#2c2c38'},                              // 暗冷灰地牢石磚（1~3 層；4~10 層依 FLOOR_THEMES）
   torchEvery:9,                                                       // 石牆每隔約 9 格一根壁掛火把（確定性雜湊）
   trap:{periodSec:3,warnSec:0.8,spikeSec:0.5,damagePct:0.10,slowSec:1.2,maxTraps:10},
   chest:{mimicChance:0.12,carpetColor:'#6e2230'},                     // 寶藏室暗紅舊地毯＋金邊寶箱（12% 擬態）
   bossGate:{label:'領主前哨大門（E）'}}};
+// ===== 8-7-1（Build 7-0）城鎮主題每5層切換＋駐守NPC =====
+export const TOWN_THEMES={
+ '1-5':{name:'起始城鎮・冷灰大理石',plaza:['#cfd6e4','#aeb8cc'],shop:'#8a4a3a',shopAlt:'#7a3f31',base:'#3d4a68',baseAlt:'#36425e',road:'#6b7280',roadAlt:'#5d6472',training:'#5e6e52',trainingAlt:'#54654a',lampKind:'lamp',lampColor:'#ffd98a',buildingKind:'building',accent:'#ffd76a'},
+ '6-10':{name:'機關櫻花城・木紋黃銅',plaza:['#a87e4e','#96703f'],shop:'#6e4a2e',shopAlt:'#5e3f27',base:'#5a4632',baseAlt:'#4e3c2a',road:'#7a5c38',roadAlt:'#6b4f30',training:'#5e6e52',trainingAlt:'#54654a',lampKind:'lantern',lampColor:'#ff5a4e',buildingKind:'building',accent:'#ffb8d8'},
+ '11-15':{name:'湖畔雪鎮・雪石水晶',plaza:['#dcecf8','#b8d4ea'],shop:'#7a8aa0',shopAlt:'#6b7c92',base:'#4a5e78',baseAlt:'#40536a',road:'#9ab4cc',roadAlt:'#87a3bd',training:'#6e8a7a',trainingAlt:'#5f7a6a',lampKind:'crystalLamp',lampColor:'#9fe4ff',buildingKind:'lakeHouse',accent:'#9fd8ff'},
+ '16-20':{name:'紅玉宮城・白金大理石',plaza:['#f2ead8','#e2d4b0'],shop:'#8a2434',shopAlt:'#7a1e2e',base:'#cbbfa2',baseAlt:'#bcae90',road:'#7a2434',roadAlt:'#6a1e2e',training:'#8a9a72',trainingAlt:'#7a8a64',lampKind:'goldPillar',lampColor:'#ffd76a',buildingKind:'building',accent:'#ffd76a'}};
+export function townThemeForFloor(floor){const f=+floor||1;return f<=5?TOWN_THEMES['1-5']:f<=10?TOWN_THEMES['6-10']:f<=15?TOWN_THEMES['11-15']:TOWN_THEMES['16-20'];}
+export const RESIDENT_NPCS=[
+ {charId:null,kind:'argo',floorFrom:2,label:'情報販子．阿爾戈（E）',note:'阿爾戈 F2 起駐守城鎮；F1 由攻略組情報官代理情報委託窗口（kind=argo）不軟鎖'},
+ {charId:'DARK_ELF_KNIGHT',kind:'storyElf',floor:4,label:'黑精靈騎士（E）',note:'F4 城鎮駐守，未解鎖才以 NPC 出現'},
+ {charId:'SILICA_TAMER',kind:'questSilica',floor:8,label:'馴獸使少女（E）',note:'F8 城鎮駐守，未解鎖才以 NPC 出現（野外救援點保留）'},
+ {charId:'PALADIN',kind:'questPaladin',floor:17,label:'聖騎士團長（E）',note:'F17 城鎮駐守，未解鎖才以 NPC 出現'}];
 // ===== 6-7（Build 3-6）十層環境主題配置表 =====
 // weatherEffect: none/sand（沙塵）/snow（飄雪）/sakura（櫻花雨）；landmark 為專屬裝飾地標類型；純 Canvas 繪製、零額外圖片。
 export const FLOOR_THEMES={"1": {"name": "起始草原", "fieldBgColor": "#12261c", "tileMainColor": "#2e6e3e", "tileSubColor": "#2a6339", "wallColor": "#5a6a8a", "dungeonMainColor": "#33333f", "dungeonSubColor": "#2c2c38", "weatherEffect": "none", "weatherLabel": "無", "landmark": "grassland", "accent": "#7bc47f"}, "2": {"name": "西部峽谷", "fieldBgColor": "#2a1e14", "tileMainColor": "#8a6a44", "tileSubColor": "#7a5c38", "wallColor": "#6e5238", "dungeonMainColor": "#3a322a", "dungeonSubColor": "#322a24", "weatherEffect": "none", "weatherLabel": "無", "landmark": "canyon", "accent": "#d8a86a"}, "3": {"name": "迷霧森林", "fieldBgColor": "#10241e", "tileMainColor": "#24503e", "tileSubColor": "#1e4434", "wallColor": "#2e5a44", "dungeonMainColor": "#26332c", "dungeonSubColor": "#202b25", "weatherEffect": "none", "weatherLabel": "無", "landmark": "forest", "accent": "#5ac8a0"}, "4": {"name": "水都羅維亞", "fieldBgColor": "#0a1e3a", "tileMainColor": "#14467e", "tileSubColor": "#0f3a6e", "wallColor": "#2a5a8a", "dungeonMainColor": "#16383e", "dungeonSubColor": "#122e34", "weatherEffect": "none", "weatherLabel": "無", "landmark": "gondola", "accent": "#4dc3ff", "bridgeColor": "#b8bcc6", "bridgeAlt": "#a4a8b4"}, "5": {"name": "遺跡都市", "fieldBgColor": "#1c1626", "tileMainColor": "#4a4258", "tileSubColor": "#3e3850", "wallColor": "#5a506e", "dungeonMainColor": "#1e1c26", "dungeonSubColor": "#17151f", "weatherEffect": "none", "weatherLabel": "無", "landmark": "flagAltar", "accent": "#5a8aff"}, "6": {"name": "機關之城", "fieldBgColor": "#241a10", "tileMainColor": "#6e5a34", "tileSubColor": "#4a4238", "wallColor": "#8a6a34", "dungeonMainColor": "#5e4e2e", "dungeonSubColor": "#3e3830", "weatherEffect": "none", "weatherLabel": "無", "landmark": "gear", "accent": "#ffd76a"}, "7": {"name": "地下鬥技場", "fieldBgColor": "#2e2010", "tileMainColor": "#c8a05e", "tileSubColor": "#b8904e", "wallColor": "#7a4a34", "dungeonMainColor": "#4e2c22", "dungeonSubColor": "#40241c", "weatherEffect": "sand", "weatherLabel": "沙塵", "landmark": "weaponRack", "accent": "#e85a3a", "maxParticles": 70}, "8": {"name": "冰雪凍原", "fieldBgColor": "#16283e", "tileMainColor": "#dcecf8", "tileSubColor": "#a8cce8", "wallColor": "#7ab0d8", "dungeonMainColor": "#1e3a56", "dungeonSubColor": "#182e46", "weatherEffect": "snow", "weatherLabel": "飄雪", "landmark": "iceCrystal", "accent": "#bfe8ff", "maxParticles": 90, "iceSlide": true}, "9": {"name": "精靈戰爭聖壇", "fieldBgColor": "#0e2418", "tileMainColor": "#1e5a3e", "tileSubColor": "#184c34", "wallColor": "#3a2a56", "dungeonMainColor": "#2a1e3e", "dungeonSubColor": "#221834", "weatherEffect": "none", "weatherLabel": "無", "landmark": "twinSwords", "accent": "#ffd76a"}, "10": {"name": "和風古都櫻花城", "fieldBgColor": "#2a1620", "tileMainColor": "#8a7a6a", "tileSubColor": "#7a6a5c", "wallColor": "#6e4a34", "dungeonMainColor": "#5e4632", "dungeonSubColor": "#4e3a2a", "weatherEffect": "sakura", "weatherLabel": "櫻花雨", "landmark": "torii", "accent": "#ffb8d8", "maxParticles": 80, "carpetColor": "#7a2434"}};

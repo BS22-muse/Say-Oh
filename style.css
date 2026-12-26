@@ -1,6 +1,6 @@
-/* === SAO-RPG | Version: Build 6-5 | File: style.css === */
+/* === SAO-RPG | Version: Build 7-0 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
-#game{display:block;width:100vw;height:100vh}
+#game{display:block;width:100vw;height:100vh;height:100dvh} /* 8-6 resize() 會以 px 同步 bitmap 與 CSS，避免拉伸 */
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
 #dv button{background:#22305c;color:#e8ecf8;border:1px solid #4a5f9e;border-radius:6px;padding:2px 7px;margin:2px;cursor:pointer}
 #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,14,.72);z-index:9}
@@ -22,7 +22,8 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 #expBarWrap{width:min(230px,44vw);height:6px;margin-top:4px;background:rgba(0,0,0,.55);border:1px solid rgba(0,229,255,.6)}
 #expFill{height:100%;width:0;background:#2ea8ff}
 #hudSub{font-size:12px;margin-top:3px;white-space:nowrap;color:#bfeaff}
-#questPanel{position:fixed;left:12px;top:104px;z-index:8;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box}
+#questPanel{position:fixed;left:12px;top:104px;z-index:8;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;cursor:pointer;touch-action:manipulation}
+#questPanel:active{outline:2px solid #ffd76a}
 #questPanel b{color:#ffd76a}
 #itemBar{position:fixed;right:20px;bottom:285px;top:auto;transform:none;z-index:7;display:flex;flex-direction:column;gap:8px}
 #itemBar button{position:relative;width:54px;height:54px;border-radius:12px;background:rgba(10,15,25,.82);border:1.5px solid #00E5FF;color:#dff6ff;cursor:pointer;backdrop-filter:blur(6px);touch-action:manipulation;padding:2px;font-size:11px;line-height:1.25}
@@ -395,7 +396,7 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 @media(max-width:560px){#saoMenu{width:min(232px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}#saoMenu button{min-height:40px;padding:8px 10px;font-size:13.5px}.equipCols{grid-template-columns:1fr 1fr;gap:7px}.equipCol{padding:8px}#panel button.equipSlot{font-size:12px;padding:7px 8px}}
 
 /* 8-3（Build 6-3）編隊卡片左側圓角頭像框＋幾何首字 fallback（絕不留白） */
-.charAvatarFrame{position:relative;float:left;width:56px;height:56px;margin:0 10px 6px 0;border-radius:12px;overflow:hidden;border:1.5px solid rgba(0,229,255,.55);background:rgba(255,255,255,.08);flex:0 0 auto}
+.charAvatarFrame{position:relative;float:left;width:56px;height:56px;margin:0 10px 6px 0;border-radius:12px;overflow:hidden;border:1.5px solid rgba(0,229,255,.55);background:#16233f;flex:0 0 auto} /* 8-6 不透明底，fallback 不透出 */
 .charAvatarFrame .charAvatarThumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:12px;float:none;margin:0;display:block}
 .charAvatarFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .equipWho .charAvatarFrame{float:none;display:inline-block;vertical-align:middle}
@@ -407,3 +408,14 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 .argoPanelPortrait{height:180px;max-width:38vw;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.7));flex:0 0 auto}
 @media(max-width:560px){.vnPortraitArgo{height:128px}.argoPanelPortrait{height:128px}}
 @media(max-height:500px) and (orientation:landscape){.vnPortraitArgo{height:100px}.argoPanelPortrait{height:100px}}
+
+/* 8-7 BS Company 啟動畫面（第一幕）：全螢幕最高層、contain 不切人物/招牌、深暖棕底、呼吸光效、0.6s 淡出 */
+#bs-splash-screen{position:fixed;inset:0;z-index:60;background:#1e1610;cursor:pointer;overflow:hidden;opacity:1;transition:opacity .6s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none}
+#bs-splash-screen[hidden]{display:none}
+#bs-splash-screen.bsSplashFade{opacity:0;pointer-events:none}
+#bs-splash-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.bsSplashGlow{position:absolute;left:50%;top:calc(50% + min(12.4vw,22vh));width:min(72vw,760px);height:96px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,205,96,.60),rgba(255,164,44,.20) 55%,transparent 72%);filter:blur(6px);pointer-events:none;animation:bsSplashBreath 1.8s ease-in-out infinite}
+.bsSplashHint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;color:#ffe9bd;background:rgba(30,22,16,.72);border:1px solid rgba(255,205,96,.75);border-radius:999px;padding:8px 18px;font-size:clamp(13px,2.4vw,18px);font-weight:bold;letter-spacing:.08em;text-shadow:0 1px 6px rgba(0,0,0,.8);box-shadow:0 0 18px rgba(255,180,60,.35);pointer-events:none;animation:bsSplashHintBreath 1.8s ease-in-out infinite}
+@keyframes bsSplashBreath{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes bsSplashHintBreath{0%,100%{opacity:.72}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bsSplashGlow,.bsSplashHint{animation:none}#bs-splash-screen{transition:none}}
