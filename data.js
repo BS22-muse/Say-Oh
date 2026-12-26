@@ -1,11 +1,12 @@
-// === SAO-RPG | Version: Build 7-0 | File: data.js ===
+// === SAO-RPG | 9-2 / Build 8-0 | File: data.js ===
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v7.0.0',build:'Build 7-0',label:'Build 7-0',changelog:[
+export const VERSION_INFO={version:'v8.0.0',build:'Build 8-0',label:'Build 8-0',changelog:[
+  {build:'Build 8-0',note:'9-1：P0任務目標嚴格比對（targetType/targetId/floorId，傳送門僅為跨樓層中繼點、禁止當NPC目標/附近誤判，附近提示與尋路終點以NPC座標為準，[!]/交付/任務框同步刷新）＋F6起城鎮傳送門標籤隨樓層更新（第N層中央傳送門）；劇情導入STORY_SCRIPTS結構化腳本22節點（主線8事件封弊者/月夜黑貓/西莉卡/圈內事件/莉茲貝特/二刀流/結衣/希茲克利夫＋駐守NPC4＋夥伴個人線7＋支線3，分支選項/flag・樓層・夥伴條件/readFlags防重播存檔、三區VN相容、ID唯一檢查、舊存檔相容，短台詞原創改寫不複製長文）；170章/數值/存檔key不變，延續地圖x3/18格休眠/水都walkable=false/迷霧禁尋路/傳送警告優先'},
   {build:'Build 7-0',note:'8-7-1：經驗曲線x5（升級需求100xLv→500xLv，HUD經驗條/數字同步，升級雙人滿血不變）；地圖面積x3（城鎮16x16→28x28、野外24x24→42x42、迷宮37x37→64x64房間9→16），怪物x3（野外8→24、迷宮總數8→24含寶藏守衛，雜燴兔仍全圖1隻），18格外怪物休眠（領主/兔除外）；任務目標怪小地圖#FFD700閃爍+波紋（主線/情報委託/支線，打滿熄滅）；任務追蹤面板點擊A*自動尋路（繞建築攤位石柱、停NPC旁、導引怪物密集區、跨場景停出城光柱/中央傳送門、WASD/方向鍵/搖桿中斷、迷宮迷霧禁用）；城鎮主題每5層切換（F1-5冷灰大理石紅磚暖黃路燈、F6-10木紋黃銅齒輪櫻花紅燈籠F10櫻花飄落、F11-15雪石冰藍水晶燈湖畔木屋、F16-20白金大理石深紅地毯金色立柱）＋駐守NPC（阿爾戈F2起、F1情報官代理、黑精靈F4、馴獸使F8、聖騎士F17，未解鎖才出現）；傳送門雙分頁[城鎮]/[野外]僅已解鎖樓層，F15-17掉裝警告、F18-20永久陣亡紅色警告確認才傳，出城光柱同警告；170章/存檔key不變，舊存檔座標clamp進新地圖'},
   {build:'Build 6-7',note:'8-7：BS Company 工作室品牌啟動畫面（Splash Screen）雙段開場——開啟先顯示團隊咖啡廳插畫 bg_bs_company.webp（1280x720 WebP、94100 bytes（q80達164560超標降q42保95KB內）、contain＋深暖棕底#1e1610，直立/橫擺人物與招牌不切，文件相對路徑＋preload），底部 TAP TO START 呼吸光效引導；點擊/觸控/Enter/Space 解鎖 AudioContext＋系統提示音，0.6秒淡出接軌浮游城 LINK START，防重複觸發、登出回 LINK 不重播；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-6',note:'8-6：修F20領主戰畫面錯誤（平板GitHub版canvas bitmap與CSS顯示尺寸不一致被拉伸，血條/貼圖/扇形異常放大重疊；resize改以innerWidth/innerHeight同步bitmap與CSS像素、draw每幀自癒尺寸、orientation/visualViewport監聽；搭檔血條與領主血條改上下堆疊不重疊、寬度clamp畫面內、領主名明確字級）；艾基爾頭像改烘焙暖銅色專屬圖char_agil.webp（不再共用char_axe＋CSS filter，編隊/對話/HUD/地圖一致），編隊頭像改eager載入＋onload隱藏fallback＋失敗自動重試；170章/數值/玩法/存檔key不變，舊存檔相容'},
@@ -442,7 +443,7 @@ export const SCENE_CONFIG={
   trap:{periodSec:3,warnSec:0.8,spikeSec:0.5,damagePct:0.10,slowSec:1.2,maxTraps:10},
   chest:{mimicChance:0.12,carpetColor:'#6e2230'},                     // 寶藏室暗紅舊地毯＋金邊寶箱（12% 擬態）
   bossGate:{label:'領主前哨大門（E）'}}};
-// ===== 8-7-1（Build 7-0）城鎮主題每5層切換＋駐守NPC =====
+// ===== 8-7-1（Build 8-0）城鎮主題每5層切換＋駐守NPC =====
 export const TOWN_THEMES={
  '1-5':{name:'起始城鎮・冷灰大理石',plaza:['#cfd6e4','#aeb8cc'],shop:'#8a4a3a',shopAlt:'#7a3f31',base:'#3d4a68',baseAlt:'#36425e',road:'#6b7280',roadAlt:'#5d6472',training:'#5e6e52',trainingAlt:'#54654a',lampKind:'lamp',lampColor:'#ffd98a',buildingKind:'building',accent:'#ffd76a'},
  '6-10':{name:'機關櫻花城・木紋黃銅',plaza:['#a87e4e','#96703f'],shop:'#6e4a2e',shopAlt:'#5e3f27',base:'#5a4632',baseAlt:'#4e3c2a',road:'#7a5c38',roadAlt:'#6b4f30',training:'#5e6e52',trainingAlt:'#54654a',lampKind:'lantern',lampColor:'#ff5a4e',buildingKind:'building',accent:'#ffb8d8'},
@@ -459,3 +460,89 @@ export const RESIDENT_NPCS=[
 export const FLOOR_THEMES={"1": {"name": "起始草原", "fieldBgColor": "#12261c", "tileMainColor": "#2e6e3e", "tileSubColor": "#2a6339", "wallColor": "#5a6a8a", "dungeonMainColor": "#33333f", "dungeonSubColor": "#2c2c38", "weatherEffect": "none", "weatherLabel": "無", "landmark": "grassland", "accent": "#7bc47f"}, "2": {"name": "西部峽谷", "fieldBgColor": "#2a1e14", "tileMainColor": "#8a6a44", "tileSubColor": "#7a5c38", "wallColor": "#6e5238", "dungeonMainColor": "#3a322a", "dungeonSubColor": "#322a24", "weatherEffect": "none", "weatherLabel": "無", "landmark": "canyon", "accent": "#d8a86a"}, "3": {"name": "迷霧森林", "fieldBgColor": "#10241e", "tileMainColor": "#24503e", "tileSubColor": "#1e4434", "wallColor": "#2e5a44", "dungeonMainColor": "#26332c", "dungeonSubColor": "#202b25", "weatherEffect": "none", "weatherLabel": "無", "landmark": "forest", "accent": "#5ac8a0"}, "4": {"name": "水都羅維亞", "fieldBgColor": "#0a1e3a", "tileMainColor": "#14467e", "tileSubColor": "#0f3a6e", "wallColor": "#2a5a8a", "dungeonMainColor": "#16383e", "dungeonSubColor": "#122e34", "weatherEffect": "none", "weatherLabel": "無", "landmark": "gondola", "accent": "#4dc3ff", "bridgeColor": "#b8bcc6", "bridgeAlt": "#a4a8b4"}, "5": {"name": "遺跡都市", "fieldBgColor": "#1c1626", "tileMainColor": "#4a4258", "tileSubColor": "#3e3850", "wallColor": "#5a506e", "dungeonMainColor": "#1e1c26", "dungeonSubColor": "#17151f", "weatherEffect": "none", "weatherLabel": "無", "landmark": "flagAltar", "accent": "#5a8aff"}, "6": {"name": "機關之城", "fieldBgColor": "#241a10", "tileMainColor": "#6e5a34", "tileSubColor": "#4a4238", "wallColor": "#8a6a34", "dungeonMainColor": "#5e4e2e", "dungeonSubColor": "#3e3830", "weatherEffect": "none", "weatherLabel": "無", "landmark": "gear", "accent": "#ffd76a"}, "7": {"name": "地下鬥技場", "fieldBgColor": "#2e2010", "tileMainColor": "#c8a05e", "tileSubColor": "#b8904e", "wallColor": "#7a4a34", "dungeonMainColor": "#4e2c22", "dungeonSubColor": "#40241c", "weatherEffect": "sand", "weatherLabel": "沙塵", "landmark": "weaponRack", "accent": "#e85a3a", "maxParticles": 70}, "8": {"name": "冰雪凍原", "fieldBgColor": "#16283e", "tileMainColor": "#dcecf8", "tileSubColor": "#a8cce8", "wallColor": "#7ab0d8", "dungeonMainColor": "#1e3a56", "dungeonSubColor": "#182e46", "weatherEffect": "snow", "weatherLabel": "飄雪", "landmark": "iceCrystal", "accent": "#bfe8ff", "maxParticles": 90, "iceSlide": true}, "9": {"name": "精靈戰爭聖壇", "fieldBgColor": "#0e2418", "tileMainColor": "#1e5a3e", "tileSubColor": "#184c34", "wallColor": "#3a2a56", "dungeonMainColor": "#2a1e3e", "dungeonSubColor": "#221834", "weatherEffect": "none", "weatherLabel": "無", "landmark": "twinSwords", "accent": "#ffd76a"}, "10": {"name": "和風古都櫻花城", "fieldBgColor": "#2a1620", "tileMainColor": "#8a7a6a", "tileSubColor": "#7a6a5c", "wallColor": "#6e4a34", "dungeonMainColor": "#5e4632", "dungeonSubColor": "#4e3a2a", "weatherEffect": "sakura", "weatherLabel": "櫻花雨", "landmark": "torii", "accent": "#ffb8d8", "maxParticles": 80, "carpetColor": "#7a2434"}};
 
 Object.assign(FLOOR_THEMES,_THEME1120); // 8-1 11~20層主題（定義於檔尾故在此合併）
+
+// ===== 9-1（Build 8-0）劇情導入：結構化劇情腳本 STORY_SCRIPTS =====
+// 素材索引引用：刀劍神域/0 劇情/（主線劇情.md 等 6 份）與根目錄 主線劇情_艾恩葛朗特篇.md 之標題/段落事件
+// （封弊者/月夜黑貓/西莉卡/圈內事件/莉茲貝特/二刀流/結衣/希茲克利夫）；台詞為短句原創改寫，不複製長文。
+// 結構：{id,cat:'main'|'resident'|'partner'|'side',title,speaker(VN立繪key),
+//  trigger:{targetType:'npc',targetId(NPC kind，嚴禁'portal'),floorId,floorMode:'exact'|'min',scene,
+//           requireFlags:[],requireBoss:null|樓層,requirePartner:null|charId,requireUnlocked:null|charId,notProxy:bool},
+//  lines:[短台詞],choice:{prompt,options:[{label,setFlag,reply:[短台詞]}]}|null,setFlags:[]}
+// 已讀防重播：player.storyReadFlags[id]=true（完成對話才寫入）；分支/完成旗標：player.storyFlags。
+export const STORY_SCRIPTS=[
+ {id:'STORY_MAIN_BEATER',cat:'main',title:'封弊者之名',speaker:'BLACK_SWORDSMAN',trigger:{targetType:'npc',targetId:'questBlack',floorId:1,floorMode:'exact',scene:'TOWN',requireBoss:1},lines:['黑衣劍士：「第一層領主倒下後，『封弊者』這個稱呼就黏上我了。」','隊長：「被誤解也要背著走嗎？」','黑衣劍士：「比起讓攻略組互相猜忌，這樣比較好。」'],choice:{prompt:'如何回應？',options:[{label:'「我陪你背。」',setFlag:'beater_ally',reply:['黑衣劍士：「……謝了。別死在我前面。」']},{label:'「真相總會被看見。」',setFlag:'beater_truth',reply:['黑衣劍士：「但願如此。在那之前，先活下去。」']}]},setFlags:['main_beater']},
+ {id:'STORY_MAIN_MOONLIT',cat:'main',title:'月夜黑貓的影子',speaker:'squad',trigger:{targetType:'npc',targetId:'squad',floorId:3,floorMode:'min',scene:'TOWN',requireBoss:2,requireFlags:['main_beater']},lines:['情報官：「聽說有支小公會在陷阱房全滅，只剩一人活著。」','隊長：「活下來的人，會一直責怪自己吧。」','情報官：「所以攻略組才更不能輕忽任何一間房。」'],choice:null,setFlags:['main_moonlit']},
+ {id:'STORY_MAIN_SILICA',cat:'main',title:'西莉卡與小龍',speaker:'BEAST_TAMER',trigger:{targetType:'npc',targetId:'questSilica',floorId:8,floorMode:'exact',scene:null},lines:['馴獸使少女：「小龍受了傷，我不敢一個人穿過雪原。」','隊長：「跟緊我，我們一起回城鎮。」','馴獸使少女：「謝謝你……我會努力不拖後腿的！」'],choice:{prompt:'如何安撫她？',options:[{label:'遞上回復藥水',setFlag:'silica_potion',reply:['馴獸使少女：「先給小龍喝……它睜開眼睛了！」']},{label:'「你已經很勇敢了。」',setFlag:'silica_brave',reply:['馴獸使少女：「嗯！我、我會加油的！」']}]},setFlags:['main_silica']},
+ {id:'STORY_MAIN_SAFEZONE',cat:'main',title:'圈內事件',speaker:'argo',trigger:{targetType:'npc',targetId:'argo',floorId:5,floorMode:'min',scene:'TOWN',requireBoss:4,requireFlags:['main_moonlit']},lines:['阿爾戈：「圈內本該是絕對安全區，卻有人在鎮上倒下。」','隊長：「是決鬥系統被鑽了漏洞？」','阿爾戈：「八成。情報費先欠著，查清楚再說。」'],choice:null,setFlags:['main_safezone']},
+ {id:'STORY_MAIN_LISBETH',cat:'main',title:'鍛造師莉茲貝特',speaker:'forge',trigger:{targetType:'npc',targetId:'forge',floorId:6,floorMode:'min',scene:'TOWN',requireFlags:['main_safezone']},lines:['克勞德：「好劍不是敲出來的，是託付出來的。」','隊長：「聽說有位鍛造師為了稀有金屬去了龍巢。」','克勞德：「莉茲貝特那丫頭……手藝和膽子一樣大。」'],choice:{prompt:'委託什麼？',options:[{label:'保養武器',setFlag:'lisbeth_maintain',reply:['克勞德：「交給我，敲完跟新的一樣。」']},{label:'打聽稀有金屬',setFlag:'lisbeth_metal',reply:['克勞德：「上層礦脈有貨，命比礦貴，記住。」']}]},setFlags:['main_lisbeth']},
+ {id:'STORY_MAIN_DUAL',cat:'main',title:'二刀流曝光',speaker:'squad',trigger:{targetType:'npc',targetId:'squad',floorId:10,floorMode:'min',scene:'TOWN',requireBoss:8,requireFlags:['main_lisbeth']},lines:['情報官：「領主戰有人同時揮動兩把劍，全場都看呆了。」','隊長：「隱藏技能……終於藏不住了。」','情報官：「攻略組的希望，又多了一分。」'],choice:null,setFlags:['main_dual']},
+ {id:'STORY_MAIN_YUI',cat:'main',title:'結衣的笑容',speaker:'squad',trigger:{targetType:'npc',targetId:'squad',floorId:11,floorMode:'min',scene:'TOWN',requireBoss:10,requireFlags:['main_dual']},lines:['情報官：「下層森林裡，有個失去記憶的小女孩被玩家收留。」','隊長：「在這種世界，還能守護孩子的笑容嗎？」','情報官：「能。所以我們更要把這座城攻略完。」'],choice:{prompt:'留下什麼？',options:[{label:'留一顆糖果',setFlag:'yui_candy',reply:['情報官：「我會轉交。孩子一定會笑的。」']},{label:'留一句話：「等我們回來。」',setFlag:'yui_promise',reply:['情報官：「約定，我記下了。」']}]},setFlags:['main_yui']},
+ {id:'STORY_MAIN_HEATHCLIFF',cat:'main',title:'希茲克利夫的真面目',speaker:'PALADIN',trigger:{targetType:'npc',targetId:'squad',floorId:17,floorMode:'min',scene:'TOWN',requireBoss:16,requireFlags:['main_yui']},lines:['情報官：「血盟騎士團團長的血條，從來沒有黃過。」','隊長：「系統保護……難道他就是茅場本人？」','情報官：「決戰那天，答案會自己站出來。」'],choice:null,setFlags:['main_heathcliff']},
+ {id:'STORY_RESIDENT_ARGO',cat:'resident',title:'情報販子阿爾戈',speaker:'argo',trigger:{targetType:'npc',targetId:'argo',floorId:2,floorMode:'min',scene:'TOWN',notProxy:true},lines:['阿爾戈：「情報就是命，攻略者。想知道什麼，先付 Col。」','隊長：「領主弱點，開個價。」','阿爾戈：「爽快。委託做完，情報免費送你。」'],choice:null,setFlags:['resident_argo']},
+ {id:'STORY_RESIDENT_DARKELF',cat:'resident',title:'黑精靈騎士基茲梅爾',speaker:'DARK_ELF_KNIGHT',trigger:{targetType:'npc',targetId:'storyElf',floorId:4,floorMode:'exact',scene:'TOWN'},lines:['黑精靈騎士：「人類，你的劍沒有迷惘。」','隊長：「精靈的戰爭，我願意幫忙。」','黑精靈騎士：「那麼，跟上我的步伐。」'],choice:null,setFlags:['resident_darkelf']},
+ {id:'STORY_RESIDENT_TAMER',cat:'resident',title:'馴獸使的約定',speaker:'BEAST_TAMER',trigger:{targetType:'npc',targetId:'questSilica',floorId:8,floorMode:'exact',scene:'TOWN',requireFlags:['main_silica']},lines:['馴獸使少女：「小龍說，它喜歡你身上的味道。」','隊長：「那我們就是夥伴了。」','馴獸使少女：「嗯！討伐領主後，正式組隊！」'],choice:null,setFlags:['resident_tamer']},
+ {id:'STORY_RESIDENT_PALADIN',cat:'resident',title:'聖騎士團長的盾',speaker:'PALADIN',trigger:{targetType:'npc',targetId:'questPaladin',floorId:17,floorMode:'exact',scene:'TOWN'},lines:['聖騎士團長：「盾的意義，是守護身後的人。」','隊長：「把背後交給你了。」','聖騎士團長：「放心前進，我一步都不會退。」'],choice:null,setFlags:['resident_paladin']},
+ {id:'STORY_PARTNER_BLACK',cat:'partner',title:'黑衣劍士・夜話',speaker:'BLACK_SWORDSMAN',trigger:{targetType:'npc',targetId:'bond_BLACK_SWORDSMAN',floorId:5,floorMode:'exact',scene:'TOWN',requirePartner:'BLACK_SWORDSMAN'},lines:['黑衣劍士：「睡不著的時候，我就擦劍。」','隊長：「明天還要攻略，早點休息。」','黑衣劍士：「嗯。有你在，比較安心。」'],choice:null,setFlags:['partner_black']},
+ {id:'STORY_PARTNER_RAPIER',cat:'partner',title:'閃光細劍使・清晨',speaker:'FLASH_RAPIER',trigger:{targetType:'npc',targetId:'bond_FLASH_RAPIER',floorId:3,floorMode:'exact',scene:'TOWN',requirePartner:'FLASH_RAPIER'},lines:['閃光細劍使：「清晨的訓練，不許遲到。」','隊長：「你的速度，我追得上嗎？」','閃光細劍使：「追不上，就跟緊一點。」'],choice:null,setFlags:['partner_rapier']},
+ {id:'STORY_PARTNER_DARKELF',cat:'partner',title:'黑精靈騎士・月下',speaker:'DARK_ELF_KNIGHT',trigger:{targetType:'npc',targetId:'bond_DARK_ELF_KNIGHT',floorId:4,floorMode:'exact',scene:'TOWN',requirePartner:'DARK_ELF_KNIGHT'},lines:['黑精靈騎士：「月光下的森林，是精靈的庭院。」','隊長：「戰爭結束後，帶我看看。」','黑精靈騎士：「約好了，人類。」'],choice:null,setFlags:['partner_darkelf']},
+ {id:'STORY_PARTNER_AGIL',cat:'partner',title:'艾基爾型・商人的帳本',speaker:'AGIL_AXE',trigger:{targetType:'npc',targetId:'bond_AGIL_AXE',floorId:6,floorMode:'exact',scene:'TOWN',requirePartner:'AGIL_AXE'},lines:['艾基爾型：「帳本上欠的，都是人情。」','隊長：「你的店，救過不少新手。」','艾基爾型：「哈哈，賺錢其次，活著優先。」'],choice:null,setFlags:['partner_agil']},
+ {id:'STORY_PARTNER_KLEIN',cat:'partner',title:'克萊因型・公會的旗',speaker:'KLEIN_KATANA',trigger:{targetType:'npc',targetId:'bond_KLEIN_KATANA',floorId:7,floorMode:'exact',scene:'TOWN',requirePartner:'KLEIN_KATANA'},lines:['克萊因型：「我的公會，一個都不能少。」','隊長：「你這個會長，當得很稱職。」','克萊因型：「那當然！走，喝一杯去！」'],choice:null,setFlags:['partner_klein']},
+ {id:'STORY_PARTNER_SILICA',cat:'partner',title:'西莉卡型・小龍的午睡',speaker:'SILICA_TAMER',trigger:{targetType:'npc',targetId:'bond_SILICA_TAMER',floorId:8,floorMode:'exact',scene:'TOWN',requirePartner:'SILICA_TAMER'},lines:['西莉卡型：「噓，小龍睡著了。」','隊長：「雪原的風，今天很溫柔。」','西莉卡型：「因為有大家在呀。」'],choice:null,setFlags:['partner_silica']},
+ {id:'STORY_PARTNER_PALADIN',cat:'partner',title:'聖騎士團長・誓言',speaker:'PALADIN',trigger:{targetType:'npc',targetId:'bond_PALADIN',floorId:17,floorMode:'exact',scene:'TOWN',requirePartner:'PALADIN'},lines:['聖騎士團長：「誓言不是說給神聽的。」','隊長：「是說給並肩的人聽的。」','聖騎士團長：「正是如此，攻略者。」'],choice:null,setFlags:['partner_paladin']},
+ {id:'STORY_SIDE_FISHER',cat:'side',title:'釣魚王的傳說',speaker:'squad',trigger:{targetType:'npc',targetId:'sideFisher',floorId:11,floorMode:'exact',scene:'TOWN'},lines:['釣魚翁：「湖裡那條魚，我守了三年。」','隊長：「需要幫手嗎？」','釣魚翁：「釣竿給你，耐心自己帶。」'],choice:null,setFlags:['side_fisher']},
+ {id:'STORY_SIDE_HERBALIST',cat:'side',title:'靈魂之花',speaker:'squad',trigger:{targetType:'npc',targetId:'sideHerbalist',floorId:14,floorMode:'exact',scene:'TOWN'},lines:['採藥人：「靈魂之花，只開在思念最深的地方。」','隊長：「我去找找看。」','採藥人：「小心食人花林，孩子。」'],choice:null,setFlags:['side_herbalist']},
+ {id:'STORY_SIDE_SYLVIE',cat:'side',title:'希爾薇的補給哲學',speaker:'shopItem',trigger:{targetType:'npc',targetId:'shopItem',floorId:1,floorMode:'min',scene:'TOWN',requireBoss:1},lines:['希爾薇：「藥水提前喝、水晶隨身帶，老話了。」','隊長：「第一層領主倒下了，你的補給功不可沒。」','希爾薇：「少來，活著回來買東西就是報答。」'],choice:{prompt:'買點什麼？',options:[{label:'補滿藥水',setFlag:'sylvie_potions',reply:['希爾薇：「好，給你挑最新鮮的。」']},{label:'聊聊上層行情',setFlag:'sylvie_market',reply:['希爾薇：「上層物價漲，Col 省著點花。」']}]},setFlags:['side_sylvie']}
+];
+
+// ===== 9-2（Build 8-0）紀念章／9 角故事線／NPC 承載（莉茲貝特・結衣・幸）=====
+// 9 角嚴格對齊 CHARACTER_ROSTER（NOVICE/BLACK_SWORDSMAN/FLASH_RAPIER/HEAVY_AXE/DARK_ELF_KNIGHT/
+// AGIL_AXE/KLEIN_KATANA/SILICA_TAMER/PALADIN），不新增角色；莉茲貝特/結衣/幸以 NPC 劇情節點＋
+// 道具稱號（鍛造錘飾/白色髮飾/黑貓團徽章）承載，不進編隊名單。
+export const FLOOR_STORY_THEMES={1:'開服封弊者',2:'整編',3:'黑貓團開組隊',4:'水都',5:'圈內推理',6:'機關城',7:'鬥技場',8:'凍原',9:'精靈戰爭',10:'和風古都',11:'湖畔結衣',12:'假情報',13:'毒氣迷宮',14:'記憶之丘',15:'水晶龍掉裝',16:'商業都市',17:'騎士團克拉帝爾',18:'異常永久陣亡',19:'青眼惡魔',20:'紅玉宮終戰'};
+// 紀念章 MEDAL_F1~F20：迷宮菁英掉率 12~20%（樓層越高略升）＋累計擊殺保底（pity）＋手冊 Col 兌換防軟鎖。
+export const MEDAL_CONFIG={};
+for(let _f=1;_f<=20;_f++){
+ const _rate=Math.round((0.12+(_f-1)*(0.08/19))*100)/100;
+ MEDAL_CONFIG[_f]={floor:_f,itemId:'MEDAL_F'+_f,name:'第 '+_f+' 層紀念章（'+FLOOR_STORY_THEMES[_f]+'）',rate:_rate,pity:8,exchangeCol:2000*_f};
+ ITEM_CONFIG['MEDAL_F'+_f]={id:'MEDAL_F'+_f,name:MEDAL_CONFIG[_f].name,price:0,undroppable:true,medalFloor:_f};
+}
+// NPC 承載道具稱號＋生活支線材料（不新增角色、不進 CHARACTER_ROSTER）
+Object.assign(ITEM_CONFIG,{
+ ACC_LISBETH_CHARM:{id:'ACC_LISBETH_CHARM',name:'莉茲貝特的鍛造錘飾',slot:'ACCESSORY',price:12000,str:8,hpBonus:120},
+ ACC_YUI_HAIRPIN:{id:'ACC_YUI_HAIRPIN',name:'結衣的白色髮飾',slot:'ACCESSORY',price:30000,str:6,hpBonus:300},
+ ACC_SACHI_BADGE:{id:'ACC_SACHI_BADGE',name:'幸的黑貓團徽章',slot:'ACCESSORY',price:8000,str:5,hpBonus:150},
+ MAT_BLACKCAT_BELL:{id:'MAT_BLACKCAT_BELL',name:'黑貓鈴鐺',price:0,undroppable:true}
+});
+// 主線結算道具稱號：F2 整編（莉茲貝特伏筆）／F11 湖畔結衣（原無 rewardItem，新增不影響已領獎存檔）
+{const _q2=MAIN_QUESTS.find(q=>q.floor===2);if(_q2&&!_q2.rewardItem)_q2.rewardItem='ACC_LISBETH_CHARM';
+ const _q11=MAIN_QUESTS.find(q=>q.floor===11);if(_q11&&!_q11.rewardItem)_q11.rewardItem='ACC_YUI_HAIRPIN';}
+// 9 角故事線（接取/續接條件，不卡主線）：floor=接取樓層（需已解鎖該層），requireBoss=通關樓層後可續接，
+// requireTeam=true 需 F3 黑貓團後組隊開放；同角色依序解鎖（前段完成才開下一段），於冒險手冊「人物」分頁接取。
+export const CHARACTER_STORY_LINES=[
+ {id:'LINE_NOVICE_F1',charId:'NOVICE',floor:1,requireBoss:1,title:'新手的第一課',lines:['原創新手：「封弊者宣言那天，我才知道活下去要靠夥伴。」','隊長：「第一層的教訓，一輩子都忘不了。」','原創新手：「走吧，下一層還有更多人在等我們。」']},
+ {id:'LINE_BLACK_F1',charId:'BLACK_SWORDSMAN',floor:1,requireBoss:1,title:'封弊者的背影',lines:['黑衣劍士：「仇恨衝我來就好，你們活下去。」','隊長：「一個人背太重了。」','黑衣劍士：「……習慣了。但謝謝。」']},
+ {id:'LINE_BLACK_F3',charId:'BLACK_SWORDSMAN',floor:3,requireBoss:3,title:'黑貓餘韻',lines:['黑衣劍士：「黑貓團的事，我一直沒能放下。幸的笑容，還在眼前。」','隊長：「帶著他們的份，一起活下去。」','黑衣劍士：「嗯。組隊吧——這次，我不會再讓任何人倒下。」']},
+ {id:'LINE_BLACK_F15',charId:'BLACK_SWORDSMAN',floor:15,requireBoss:14,title:'二刀流的代價',lines:['黑衣劍士：「二刀流曝光後，所有目光都盯著我。」','隊長：「力量越大，責任越重。」','黑衣劍士：「逐暗者與闡釋者，會斬開這座城。」']},
+ {id:'LINE_FLASH_F2',charId:'FLASH_RAPIER',floor:2,requireTeam:true,title:'迷宮救援的伏筆',lines:['閃光細劍使：「迷宮裡被你救下那天，我就決定跟你組隊。」','隊長：「F3 黑貓團之後，正式編隊。」','閃光細劍使：「約好了。Switch 的時機，交給我。」']},
+ {id:'LINE_FLASH_F9',charId:'FLASH_RAPIER',floor:9,requireBoss:8,title:'精靈戰爭前的約定',lines:['閃光細劍使：「精靈戰爭的聖壇，聽說很美。」','隊長：「打完這一層，一起去看。」','閃光細劍使：「不許食言喔。」']},
+ {id:'LINE_FLASH_F17',charId:'FLASH_RAPIER',floor:17,requireBoss:16,title:'騎士團的閃光',lines:['閃光細劍使：「血盟騎士團的副團長克拉帝爾，讓我很不安。」','隊長：「我會盯著他。」','閃光細劍使：「有你在，我就安心。」']},
+ {id:'LINE_HEAVY_F3',charId:'HEAVY_AXE',floor:3,requireBoss:4,title:'野外傭兵的斧',lines:['重裝巨斧使：「F3 野外那一戰，你的劍讓我刮目相看。」','隊長：「你的斧，也救了我一命。」','重裝巨斧使：「水都之後，正式組隊。背後交給我。」']},
+ {id:'LINE_DARKELF_F4',charId:'DARK_ELF_KNIGHT',floor:4,requireBoss:6,title:'精靈的劍約',lines:['黑精靈騎士：「水都一別，機關城又見。」','隊長：「精靈戰爭的終點，一起去。」','黑精靈騎士：「我的劍，與你同在。」']},
+ {id:'LINE_AGIL_F5',charId:'AGIL_AXE',floor:5,requireBoss:4,title:'商人的情報網',lines:['艾基爾型：「圈內事件的情報，我這邊也有線索。」','隊長：「你的店，真是攻略組的後勤。」','艾基爾型：「中層玩家活下去，比賺錢重要。」']},
+ {id:'LINE_AGIL_F6',charId:'AGIL_AXE',floor:6,requireBoss:6,title:'機關城連動',lines:['艾基爾型：「布拉格倒下，機關城的商路通了。」','隊長：「正式入隊吧，艾基爾。」','艾基爾型：「哈哈，盾牌與帳本，一起帶上。」']},
+ {id:'LINE_AGIL_F13',charId:'AGIL_AXE',floor:13,requireBoss:12,title:'毒氣迷宮前幕',lines:['艾基爾型：「毒氣迷宮的防毒物資，我全包了。」','隊長：「攻略組欠你太多。」','艾基爾型：「活著回來，就是最好的回報。」']},
+ {id:'LINE_KLEIN_F4',charId:'KLEIN_KATANA',floor:4,requireTeam:true,title:'風林火山的邀約',lines:['克萊因型：「F3 組隊開放了！要不要加入風林火山？」','隊長：「公會的旗，你扛得很好。」','克萊因型：「那就並肩作戰吧，夥伴！」']},
+ {id:'LINE_KLEIN_F7',charId:'KLEIN_KATANA',floor:7,requireBoss:6,title:'鬥技場的太刀',lines:['克萊因型：「鬥技場的獅子王，見識我的太刀！」','隊長：「公會的大家都在看著。」','克萊因型：「一個都不能少——這就是武士道！」']},
+ {id:'LINE_KLEIN_F16',charId:'KLEIN_KATANA',floor:16,requireBoss:15,title:'商業都市的酒',lines:['克萊因型：「商業都市的酒館，攻略完來一杯？」','隊長：「微笑棺木殘黨還沒清完。」','克萊因型：「清完再喝，約好了！」']},
+ {id:'LINE_SILICA_F8',charId:'SILICA_TAMER',floor:8,requireBoss:7,title:'雪原的小龍',lines:['西莉卡型：「畢娜在雪原受了傷，多虧你救了我們。」','隊長：「靈魂之花會治好它的。」','西莉卡型：「討伐寒冰女王後，正式組隊！」']},
+ {id:'LINE_SILICA_F12',charId:'SILICA_TAMER',floor:12,requireBoss:11,title:'假情報與小龍',lines:['西莉卡型：「假情報害好多人受傷，畢娜也嚇壞了。」','隊長：「情報要驗證，不能輕信。」','西莉卡型：「嗯！我也會學著分辨。」']},
+ {id:'LINE_PALADIN_F19',charId:'PALADIN',floor:19,requireBoss:18,title:'紅玉宮前的彙整',lines:['聖騎士團長：「F17 試煉之後，你已是騎士團認可的攻略者。」','隊長：「青眼惡魔與紅玉宮，只剩最後兩步。」','聖騎士團長：「盾與劍，一起走向解放。」']}
+];
+// NPC 過場節點（莉茲貝特/結衣/幸，不進編隊）：沿用 STORY_SCRIPTS 引擎（嚴格比對/已讀防重播）
+STORY_SCRIPTS.push(
+ {id:'STORY_NPC_LISBETH_FORGE',cat:'npc',title:'莉茲貝特的鍛造錘飾',speaker:'forge',trigger:{targetType:'npc',targetId:'forge',floorId:2,floorMode:'min',scene:'TOWN',requireBoss:2},lines:['克勞德：「莉茲貝特托我轉交這個錘飾——她說好劍要配好主人。」','隊長：「替我謝謝她。龍巢那趟，我陪她去。」','克勞德：「哈哈，那丫頭聽到一定很高興。」'],choice:null,setFlags:['npc_lisbeth_charm']},
+ {id:'STORY_NPC_YUI_HAIRPIN',cat:'npc',title:'結衣的白色髮飾',speaker:'squad',trigger:{targetType:'npc',targetId:'squad',floorId:11,floorMode:'exact',scene:'TOWN',requireBoss:10},lines:['情報官：「結衣托我把白色髮飾交給你，說是幸運符。」','隊長：「告訴她，等我們攻略完，就帶她去看真正的湖。」','情報官：「約定，我記下了。」'],choice:null,setFlags:['npc_yui_hairpin']},
+ {id:'STORY_NPC_SACHI_BADGE',cat:'npc',title:'幸的黑貓團徽章',speaker:'squad',trigger:{targetType:'npc',targetId:'squad',floorId:3,floorMode:'min',scene:'TOWN',requireBoss:3},lines:['情報官：「黑貓團的遺物整理好了。幸的徽章，交給你保管。」','隊長：「聖誕夜的約定，我不會忘。」','情報官：「帶著他們的份，活下去。」'],choice:null,setFlags:['npc_sachi_badge']}
+);
+STORY_LOG_CONFIG.totalChapters=240;STORY_LOG_CONFIG.chaptersPerFloor=12;STORY_LOG_CONFIG.batch=4;
+VERSION_INFO.changelog.unshift({build:'Build 8-0',note:'9-2：F1-F20每層12章共240章（F11-20由每層5章擴充至12章：材料2/迷宮推進2/轉折交報2/紀念章1＋既有城鎮野外4＋領主1，舊章ID保留、領主章改號Qf_12，舊存檔以chapterId對映遷移_v6不卡死不重發獎勵）；紀念章MEDAL_F1~F20（迷宮菁英掉率12~20%＋累計8擊保底＋手冊Col兌換防軟鎖，手冊顯示收集狀態）；F3黑貓團後開放組隊/Switch（新存檔F1-F2單人、搭檔鎖定至F3事件完成，FLASH_RAPIER/HEAVY_AXE提示文案同步；舊存檔已組隊/已過F3不回收）；9角嚴格對齊CHARACTER_ROSTER不新增，莉茲貝特/結衣/幸以NPC劇情節點＋道具稱號承載；9角故事線18段接取續接條件（不卡主線，手冊人物分頁）；生活支線9條（聖誕黑貓追憶/圈內推理/靈魂之花/釣魚初試/釣魚王/雜燴兔狩獵祭/午睡便當/微笑棺木殘黨/解放紀念）＋既有F14靈魂之花保留；P0嚴格比對/迷霧禁尋路不回歸；存檔key不變，新增teamUnlocked/medalPity/storyLines欄位舊存檔預設相容'});

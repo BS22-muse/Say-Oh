@@ -1,8 +1,8 @@
-// === SAO-RPG | Version: Build 7-0 | File: ui.js ===
+// === SAO-RPG | 9-2-1 / Build 8-0 | File: ui.js ===
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
-import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
+import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, STORY_SCRIPTS, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, MEDAL_CONFIG, CHARACTER_STORY_LINES, FLOOR_STORY_THEMES, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from './engine.js';
-import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv, equipPower, isUpgradeEquip, itemDesc, activeSignatures, argoUnlocked, bossDropText, ensureCharStates, syncCharState, equipOfChar, startAutoPath, cancelAutoPath, isQuestTargetMonster, questMonsterTargetIds } from './gameplay.js';
+import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv, equipPower, isUpgradeEquip, itemDesc, activeSignatures, argoUnlocked, bossDropText, ensureCharStates, syncCharState, equipOfChar, startAutoPath, cancelAutoPath, isQuestTargetMonster, questMonsterTargetIds, ensureTeamState, TEAM_LOCK_TEXT, medalStatus, exchangeMedal, storyLineAvailable, storyLineLockReason, openStoryLine, sideQuestAvailable } from './gameplay.js';
 // 8-3 編隊頭像：不依賴預載完成（舊版 getChar 未 ready 回傳空字串致頭像缺失）；左側圓角框＋幾何首字 fallback，onerror 隱藏圖片露出 fallback，絕不留白
 export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),c=CHARACTER_ROSTER[id]||{name:id,color:'#3a4a7a'};
  const fb='<span class="charAvatarFallback" style="background:'+c.color+'" aria-hidden="true">'+String(c.name||id).charAt(0)+'</span>';
@@ -15,6 +15,7 @@ export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.ban
  const _bc=S.player.bossCleared||{},_tf=[1,2,3,4,5,6,7,8,9,10].find(f=>!_bc[f])||10;
  const _pc=S.player.partnerId?CHARACTER_ROSTER[S.player.partnerId]:null;
  let h=npcHeadHtml('squad')+'<h2>攻略組情報官 — 小隊編制所</h2><p>情報：'+(_bc[10]?'前十層領主已全破，《前線攻略組英雄》！':'下一目標第 '+_tf+' 層領主「'+BOSS_CONFIG[_tf].name+'」，血量剩 25% 進入狂暴，注意紅色預警範圍與安全區提示。')+'</p><p>隊長主控、搭檔AI自動戰鬥（普攻40%）。Q 真雙人控制權互換+連攜（冷卻10秒，硬直中不可切換），T奧義。搭檔力竭回城復活，不掉裝不陣亡。</p>';
+ const _teamOk=ensureTeamState();if(!_teamOk)h+='<p>🔒 '+TEAM_LOCK_TEXT+'</p>';
  h+='<div class="squadTop"><div class="squadTopCard leaderCard"><div class="role">👑 主控隊長</div><b>'+leader().name+'</b>'+(leader().badge?'<span class="badge charBadge">'+leader().badge+'</span>':'')+(leader().origin?'<div class="charOrigin">'+leader().origin+'</div>':'')+'被動：'+leader().passive+'</div><div class="squadTopCard partnerCard"><div class="role">⚔️ AI 搭檔</div><b>'+(_pc?_pc.name:'（單人出戰）')+'</b>'+(_pc&&_pc.badge?'<span class="badge charBadge">'+_pc.badge+'</span>':'')+(_pc&&_pc.origin?'<div class="charOrigin">'+_pc.origin+'</div>':'<br>')+(_pc?'被動：'+_pc.passive:'尚未編入搭檔')+'</div></div>';
  h+='<div class="squadGrid">';
  for(const id of Object.keys(CHARACTER_ROSTER)){const c=CHARACTER_ROSTER[id],dead=(S.player.deadChars||[]).includes(id),un=(S.player.unlockedChars||[]).includes(id);
@@ -22,11 +23,11 @@ export function openSquad(){if(S.player.scene!=='TOWN'){S.bannerColor=null;S.ban
   const badge=id===S.player.leaderId?'<span class="badge badgeLeader">👑 隊長</span>':id===S.player.partnerId?'<span class="badge badgePartner">⚔️ 搭檔</span>':'';
   h+='<div class="charCard'+sel+'" data-char="'+id+'"'+(dead?' style="filter:grayscale(1);opacity:.65"':'')+'>'+charAvatarHtml(id)+'<b>'+c.name+'</b>'+badge+(c.badge?'<span class="badge charBadge" data-char-badge="'+id+'">'+c.badge+'</span>':'')+(c.origin?'<div class="charOrigin" data-char-origin="'+id+'">'+c.origin+'</div>':'')+'被動：'+c.passive+'（'+c.passiveDesc+'）<br>擅長'+WEAPON_TYPES[c.preferredWeapon].name+'｜奧義：'+c.ult.name+'（冷卻'+c.ult.cd+'秒）<br>Switch：'+c.switchSkill.name+(dead?'<br>【已陣亡】':un?'':'<br>【未解鎖：'+c.unlock+'】');
   if(dead)h+='<button data-revive="'+id+'">💎 高級復活水晶復活（持有 x'+(S.player.bag.REVIVE_CRYSTAL_ADVANCED||0)+'）</button>';
-  if(un&&!dead)h+='<button data-leader="'+id+'">設為隊長</button>'+((S.player.unlockedChars||[]).length>1?'<button data-partner="'+id+'">設為搭檔</button>':'');
+  if(un&&!dead)h+='<button data-leader="'+id+'">設為隊長</button>'+(_teamOk&&(S.player.unlockedChars||[]).length>1?'<button data-partner="'+id+'">設為搭檔</button>':_teamOk?'':'<span>🔒 搭檔鎖定（F3 黑貓團後開放）</span>');
   h+='</div>';}
  h+='</div><button data-partner="">單人出戰</button><button data-close="1">離開</button>';showPanel(h);
  document.querySelectorAll('[data-leader]').forEach(b=>b.onclick=()=>{if(b.dataset.leader===S.player.partnerId)S.player.partnerId=null;S.player.leaderId=b.dataset.leader;S.player.hp=Math.min(S.player.hp,maxHp());S.partner=null;syncPartner();save(true);openSquad();});
- document.querySelectorAll('[data-partner]').forEach(b=>b.onclick=()=>{const id=b.dataset.partner||null;if(id&&id===S.player.leaderId){S.bannerColor=null;S.banner='同一角色不能同時為隊長與搭檔';S.bannerT=2;return;}S.player.partnerId=id;S.partner=null;S.player._partnerHp=null;S.player._partnerDown=false;syncPartner();save(true);openSquad();});
+ document.querySelectorAll('[data-partner]').forEach(b=>b.onclick=()=>{const id=b.dataset.partner||null;if(id&&!ensureTeamState()){S.bannerColor=null;S.banner='🔒 '+TEAM_LOCK_TEXT;S.bannerT=3.5;return;}if(id&&id===S.player.leaderId){S.bannerColor=null;S.banner='同一角色不能同時為隊長與搭檔';S.bannerT=2;return;}S.player.partnerId=id;S.partner=null;S.player._partnerHp=null;S.player._partnerDown=false;syncPartner();save(true);openSquad();});
  document.querySelectorAll('[data-revive]').forEach(b=>b.onclick=()=>{const id=b.dataset.revive;
    if(!(S.player.bag.REVIVE_CRYSTAL_ADVANCED>0)){S.bannerColor='#ff7b7b';S.banner='沒有高級復活水晶（希爾薇商店 200,000 Col）';S.bannerT=3;return;}
    showPanel('<h2>💎 高級復活水晶</h2><p>消耗 1 顆高級復活水晶（持有 x'+S.player.bag.REVIVE_CRYSTAL_ADVANCED+'），將已陣亡的 '+CHARACTER_ROSTER[id].name+' 滿血復活回歸隊伍？</p><button id="reviveAdvYes">確認消耗並復活</button><button id="reviveAdvNo">取消</button>');
@@ -100,7 +101,7 @@ export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fi
  for(const pr of S.map.props){if(npcLines[pr.kind]&&dist(S.player,pr)<2.4&&hasLOS(S.player,pr)){const now=Date.now();if(!S._npcLogAt[pr.kind]||now-S._npcLogAt[pr.kind]>20000){S._npcLogAt[pr.kind]=now;logMsg('npc',npcLines[pr.kind]);}break;}}}
 export function showPanel(html){S.paused=true;const o=document.getElementById('overlay');o.style.display='flex';
  const _pn=document.getElementById('panel');_pn.innerHTML=html;_pn.classList.toggle('storyCenter',html.includes('storyModal'));}
-export function closePanel(){if(S.player.dead)return;S.paused=false;document.getElementById('overlay').style.display='none';}
+export function closePanel(){VN_STATE.advanceFn=null;if(S.player.dead)return;S.paused=false;document.getElementById('overlay').style.display='none';}
 export const _shopSel={};
 export function shopDetailHtml(cfg,id){const it=ITEM_CONFIG[id];if(!it)return '';
  const e=cfg.itemsForSale.find(x=>x.itemId===id),locked=e&&S.player.unlocked<e.unlockFloor;
@@ -149,9 +150,9 @@ export function requestFloor(f,dest,opts){dest=dest==='TOWN'?'TOWN':'FIELD';
   const body=perma
    ?'第 '+f+' 層 '+FLOOR_CONFIG[f].name+'：HP 歸零將<b>永久陣亡</b>（主控角色抹除、列入陣亡名單；原創新手不永久陣亡）。奇跡復活水晶自動 50% 復活、一般復活水晶死亡當下彈窗滿血復活。目前持有一般復活水晶 x'+(S.player.bag.REVIVE_CRYSTAL_NORMAL||0)+'、奇跡復活水晶 x'+(S.player.bag.REVIVE_CRYSTAL||0)+'。強烈建議先至道具店購買「一般復活水晶（10,000 Col）」保命！'
    :'第 '+f+' 層 '+FLOOR_CONFIG[f].name+'：死亡將<b>隨機掉落一件穿戴裝備</b>（死亡地點遺失光點可重返撿回一次，訓練劍保底不卡關）。建議攜帶復活水晶：目前持有一般復活水晶 x'+(S.player.bag.REVIVE_CRYSTAL_NORMAL||0)+'、奇跡復活水晶 x'+(S.player.bag.REVIVE_CRYSTAL||0)+'。';
-  showPanel('<h2 class="warn"'+(perma?' style="color:#ff3b30"':' style="color:#ff9a3d"')+'>'+title+' — 前往第 '+f+' 層'+(dest==='TOWN'?'城鎮':'野外')+'</h2><p>'+body+'</p><button id="gateWarnYes"'+(perma?' style="background:#7a1410;color:#ffe8e8;border-color:#ff3b30"':'')+'>確認傳送</button><button id="gateWarnNo">取消（留在原地）</button>');
-  document.getElementById('gateWarnYes').onclick=()=>{closePanel();requestFloor(f,dest,{confirmed:true});};
-  document.getElementById('gateWarnNo').onclick=()=>{closePanel();S.bannerColor=null;S.banner='已取消傳送，留在原地';S.bannerT=2;};
+  S.gateWarnOpen=true;showPanel('<h2 class="warn"'+(perma?' style="color:#ff3b30"':' style="color:#ff9a3d"')+'>'+title+' — 前往第 '+f+' 層'+(dest==='TOWN'?'城鎮':'野外')+'</h2><p>'+body+'</p><button id="gateWarnYes"'+(perma?' style="background:#7a1410;color:#ffe8e8;border-color:#ff3b30"':'')+'>確認傳送</button><button id="gateWarnNo">取消（留在原地）</button>');
+  document.getElementById('gateWarnYes').onclick=()=>{S.gateWarnOpen=false;closePanel();requestFloor(f,dest,{confirmed:true});};
+  document.getElementById('gateWarnNo').onclick=()=>{S.gateWarnOpen=false;closePanel();S.bannerColor=null;S.banner='已取消傳送，留在原地';S.bannerT=2;};
   return true;}
  enterScene(dest,f,dest==='TOWN'?{spawn:'plaza'}:null);return true;}
 export function confirmMeat(){if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){S.bannerColor=null;S.banner='沒有S級雜燴兔肉';S.bannerT=2;return;}showPanel('<h2>S級雜燴兔肉</h2><p>確定要直接食用（永久 HP+50）嗎？若想換取 2000 Col 請前往城鎮商店出售區出售</p><button id="eatMeat">確定食用</button><button id="cancelMeat">取消</button>');document.getElementById('eatMeat').onclick=()=>{if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){closePanel();return;}addItem('RAGOUT_RABBIT_MEAT',-1);S.player.permHp=Math.min(5000,(S.player.permHp||0)+50);S.player.hp=Math.min(maxHp(),S.player.hp+50);S.bannerColor=null;S.banner='食用S級雜燴兔肉：最大HP永久+50';S.bannerT=3;save(true);closePanel();};document.getElementById('cancelMeat').onclick=closePanel;}
@@ -370,7 +371,8 @@ export function syncSaoMenuLocks(){const locked=S.player.scene!=='TOWN';document
 export function drawMiniMap(force){const cv=document.getElementById('miniMap');if(!cv||!cv.getContext)return;const now=performance.now();if(!force&&now-S._lastMiniDraw<90)return;S._lastMiniDraw=now;const g=cv.getContext('2d');if(!g)return;const SZ=cv.width;g.fillStyle='#000';g.fillRect(0,0,SZ,SZ);const sc=SZ/Math.max(S.map.w,S.map.h),ox=(SZ-S.map.w*sc)/2,oy=(SZ-S.map.h*sc)/2;const fog=fogActive()&&!(document.getElementById('minimap')&&document.getElementById('minimap').checked);if(fog) /* 6-6：僅迷宮小地圖迷霧，城鎮/野外全亮 */revealFog();const seen=(x,y)=>!fog||S.fogSeen.has(Math.floor(x)+','+Math.floor(y));
  for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(fog&&!S.fogSeen.has(x+','+y))continue;const wall=S.map.walls&&S.map.walls[y][x]===1;g.fillStyle=wall?'#4a4a66':(S.player.scene==='TOWN'?'#1d3461':S.player.scene==='FIELD'?((FLOOR_THEMES[S.player.floor]||{}).tileMainColor||'#1c4429'):S.player.scene==='BOSS'?'#3a1c4d':((FLOOR_THEMES[S.player.floor]||{}).dungeonMainColor||'#26324f'));g.fillRect(ox+x*sc,oy+y*sc,Math.ceil(sc),Math.ceil(sc));}
  const dot=(x,y,color,r)=>{g.fillStyle=color;g.beginPath();g.arc(ox+x*sc,oy+y*sc,r,0,7);g.fill();};
- for(const p of S.map.props){if(!seen(p.x,p.y))continue;if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const _bl=Math.floor(Date.now()/350)%2===0;dot(p.x,p.y,_bl?'#ff3b30':'#ffd76a',_bl?10:7);continue;}dot(p.x,p.y,p.kind==='lab'?'#c77dff':p.kind==='town'||p.kind==='exit'?'#ffd76a':p.kind==='lost'?'#ffd76a':'#5cff7a',p.kind==='lab'||p.kind==='exit'?6:5);}
+ for(const p of S.map.props){if(!seen(p.x,p.y))continue;if(S.guideActive&&S.guideTargetKind&&p.kind===S.guideTargetKind){const _bl=Math.floor(Date.now()/350)%2===0;dot(p.x,p.y,_bl?'#ff3b30':'#ffd76a',_bl?10:7);}else dot(p.x,p.y,p.kind==='lab'?'#c77dff':p.kind==='town'||p.kind==='exit'?'#ffd76a':p.kind==='lost'?'#ffd76a':'#5cff7a',p.kind==='lab'||p.kind==='exit'?6:5);
+  if(p.kind==='forge'&&p.questMark){const _ph=(Date.now()%1200)/1200,_cx=ox+p.x*sc,_cy=oy+p.y*sc;g.save();g.strokeStyle='#FFD700';g.lineWidth=2.5;g.globalAlpha=0.95-_ph*0.75;g.beginPath();g.arc(_cx,_cy,7+_ph*13,0,7);g.stroke();g.globalAlpha=Math.floor(Date.now()/350)%2===0?1:0.35;g.beginPath();g.arc(_cx,_cy,8,0,7);g.stroke();g.restore();}} // 9-1-1：小地圖克勞德(forge)黃色圓環stroke #FFD700閃爍+擴散脈衝；僅questMark存在時繪製(嚴格targetType/targetId/floor/scene,portal不掛),任務完成/切換目標/切樓層/重開存檔後updateQuestMarkers重算即立即移除,不留殘影狀態
  if(S.map.chest&&!S.map.chest.opened&&seen(S.map.chest.x,S.map.chest.y))dot(S.map.chest.x,S.map.chest.y,'#ffd76a',5);
  if(S.map.bossDoor&&seen(S.map.bossDoor.x,S.map.bossDoor.y))dot(S.map.bossDoor.x,S.map.bossDoor.y,'#ff3b30',7);
  {const _qids=questMonsterTargetIds();for(const m of S.monsters){if(m.hp<=0||!seen(m.x,m.y))continue;
@@ -385,6 +387,7 @@ export function initUi(){
 initBsSplash();
 {const _qp=document.getElementById('questPanel');if(_qp){_qp.style.cursor='pointer';_qp.title='點擊自動尋路（再點取消，WASD/搖桿中斷）';_qp.addEventListener('click',()=>{if(!S.paused&&!S.player.dead)startAutoPath();});}}
 addEventListener('keydown',e=>{const _tag=e.target&&e.target.tagName;if(_tag==='INPUT'||_tag==='TEXTAREA'||_tag==='SELECT')return;
+ if(VN_STATE.advanceFn&&(e.key==='Enter'||e.code==='Space'||e.key===' ')){e.preventDefault();if(!e.repeat)VN_STATE.advanceFn();return;}
  if(S.guideActive){if(e.key==='Enter'||e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)nextGuideStep();}else if(e.key==='Escape'){e.preventDefault();skipGuide();}return;}
  if(typeof S.introWarnOpen!=='undefined'&&S.introWarnOpen){if(e.code==='Space'||e.key===' '){e.preventDefault();dismissIntroWarning();}return;}if(typeof S.onboardingActive!=='undefined'&&S.onboardingActive)return;
  if(e.key==='Enter'&&!e.repeat){e.preventDefault();openChatInput();return;}
@@ -517,7 +520,7 @@ export function setGuidePortrait(speaker){const box=document.getElementById('gui
  wrap.innerHTML=dialoguePortraitHtml(speaker,'','');return true;}
 // 7-5（Build 4-9）三區視覺小說互動版面：左上 NPC 大立繪＋右上動態區（三狀態）＋下方長條台詞框
 // 狀態1 功能NPC選單（任務/商店）｜狀態2 劇情聊天（隊長立繪面對面、說話方全亮放大）｜狀態3 派發/結算（金色接取/領獎＋任務委託單）
-export const VN_STATE={mode:null,step:0,lines:[],buttons:[],commission:null,npcKey:null,extraButtons:[]};
+export const VN_STATE={mode:null,step:0,lines:[],buttons:[],commission:null,npcKey:null,extraButtons:[],advanceFn:null};
 export function heroPortrait(){const id=S.player.leaderId;
  const alias={KLEIN_KATANA:'RED_SAMURAI',SILICA_TAMER:'BEAST_TAMER'}[id]||id; // 8-5 AGIL_AXE 直達自身立繪（含色調），不再借 HEAVY_AXE
  const p=DIALOGUE_PORTRAITS[alias];const cfg=charSpriteConfig(id);
@@ -542,6 +545,7 @@ function _vnRender(title,opts){
  if(mode==='hub'){
   right='<div class="vnSide vnRight vnHub">'
    +'<button class="vnHubBtn'+(opts.hasQuest?' vnQuestGlow':'')+'" id="vnQuestBtn">📜 任務'+(opts.hasQuest?' <span class="vnBang">[!]</span>':'')+'</button>'
+   +(opts.hasStory?'<button class="vnHubBtn vnQuestGlow" id="vnStoryBtn">'+(opts.storyLabel||'📖 劇情')+'</button>':'')
    +'<button class="vnHubBtn" id="vnShopBtn">'+opts.shopLabel+'</button>'
    +'<button class="vnHubBtn vnLeave" id="vnLeaveBtn">離開</button></div>';
  }else if(mode==='dispatch'){
@@ -564,16 +568,19 @@ function _vnRender(title,opts){
   +(mode==='chat'?'<div id="storyBtns" class="vnChatBtns"></div>':'')
   +'</div></div>');
  S.paused=true; // 開啟期間鎖定底層畫布移動與點擊
- const wrap=document.getElementById('storyBtns');let fired=false;
+ const wrap=document.getElementById('storyBtns');let fired=false;VN_STATE.advanceFn=null;
  const fire=b=>{if(fired)return;fired=true;if(wrap)wrap.querySelectorAll('button').forEach(x=>x.disabled=true);closePanel();if(b&&b.fn)b.fn();};
  if(mode==='hub'){
   document.getElementById('vnQuestBtn').onclick=e=>{e.stopPropagation();if(opts.onQuest)opts.onQuest();};
+  const _sb=document.getElementById('vnStoryBtn');if(_sb)_sb.onclick=e=>{e.stopPropagation();closePanel();if(opts.onStory)opts.onStory();};
   document.getElementById('vnShopBtn').onclick=e=>{e.stopPropagation();closePanel();if(opts.onShop)opts.onShop();};
   document.getElementById('vnLeaveBtn').onclick=e=>{e.stopPropagation();closePanel();};
  }else if(mode==='chat'){
   const last=VN_STATE.step>=VN_STATE.lines.length-1;
-  if(!last){const nb=document.createElement('button');nb.className='vnNext';nb.textContent='下一步 ▶';
-   nb.onclick=e=>{e.stopPropagation();VN_STATE.step++;_vnRender(title,opts);};wrap.appendChild(nb);
+  if(!last){let _advDone=false;const adv=()=>{if(_advDone)return;_advDone=true;VN_STATE.advanceFn=null;VN_STATE.step++;_vnRender(title,opts);};VN_STATE.advanceFn=adv; // 9-2-1 推進冪等：連點/鍵盤+點擊不跳句
+   const tri=document.createElement('button');tri.className='vnTriBtn';tri.type='button';tri.setAttribute('aria-label','下一步'); // 9-2-1 移除 title tooltip（hover 會遮台詞右下）
+   tri.innerHTML='<span class="vnTriShape"></span>';tri.onclick=e=>{e.stopPropagation();adv();};
+   const _vb=document.querySelector('.vnBottom');if(_vb){_vb.appendChild(tri);_vb.classList.add('vnAdvance');_vb.onclick=e=>{if(e.target.closest('button'))return;adv();};}
    for(const b of (VN_STATE.extraButtons||[])){const eb=document.createElement('button');eb.textContent=b.label;
     eb.onclick=e=>{e.stopPropagation();fire(b);};wrap.appendChild(eb);}}
   else if(VN_STATE.commission){const db=document.createElement('button');db.className='vnGoldBtn';db.textContent='查看任務委託單 ▶';
@@ -599,7 +606,7 @@ export function openNpcHub(kind,opts){opts=opts||{};
  return _vnRender(name,{speaker:kind,npcPortrait:npc?Object.assign({key:kind},npc):null,
   hasQuest:!!opts.hasQuest,shopLabel:opts.shopLabel||'🏪 進入商店',
   greeting:opts.greeting||(NPC_HEAD_LINES[kind]||'歡迎，攻略者。'),
-  onQuest:opts.onQuest,onShop:opts.onShop});}
+  onQuest:opts.onQuest,onShop:opts.onShop,hasStory:!!opts.hasStory,storyLabel:opts.storyLabel,onStory:opts.onStory});}
 export function openStoryModal(title,bodyHtml,buttons,speaker,opts){opts=opts||{};
  let lines=opts.lines&&opts.lines.length?opts.lines.slice()
   :String(bodyHtml||'').split(/<br\s*\/?>/i).map(s=>s.trim()).filter(Boolean);
@@ -616,22 +623,36 @@ export function storyChapterStatus(q,idx){ensureQuestState();const st=S.player.m
  if(!st)return 'lock';if(st.state==='done'||st.state==='ready')return 'done';
  if(st.state==='active')return idx<st.step?'done':(idx===st.step?'now':'lock');return 'lock';}
 export function openStoryLog(floor,tab){ensureQuestState();tab=tab||'main';const f=Math.min(20,Math.max(1,floor||1));
- const tabs='<div class="storyLogTabs handbookTabs"><button data-handtab="main" class="'+(tab==='main'?'sel':'')+'">⚔️ 主線</button><button data-handtab="bond" class="'+(tab==='bond'?'sel':'')+'">💞 人物</button><button data-handtab="side" class="'+(tab==='side'?'sel':'')+'">🎣 支線</button></div>';
+ const tabs='<div class="storyLogTabs handbookTabs"><button data-handtab="main" class="'+(tab==='main'?'sel':'')+'">⚔️ 主線</button><button data-handtab="bond" class="'+(tab==='bond'?'sel':'')+'">💞 人物</button><button data-handtab="side" class="'+(tab==='side'?'sel':'')+'">🎣 支線</button><button data-handtab="story" class="'+(tab==='story'?'sel':'')+'">📖 劇情</button></div>';
  let h='<h2>📖 冒險手冊（Adventure Log）</h2>'+tabs;
  if(tab==='bond'){const bs=S.player.bondStories||{};
   h+='<p>7 位夥伴個人羈絆線：通關指定樓層後駐守該層城鎮（💞），以指定角色為主控隊長對話推進 3 幕獲得永久加成；非指定隊長只會閒聊。</p>';
   for(const s of CHARACTER_STORIES){const st=bs[s.charId]||{act:0,done:false};
    h+='<div class="storyChapter"><h3>💞 '+s.name+'《'+s.title+'》 '+(st.done?'<span class="stDone">✅ 已完成</span>':st.act>0?'<span class="stNow">▶ 第 '+(st.act+1)+'/3 幕</span>':'<span class="stLock">🔒 未開始</span>')+'</h3>'
-    +'<p>駐守：第 '+s.floor+' 層城鎮｜所需主控隊長：'+s.requiredLeaders.map(id=>CHARACTER_ROSTER[id].name).join(' 或 ')+'</p><p>獎勵：'+s.rewardDesc+'</p></div>';}}
- else if(tab==='side'){const sq=S.player.sideQuests||{};
+    +'<p>駐守：第 '+s.floor+' 層城鎮｜所需主控隊長：'+s.requiredLeaders.map(id=>CHARACTER_ROSTER[id].name).join(' 或 ')+'</p><p>獎勵：'+s.rewardDesc+'</p></div>';}
+ h+='<h3>📖 9 角故事線（接取/續接，不卡主線）</h3>';
+   for(const seg of CHARACTER_STORY_LINES){const _done=!!(S.player.storyLines&&S.player.storyLines[seg.id]);const _avail=storyLineAvailable(seg);
+    h+='<div class="storyChapter"><h3>'+CHARACTER_ROSTER[seg.charId].name+'《'+seg.title+'》 '+(_done?'<span class="stDone">✅ 已完成</span>':_avail?'<span class="stNow">▶ 可接取</span>':'<span class="stLock">🔒 '+storyLineLockReason(seg)+'</span>')+'</h3>'
+     +'<p>接取：第 '+seg.floor+' 層'+(seg.requireBoss?'｜續接條件：通關第 '+seg.requireBoss+' 層':'')+(seg.requireTeam?'｜續接條件：F3 組隊開放':'')+'</p>'
+     +(_avail?'<button data-storyline="'+seg.id+'">接取故事線</button>':'')+'</div>';}}
+  else if(tab==='side'){const sq=S.player.sideQuests||{};
   h+='<p>特定樓層城鎮觸發的奇遇支線。</p>';
   for(const q of SIDE_QUESTS){const st=sq[q.id]||{state:'available'};
    h+='<div class="storyChapter"><h3>🎣 第 '+q.floor+' 層《'+q.title+'》 '+(st.state==='done'?'<span class="stDone">✅ 已完成</span>':st.state==='active'?'<span class="stNow">▶ 進行中</span>':'<span class="stLock">未接取</span>')+'</h3>'
-    +'<p>'+q.desc+'</p><p>目標：'+q.objective.label+'｜獎勵：'+q.rewardCol+' Col＋'+ITEM_CONFIG[q.rewardItem].name+'</p></div>';}}
+    +'<p>'+q.desc+'</p><p>目標：'+q.objective.label+'｜獎勵：'+q.rewardCol+' Col＋'+ITEM_CONFIG[q.rewardItem].name+(q.requireBoss?'｜接取條件：通關第 '+q.requireBoss+' 層'+(sideQuestAvailable(q)?'（已達成）':'（未達成）'):'')+'</p></div>';}}
+ else if(tab==='story'){const read=S.player.storyReadFlags||{};const catName={main:'主線事件',resident:'駐守NPC',partner:'夥伴個人線',side:'支線',npc:'NPC過場（莉茲貝特/結衣/幸）'};
+  h+='<p>結構化劇情節點 '+STORY_SCRIPTS.length+' 個（主線8/駐守4/夥伴7/支線3/NPC過場3），已讀 '+Object.keys(read).length+'；城鎮NPC頭上✦表示有未讀劇情，功能NPC於對話選單點「📖 劇情」，已讀不重播。</p>';
+  for(const s of STORY_SCRIPTS){const done=!!read[s.id];
+   h+='<div class="storyChapter"><h3>📖 '+catName[s.cat]+'《'+s.title+'》 '+(done?'<span class="stDone">✅ 已讀</span>':'<span class="stLock">未讀</span>')+'</h3>'
+    +'<p>觸發：第 '+s.trigger.floorId+' 層'+(s.trigger.floorMode==='min'?'起':'')+'・'+(s.trigger.scene||'任意場景')+'・NPC '+s.trigger.targetId+'</p></div>';}}
  else{const q=MAIN_QUESTS.find(x=>x.floor===f);
-  h+='<p>第 1~20 層主線共 170 章（1~10 層每層 12 章＋11~20 層每層 5 章）'+(S.player.bossCleared&&S.player.bossCleared[10]?'｜紅袍神秘人已宣告上層試煉開始':'')+'</p>';
+  h+='<p>第 1~20 層主線共 240 章（每層 12 章：城鎮對話/野外討伐/材料/迷宮推進/紀念章/轉折交報/領主）'+(S.player.bossCleared&&S.player.bossCleared[10]?'｜紅袍神秘人已宣告上層試煉開始':'')+'</p>';
   h+='<div class="storyLogTabs">'+MAIN_QUESTS.map(x=>'<button data-storyfloor="'+x.floor+'" class="'+(x.floor===f?'sel':'')+'">第 '+x.floor+' 層</button>').join('')+'</div>';
-  h+='<h3>第 '+f+' 層《'+q.title+'》</h3>';
+  const _med=medalStatus(f);
+   h+='<div class="storyChapter"><h3>🏅 第 '+f+' 層紀念章（'+FLOOR_STORY_THEMES[f]+'） '+(_med.owned?'<span class="stDone">✅ 已收集 x'+_med.count+'</span>':'<span class="stLock">未收集</span>')+'</h3>'
+    +'<p>迷宮菁英掉率 '+Math.round(_med.rate*100)+'%｜累計保底 '+_med.pity+'/'+_med.pityMax+' 擊｜手冊兌換 '+_med.exchangeCol+' Col（持有 '+S.player.col+' Col）｜全層收集 '+(Object.keys(MEDAL_CONFIG).filter(x=>(S.player.bag[MEDAL_CONFIG[x].itemId]||0)>0).length)+'/20</p>'
+    +(_med.owned?'':'<button data-medal-exchange="'+f+'">兌換紀念章（'+_med.exchangeCol+' Col）</button>')+'</div>';
+   h+='<h3>第 '+f+' 層《'+q.title+'》</h3>';
   q.steps.forEach((st,i)=>{const status=storyChapterStatus(q,i);
    const badge=status==='done'?'<span class="stDone">✅ 已完成</span>':status==='now'?'<span class="stNow">▶ 進行中</span>':'<span class="stLock">🔒 未解鎖</span>';
    h+='<div class="storyChapter"><h3>'+st.id+'【'+st.title+'】 '+badge+'</h3>';
@@ -643,4 +664,6 @@ export function openStoryLog(floor,tab){ensureQuestState();tab=tab||'main';const
  h+='<button data-close="1">離開</button>';showPanel(h);
  document.querySelectorAll('[data-storyfloor]').forEach(b=>b.onclick=()=>openStoryLog(+b.dataset.storyfloor,'main'));
  document.querySelectorAll('[data-handtab]').forEach(b=>b.onclick=()=>openStoryLog(f,b.dataset.handtab));
+  document.querySelectorAll('[data-medal-exchange]').forEach(b=>b.onclick=()=>{if(exchangeMedal(+b.dataset.medalExchange))openStoryLog(f,'main');});
+  document.querySelectorAll('[data-storyline]').forEach(b=>b.onclick=()=>openStoryLine(b.dataset.storyline));
  document.querySelector('[data-close]').onclick=closePanel;return true;}

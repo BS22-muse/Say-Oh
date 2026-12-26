@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 7-0 | File: data_f6_10.js ===
+// === SAO-RPG | Version: Build 8-0 | File: data_f6_10.js ===
 // data_f6_10.js — 7-2 第二批：第 6~10 層每層 12 章共 60 章長篇主線（Q6_1~Q10_12），
 // 由 data.js 以 mergeStoryChapters(MAIN_QUESTS_F6_10) 自動合併進 MAIN_QUESTS 主配置表，完成 120 章。
 // 型別映射既有狀態機（TALK_TO_NPC/KILL_MONSTER/COLLECT_ITEM/KILL_BOSS）；收集型擊殺指定怪必掉不軟鎖；

@@ -1,4 +1,4 @@
-/* === SAO-RPG | Version: Build 7-0 | File: style.css === */
+/* === SAO-RPG | 9-2-1 / Build 8-0 | File: style.css === */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh;height:100dvh} /* 8-6 resize() 會以 px 同步 bitmap 與 CSS，避免拉伸 */
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -419,3 +419,24 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 @keyframes bsSplashBreath{0%,100%{opacity:.45}50%{opacity:1}}
 @keyframes bsSplashHintBreath{0%,100%{opacity:.72}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.bsSplashGlow,.bsSplashHint{animation:none}#bs-splash-screen{transition:none}}
+
+/* ===== 9-2-1（Build 8-0）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
+   padding:8px 12px;margin:6px 0} 特異性 (1,0,1) 壓過 .vnTriBtn (0,1,0)，48px 熱區被拉成橫跨整個
+   對話框、三角偏離右下且晃動基準偏一邊；另 .vnChatBtns 全域 padding-right:52px 使最後一句/分支
+   按鈕永遠右縮、台詞無右側保留區會被三角遮。修：選擇器升至 #panel button.vnTriBtn (1,1,1) 全面
+   蓋過通用按鈕樣式；熱區 48x48 貼右下 (right/bottom 2px，vnBottom 已在 panel 內縮中，不再疊加
+   env(safe-area) 二次內縮)；視覺三角 24x17 置中對齊熱區中心 (中心距右/下各 26px、視覺右緣距框
+   14px、下緣約 17.5px)；晃動改 -2px~+2px 對稱呼吸 (1.1s alternate) 不再單向沉降；台詞與附加
+   按鈕僅在可推進狀態 (.vnAdvance) 保留右側 52/56px 不遮字，最後一句/分支無三角且按鈕全寬。 */
+.vnBottom{position:relative}
+.vnBottom.vnAdvance{cursor:pointer}
+.vnBottom.vnAdvance .vnLine{padding-right:52px}
+.vnBottom.vnAdvance .vnChatBtns{padding-right:56px}
+#panel button.vnTriBtn{position:absolute;right:2px;bottom:2px;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;margin:0;background:transparent;border:none;border-radius:12px;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#panel button.vnTriBtn:hover{background:transparent}
+#panel button.vnTriBtn:focus-visible{outline:2px solid #ffd700;outline-offset:-2px}
+#panel button.vnTriBtn:active .vnTriShape{transform:scale(.92)}
+.vnTriShape{display:block;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:17px solid #e8b93e;filter:drop-shadow(0 0 2px #1a1206) drop-shadow(0 2px 3px rgba(0,0,0,.7));animation:vnTriBob 1.1s ease-in-out infinite alternate;pointer-events:none}
+#panel button.vnTriBtn:hover .vnTriShape,#panel button.vnTriBtn:focus-visible .vnTriShape{border-top-color:#ffd700}
+@keyframes vnTriBob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){.vnTriShape{animation:none}}
