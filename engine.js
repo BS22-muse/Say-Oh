@@ -1,4 +1,4 @@
-// === SAO-RPG | 9-2 / Build 8-0 | File: engine.js ===
+// === SAO-RPG | 9-2-3 / Build 8-0 | File: engine.js ===
 // engine.js — 引擎核心：共享狀態 S、2.5D 等距投影正逆向轉換、碰撞偵測、Y-Sorting 渲染、Web Audio 合成音效、localStorage 存檔讀寫。
 // 共享可變狀態：原單檔頂層 let 變數集中於此，跨模組以 S.xxx 讀寫（避免 import 綁定不可重新賦值）。
 export const S={saoMenuOpen:false,onboardingActive:true,introWarnOpen:false,audioCtx:null,vfxFx:[],switchFlashT:0,groundDrops:[],partner:null,W:0,H:0,player:null,monsters:[],floaters:[],banner:'',bannerT:0,bannerColor:null,shake:0,paused:false,time:0,hitstopT:0,lastSave:0,_staleTab:false,_lastBannerLogged:'',_npcLogAt:{},map:{w:20,h:20,walls:null,pillars:[],props:[],decor:[],traps:[],chest:null,bossDoor:null,seed:0},fogSeen:new Set(),lastFogCell:'',lastLabEntrance:null,fieldGuideT:0,cam:{x:0,y:0},last:performance.now(),fps:60,sprintTrail:[],joyId:null,isChatExpanded:true,_lastMiniDraw:0,gmUnlocked:false,godMode:false,showSpriteBaseline:false,chatInputOpen:false,guideActive:false,guideStep:0,guidePhase:'opening',guideTargetKind:null,camFocus:null,sakuraRainT:0,weatherParticles:[],iceVel:{x:0,y:0}};
@@ -395,6 +395,10 @@ export function drawCentralPortal(p){const s=worldToScreen(p.x,p.y),cx=s.x+S.W/2
 export function fogActive(scene){return !!SCENE_CONFIG.fog[scene||(S.player&&S.player.scene)];}
 // ===== 6-7（Build 3-5/3-6）剔除邊距、迷霧遮蔽、天氣粒子、主題地標 =====
 export const CULL_MARGIN_PX=SCENE_CONFIG.render.cullMarginPx; // +350px
+export const VIEWPORT_LOCK={cameraZoom:1,tileW:CONFIG.TILE_W,tileH:CONFIG.TILE_H}; // 9-2-3 視口鎖定：可視範圍不隨地圖x3拉遠，TILE固定64x32
+export function visibleTileBounds(){const m=CULL_MARGIN_PX,corners=[[-m,-m],[S.W+m,-m],[-m,S.H+m],[S.W+m,S.H+m]].map(([px,py])=>screenToWorld(px-S.W/2-S.cam.x,py-S.H/2-S.cam.y));
+ const xs=corners.map(c=>c.x),ys=corners.map(c=>c.y);
+ return{x0:Math.max(0,Math.floor(Math.min(...xs))-1),x1:Math.min(S.map.w-1,Math.ceil(Math.max(...xs))+1),y0:Math.max(0,Math.floor(Math.min(...ys))-1),y1:Math.min(S.map.h-1,Math.ceil(Math.max(...ys))+1)};}
 export function screenPos(x,y){const s=worldToScreen(x,y);return{x:s.x+S.W/2+S.cam.x,y:s.y+S.H/2+S.cam.y};}
 export function inCullView(x,y,margin){const m=margin==null?CULL_MARGIN_PX:margin;const c=screenPos(x,y);
  return c.x>=-m&&c.x<=S.W+m&&c.y>=-m&&c.y<=S.H+m;}
@@ -708,7 +712,7 @@ export function draw(){if(canvas.width!==Math.round(innerWidth)||canvas.height!=
  const _focus=(S.guideActive&&S.camFocus)?S.camFocus:S.player;const ps=worldToScreen(_focus.x,_focus.y);S.cam.x+=(-ps.x-S.cam.x)*0.08;S.cam.y+=(-ps.y-S.cam.y)*0.08;
  const shx=S.shake>0?(Math.random()-0.5)*10:0,shy=S.shake>0?(Math.random()-0.5)*10:0;ctx.save();ctx.translate(shx,shy);
  // 6-7 Frustum Culling：螢幕空間剔除＋Margin 350px（修復走下方時上方地板變黑斷層）
- for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(!inCullView(x+.5,y+.5))continue;
+ {const _vb=visibleTileBounds();for(let y=_vb.y0;y<=_vb.y1;y++)for(let x=_vb.x0;x<=_vb.x1;x++){if(!inCullView(x+.5,y+.5))continue;
   const wall=S.map.walls&&S.map.walls[y][x]===1;
   if(wall){drawTile(x+.5,y+.5,S.player.scene==='LABYRINTH'?'#6E7A94':'#2c2c3e');
    if(S.player.scene==='LABYRINTH'){const _wc=scr(x+.5,y+.5);ctx.save();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(_wc.x-CONFIG.TILE_W/2,_wc.y);ctx.lineTo(_wc.x,_wc.y-CONFIG.TILE_H/2);ctx.lineTo(_wc.x+CONFIG.TILE_W/2,_wc.y);ctx.stroke();ctx.restore();} // 7-7 牆壁亮白頂部高光
@@ -723,7 +727,7 @@ export function draw(){if(canvas.width!==Math.round(innerWidth)||canvas.height!=
      drawThemeTileDetail(x,y,zn.zone);}
     else{drawFloorTile(x+.5,y+.5,zn.color); // 1~3 層貼圖為底＋分區色罩（城鎮/野外分區可辨）
      if(S.player.scene==='TOWN'||S.player.scene==='FIELD'){ctx.save();ctx.globalAlpha=S.player.floor>=4&&S.player.scene==='FIELD'?0.85:0.42;drawTile(x+.5,y+.5,zn.color);ctx.restore();}
-     if(S.player.scene==='FIELD')drawThemeTileDetail(x,y,zn.zone);}}}
+     if(S.player.scene==='FIELD')drawThemeTileDetail(x,y,zn.zone);}}}}
  const drawables=[];
  for(const d of S.groundDrops)if(d.scene===S.player.scene&&d.floor===S.player.floor)drawables.push({x:d.x,y:d.y,d:d.x+d.y-0.1,fn:()=>{const s=worldToScreen(d.x,d.y);drawGroundDrop(d,s.x+S.W/2+S.cam.x,s.y+S.H/2+S.cam.y);}});
  for(const p of S.map.pillars)drawables.push({x:p.x,y:p.y,d:p.x+p.y,fn:()=>drawPillar(p)});
@@ -750,7 +754,7 @@ export function draw(){if(canvas.width!==Math.round(innerWidth)||canvas.height!=
  if(S.player.scene==='TOWN'&&!S.player.hasSeenFieldGuide){const g=S.map.props.find(q=>q.kind==='gate');if(g){const s0=worldToScreen(g.x,g.y),gx=s0.x+S.W/2+S.cam.x,gy=s0.y+S.H/2+S.cam.y-92+Math.sin(S.time*5)*6;ctx.save();ctx.fillStyle='#ffd76a';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('▼',gx,gy);ctx.font='bold 12px sans-serif';ctx.fillText('轉移門 → 第 1 層野外',gx,gy-24);ctx.restore();ctx.textAlign='left';}}
  drawables.filter(o=>o.x==null||(shouldDrawObject(o.x,o.y)&&inCullView(o.x,o.y))).sort((a,b)=>a.d-b.d).forEach(o=>o.fn()); // 迷霧未探索物件全遮蔽＋350px 剔除
  // 6-6 戰爭迷霧：僅 LABYRINTH 主畫面遮罩未探索格（TOWN/FIELD/BOSS 全亮無遮罩）
- if(fogActive()){ctx.save();for(let y=0;y<S.map.h;y++)for(let x=0;x<S.map.w;x++){if(!inCullView(x+.5,y+.5))continue;
+ if(fogActive()){ctx.save();const _vb2=visibleTileBounds();for(let y=_vb2.y0;y<=_vb2.y1;y++)for(let x=_vb2.x0;x<=_vb2.x1;x++){if(!inCullView(x+.5,y+.5))continue;
    if(S.fogSeen.has(x+','+y))continue;
    ctx.globalAlpha=0.95;drawTile(x+.5,y+.5,'#05050c');}ctx.restore();}
  // 6-4 櫻花雨先畫，紅色預警圈後畫保持清晰（驗證24）

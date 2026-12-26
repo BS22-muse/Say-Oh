@@ -1,4 +1,4 @@
-// === SAO-RPG | 9-2 / Build 8-0 | File: gameplay.js ===
+// === SAO-RPG | 9-2-3 / Build 8-0 | File: gameplay.js ===
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, townThemeForFloor, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, STORY_SCRIPTS, MEDAL_CONFIG, CHARACTER_STORY_LINES, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from './data.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from './engine.js';
@@ -665,7 +665,7 @@ export function killMonster(m){S.player.kills++;const cfg=m.cfg;questOnKill(cfg.
  for(const l of (LOOT_TABLES[cfg.id]||cfg.lootTable||[]))if(Math.random()<l.chance){const n=l.min+Math.floor(Math.random()*(l.max-l.min+1));
   if(S.groundDrops.length<60)S.groundDrops.push({itemId:l.itemId,n,x:m.x+(Math.random()-.5),y:m.y+(Math.random()-.5),scene:S.player.scene,floor:S.player.floor});
   else addItem(l.itemId,n);if(rarityOf(l.itemId)==='gold')save(true);}
- if(cfg.id!=='RAGOUT_RABBIT'&&(S.player.scene==='FIELD'||S.player.scene==='LABYRINTH')&&!S.monsters.some(x=>x.cfg.id==='RAGOUT_RABBIT'&&x.hp>0)&&Math.random()<0.05)spawnRabbit(m.x+2,m.y);
+ if(cfg.id!=='RAGOUT_RABBIT'&&(S.player.scene==='FIELD'||S.player.scene==='LABYRINTH')&&!S.monsters.some(x=>x.cfg.id==='RAGOUT_RABBIT'&&x.hp>0)&&Math.random()<0.005)spawnRabbit(m.x+2,m.y); // 9-2-3 雜燴兔機率x0.1（5%->0.5%，全圖最多1隻不變）
  save();}
 export function hitMonster(m,dmg,isSonic,kb,noCrit,finalHit){if(m.hp<=0)return;if(m.isBoss&&!noCrit)S.player._lastBossHit=S.time;let real=m.isRabbit?(isSonic?999:1):dmg,critHit=false;if(S.player._kleinFirstStrike&&!noCrit&&!m.isRabbit){S.player._kleinFirstStrike=false;critHit=true;real=Math.round(real*2.5);floater(m,'【極速居合】必暴2.5倍!','#ffd76a');}else if(!noCrit&&!m.isRabbit&&Math.random()<critRate()){critHit=true;real=Math.round(real*(S.player.equip.WEAPON==='WPN_KNIGHT_RAPIER'?1.75:1.5));floater(m,'暴擊!','#ffd76a');}
  if(m.cfg.passive&&m.cfg.passive.ghostReduction&&!isSonic)real=Math.max(1,Math.round(real*(1-m.cfg.passive.ghostReduction)));
@@ -730,7 +730,7 @@ export function tryDodge(){if(S.paused||S.player.dead)return;if(S.player.dodgeCd
  let dx=((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0)+joyVec.x,dy=((keys['s']||keys['arrowdown'])?1:0)-((keys['w']||keys['arrowup'])?1:0)+joyVec.y;
  if(!dx&&!dy){dx=Math.cos(S.player.face);dy=Math.sin(S.player.face);const iso0={x:dx,y:dy};S.player.dodgeDir=iso0;return;}
  const iso=screenToWorld(dx,dy*2),l=Math.hypot(iso.x,iso.y)||1;S.player.dodgeDir={x:iso.x/l,y:iso.y/l};}
-export function trySprint(){if(S.paused||S.player.dead)return false;if((S.player.sprintCd||0)>0||S.player.stun>0)return false;S.player.sprintT=1.0;S.player.sprintCd=3.0;SoundSynth.playDodge();floater(S.player,'疾跑!','#4dd0e1');return true;}
+export function trySprint(){if(S.paused||S.player.dead)return false;if(S.player.scene==='TOWN')return true;if((S.player.sprintCd||0)>0||S.player.stun>0)return false;S.player.sprintT=1.0;S.player.sprintCd=3.0;SoundSynth.playDodge();floater(S.player,'疾跑!','#4dd0e1');return true;}
 export function aimNearest(){let best=null,bd=3.5;for(const m of S.monsters){if(m.hp<=0||!hasLOS(S.player,m))continue;const d=dist(S.player,m);if(d<=bd){bd=d;best=m;}}if(!best)for(const q of(S.map.props||[])){if(q.kind!=='dummy')continue;const d=dist(S.player,q);if(d<=bd){bd=d;best=q;}}if(best)S.player.face=Math.atan2(best.y-S.player.y,best.x-S.player.x);return best;}
 export function tryAttack(keyboard){if(S.player.atkCd>0||S.player.state!=='idle'||S.player.stun>0)return;
  const wt=weaponType();S.player.atkCd=wt.atkCd;SoundSynth.playSlash();if(keyboard)aimNearest();else{const mw=mouseWorld();S.player.face=Math.atan2(mw.y-S.player.y,mw.x-S.player.x);}S.player.swing=0.18;S.player.swingKind='atk';
@@ -750,10 +750,13 @@ export function trySkill2(keyboard){if(S.player.state!=='idle'||S.player.stun>0|
   hitMonster(m,Math.round(playerAtk()*sk.mult*skillDamageMult()),true,h===sk.hits-1?weaponType().knockback:0,false,h===sk.hits-1);if(sk.stun&&!m.isBoss)m.stunT=Math.max(m.stunT||0,sk.stun);}}
  for(let h=0;h<sk.hits;h++)for(const d of dummiesInArc(sk.range,sk.angle))hitDummy(d,Math.round(playerAtk()*sk.mult*skillDamageMult()),true);
  return true;}
-export function updatePlayer(dt){S.player.slowT=Math.max(0,(S.player.slowT||0)-dt);
+export function updatePlayer(dt){const _dtR=Math.min(Math.max(+dt||0,0),0.25); // 9-2-3 全時段慢回血：每秒maxHp*0.1%（戰鬥/debuff不中斷，dt clamp防切分頁跳血）
+ if(!S.player.dead&&S.player.hp>0&&isFinite(S.player.hp)){const _mh=maxHp();if(isFinite(_mh)&&_mh>0)S.player.hp=Math.min(_mh,S.player.hp+_mh*0.001*_dtR);}
+ if(S.partner&&!S.partner.down&&S.partner.hp>0&&isFinite(S.partner.hp)){const _pm=partnerMaxHp();if(isFinite(_pm)&&_pm>0)S.partner.hp=Math.min(_pm,S.partner.hp+_pm*0.001*_dtR);}
+ S.player.slowT=Math.max(0,(S.player.slowT||0)-dt);
  for(const q of(S.map.props||[]))if(q.kind==='dummy'&&q.wobbleT>0)q.wobbleT=Math.max(0,q.wobbleT-dt);
  updateTraps(dt);
- /* 8-1 Bug修復：迷宮樓梯不再踩到自動傳送，改為靠近按 E 互動（interact 的 field 分支） */if(S.godMode){S.player.hp=maxHp();S.player.poison=0;S.player.stun=0;S.player.slowT=0;if(S.partner&&!S.partner.down)S.partner.hp=partnerMaxHp();}S.player.sprintT=Math.max(0,(S.player.sprintT||0)-dt);S.player.sprintCd=Math.max(0,(S.player.sprintCd||0)-dt);S.player.powerT=Math.max(0,(S.player.powerT||0)-dt);for(const tr of S.sprintTrail)tr.t+=dt;S.sprintTrail=S.sprintTrail.filter(tr=>tr.t<0.45);S.player.switchCd=Math.max(0,(S.player.switchCd||0)-dt);S.player.ultCd=Math.max(0,(S.player.ultCd||0)-dt);S.player.buffAtkT=Math.max(0,(S.player.buffAtkT||0)-dt);S.player.buffCritT=Math.max(0,(S.player.buffCritT||0)-dt);S.player.buffShieldT=Math.max(0,(S.player.buffShieldT||0)-dt);S.player.buffAllT=Math.max(0,(S.player.buffAllT||0)-dt);S.player.tauntT=Math.max(0,(S.player.tauntT||0)-dt);updatePartner(dt);S.player.skill1Cd=Math.max(0,(S.player.skill1Cd||0)-dt);S.player.skill2Cd=Math.max(0,(S.player.skill2Cd||0)-dt);S.player.atkCd-=dt;S.player.dodgeCd-=dt;S.player.potionCd=Math.max(0,(S.player.potionCd||0)-dt);S.player.iframes-=dt;S.player.swing=Math.max(0,(S.player.swing||0)-dt);
+ /* 8-1 Bug修復：迷宮樓梯不再踩到自動傳送，改為靠近按 E 互動（interact 的 field 分支） */if(S.godMode){S.player.hp=maxHp();S.player.poison=0;S.player.stun=0;S.player.slowT=0;if(S.partner&&!S.partner.down)S.partner.hp=partnerMaxHp();}if(S.player.scene!=='TOWN')S.player.sprintT=Math.max(0,(S.player.sprintT||0)-dt);S.player.sprintCd=Math.max(0,(S.player.sprintCd||0)-dt);S.player.powerT=Math.max(0,(S.player.powerT||0)-dt);for(const tr of S.sprintTrail)tr.t+=dt;S.sprintTrail=S.sprintTrail.filter(tr=>tr.t<0.45);S.player.switchCd=Math.max(0,(S.player.switchCd||0)-dt);S.player.ultCd=Math.max(0,(S.player.ultCd||0)-dt);S.player.buffAtkT=Math.max(0,(S.player.buffAtkT||0)-dt);S.player.buffCritT=Math.max(0,(S.player.buffCritT||0)-dt);S.player.buffShieldT=Math.max(0,(S.player.buffShieldT||0)-dt);S.player.buffAllT=Math.max(0,(S.player.buffAllT||0)-dt);S.player.tauntT=Math.max(0,(S.player.tauntT||0)-dt);updatePartner(dt);S.player.skill1Cd=Math.max(0,(S.player.skill1Cd||0)-dt);S.player.skill2Cd=Math.max(0,(S.player.skill2Cd||0)-dt);S.player.atkCd-=dt;S.player.dodgeCd-=dt;S.player.potionCd=Math.max(0,(S.player.potionCd||0)-dt);S.player.iframes-=dt;S.player.swing=Math.max(0,(S.player.swing||0)-dt);
  for(const d of[...S.groundDrops]){if(!S.player.dead&&d.scene===S.player.scene&&d.floor===S.player.floor&&dist(S.player,d)<3&&dist(S.player,d)>=1.2){const a=Math.atan2(S.player.y-d.y,S.player.x-d.x);d.x+=Math.cos(a)*6*dt;d.y+=Math.sin(a)*6*dt;}if(!S.player.dead&&d.scene===S.player.scene&&d.floor===S.player.floor&&dist(S.player,d)<1.2){
   addItem(d.itemId,d.n);logMsg('drop','獲得 '+ITEM_CONFIG[d.itemId].name+' x'+d.n);floater(S.player,'獲得 '+ITEM_CONFIG[d.itemId].name+' x'+d.n,rarityOf(d.itemId)==='gold'?'#ffd76a':rarityOf(d.itemId)==='blue'?'#7bc4ff':'#fff');
   S.groundDrops=S.groundDrops.filter(x=>x!==d);save();}}
@@ -775,7 +778,7 @@ export function updatePlayer(dt){S.player.slowT=Math.max(0,(S.player.slowT||0)-d
  let sx=((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0)+joyVec.x,sy=((keys['s']||keys['arrowdown'])?1:0)-((keys['w']||keys['arrowup'])?1:0)+joyVec.y;
  if(Math.abs(sx)+Math.abs(sy)>0.15){if(S.autoPath)cancelAutoPath('manual');}
  else if(S.autoPath){S.iceVel.x=0;S.iceVel.y=0;updateAutoPath(dt);return;}
- const _sp=getComputedStats().moveSpeed*(S.player.sprintT>0?2.0:1);
+ const _sp=getComputedStats().moveSpeed*((S.player.sprintT>0||S.player.scene==='TOWN')?2.0:1); // 9-2-3 城鎮常駐疾跑（不需Shift、不耗體力，離城自動還原）
  const _ice=S.player.scene==='FIELD'&&!!(FLOOR_THEMES[S.player.floor]&&FLOOR_THEMES[S.player.floor].iceSlide);
  if(_ice){ // 6-7 第 8 層冰面微滑行慣性：速度平滑趨近目標、放開後滑行衰減（上限不超速，moveEntity 保證不穿牆）
   let tx=0,ty=0;
@@ -942,12 +945,12 @@ export function questGuideTarget(){if(!S.player)return null;
  const tut=tutorialQ0Step();if(tut)return{targetType:'npc',type:'npc',targetId:tut.kind,kind:tut.kind,scene:'TOWN',floorId:1,floor:1,label:tut.npcName||'任務NPC',mark:'!'};
  ensureQuestState();const q=currentQuest();
  if(q){const st=S.player.mainQuests[q.floor];
-  if(st.state==='available')return{targetType:'npc',type:'npc',targetId:q.npcKind,kind:q.npcKind,scene:q.scene,floorId:q.floor,floor:q.floor,label:q.npcName,mark:'!'};
-  if(st.state==='ready'){const rk=q.returnKind||q.npcKind;return{targetType:'npc',type:'npc',targetId:rk,kind:rk,scene:q.returnScene||q.scene,floorId:q.floor,floor:q.floor,label:q.returnName||q.npcName,mark:'★'};}
+  if(st.state==='available')return{targetType:'npc',type:'npc',targetId:q.npcKind,kind:q.npcKind,scene:q.scene,floorId:q.floor,floor:q.floor,label:q.npcName,npcName:q.npcName,mark:'!'};
+  if(st.state==='ready'){const rk=q.returnKind||q.npcKind;return{targetType:'npc',type:'npc',targetId:rk,kind:rk,scene:q.returnScene||q.scene,floorId:q.floor,floor:q.floor,label:q.returnName||q.npcName,npcName:q.returnName||q.npcName,mark:'★'};}
   if(st.state==='active'){const s=currentStep(q);
    if(s){const talkObj=s.objectives.find((o,oi)=>o.type==='TALK_TO_NPC'&&questObjectiveProgress(q,o,oi)<questObjectiveTarget(o));
-    const npcId=s.npcKind||(talkObj&&talkObj.npcKind);
-    if(npcId)return{targetType:'npc',type:'npc',targetId:npcId,kind:npcId,scene:s.scene||(talkObj&&talkObj.scene)||'TOWN',floorId:q.floor,floor:q.floor,label:s.npcName||(talkObj&&talkObj.npcName)||q.npcName,mark:'?'};
+    const npcId=talkObj?(talkObj.npcKind||s.npcKind):null; // 9-2-3 P0：僅未完成TALK_TO_NPC目標才導向NPC，禁以步驟npcKind猜測
+    if(npcId)return{targetType:'npc',type:'npc',targetId:npcId,kind:npcId,scene:s.scene||(talkObj&&talkObj.scene)||'TOWN',floorId:q.floor,floor:q.floor,label:s.npcName||(talkObj&&talkObj.npcName)||q.npcName,npcName:(talkObj&&talkObj.npcName)||s.npcName||q.npcName,mark:'?'};
     const ids=[];let boss=false,upgrade=false;
     s.objectives.forEach((o,oi)=>{if(questObjectiveProgress(q,o,oi)>=questObjectiveTarget(o))return;
      if(o.type==='kill'&&o.id)ids.push(o.id);if(o.type==='collect'&&o.from)ids.push(o.from);
@@ -1030,8 +1033,9 @@ export function startAutoPath(){if(!S.player||S.player.dead||S.paused)return fal
    else{const p=S.map.props.find(q=>q.kind==='town');if(!p)return false;dest=_ringPoint(p.x,p.y,1.5);transit={targetType:'portal',targetId:'town',label:'回城傳送陣（按E回城）'};}}
   if(transit)label=transit.label+'，'+goalDesc;
  }else if(tgt.targetType==='npc'){
-  const p=S.map.props.find(q=>q.kind===tgt.targetId&&q.kind!=='portal');
-  if(!p){S.bannerColor=null;S.banner='🧭 目標NPC「'+(tgt.label||tgt.targetId)+'」不在此場景（第 '+tgt.floorId+' 層）';S.bannerT=2.5;return false;}
+  const _cands=S.map.props.filter(q=>q.kind===tgt.targetId&&q.kind!=='portal'&&q.kind!=='exit'&&q.kind!=='town'&&q.kind!=='lab');
+  const p=(tgt.npcName&&_cands.find(q=>(q.name&&q.name.includes(tgt.npcName))||(q.label&&q.label.includes(tgt.npcName))))||_cands[0]||null;
+  if(!p){S.autoPath=null;S.bannerColor='#ff5c5c';S.banner='🧭 目標NPC「'+(tgt.npcName||tgt.label||tgt.targetId)+'」遺失／未生成，已中止導航（不改指傳送門）';S.bannerT=3;logMsg('system','尋路中止：目標NPC未生成 '+tgt.targetId);return false;}
   targetProp=p;excludeKind=tgt.targetId;dest=_ringPoint(p.x,p.y,1.4);
  }else if(tgt.targetType==='monster'){
   const alive=S.monsters.filter(m=>m.hp>0&&tgt.ids.includes(m.cfg.id));
@@ -1061,8 +1065,9 @@ export function updateAutoPath(dt){const ap=S.autoPath;if(!ap)return false;
  const wp=ap.path[ap.i];if(!wp){S.autoPath=null;return false;}
  const dx=wp.x-S.player.x,dy=wp.y-S.player.y,d=Math.hypot(dx,dy);
  if(d<(ap.i>=ap.path.length-1?0.12:0.28)){ap.i++;if(ap.i>=ap.path.length){S.autoPath=null;
+   if(!ap.isTransit&&ap.targetType==='npc'){const _p=(S.map.props||[]).find(q=>q.kind===ap.targetId&&q.kind!=='portal');if(!_p||dist(S.player,_p)>2.2){S.bannerColor='#ff5c5c';S.banner='🧭 目標NPC「'+ap.label+'」遺失／未在附近，已中止導航（不改指傳送門）';S.bannerT=3;logMsg('system','尋路抵達複核失敗：'+ap.targetId);return true;}}
    S.bannerColor='#3ddc5a';S.banner=(ap.isTransit?'🧭 已抵達中繼點：':'🧭 已抵達任務目標：')+ap.label+(ap.isTransit?'（尚未抵達任務目標）':'');S.bannerT=2.5;logMsg('system','自動尋路抵達：'+ap.label);return true;}return true;}
- const sp=getComputedStats().moveSpeed;
+ const sp=getComputedStats().moveSpeed*(S.player.scene==='TOWN'?2.0:1); // 9-2-3 尋路經城鎮常駐疾跑
  S.player.face=Math.atan2(dy,dx);
  moveEntity(S.player,dx/d*Math.min(d,sp*dt),dy/d*Math.min(d,sp*dt));
  ap.stuckT+=dt;
