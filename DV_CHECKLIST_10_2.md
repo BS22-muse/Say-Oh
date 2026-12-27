@@ -1,4 +1,4 @@
-# DV 10-2-2 DV-1351~1370（補完後：鍛造雙人六槽 UI 已接進畫面）
+# DV 10-2-3 DV-1351~1370（補完後：鍛造雙人六槽 UI 已接進畫面）
 證據：forge_check_10_2.mjs 功能檢核 24/24、dv_rerun_10_2.mjs 腳本閘門 28/28、node --check 33/33、rand50 50/50（seed=20261227）、DV report_1227_2056 批次 1320 份；畫面 probe 見回報（真機手勢仍 P1）。
 - DV-1351 雙人切換：PASS（openForge data-forge-who 隊長/搭檔、無搭檔 disabled；功能檢核搭檔槽寫入）
 - DV-1352 六槽顯示：PASS（FORGE_SLOTS 六槽選擇器、空槽（無裝備））
@@ -19,4 +19,4 @@
 - DV-1367 舊存檔遷移：PASS（三槽補六槽、武器等級保留、槽名鍵清除）
 - DV-1368 無製作入口：PASS（未新增製作/DV 按鈕）
 - DV-1369 10-1-1五項回歸：PASS（腳本標記：LINK光束/VN金三角/itemBar/chatLog/返回LINK；probe 見回報）
-- DV-1370 版號ARCH：PASS（版號維持 10-2-2、ARCHITECTURE 已更新）
+- DV-1370 版號ARCH：PASS（版號維持 10-2-3、ARCHITECTURE 已更新）
