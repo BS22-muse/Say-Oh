@@ -1,2 +1,2 @@
-// 10-2-3
-export { CHARACTER_ROSTER, CHAR_STYLE, CAPE_COLORS, DIALOGUE_PORTRAITS } from './core.js';
+// 10-3
+export { CHARACTER_ROSTER, CHAR_STYLE, CAPE_COLORS, DIALOGUE_PORTRAITS } from '../data_core.js';

@@ -1,2 +1,2 @@
-// 10-2-3
-export { FLOOR_CONFIG, FLOOR_THEMES, SCENE_CONFIG, TOWN_THEMES, townThemeForFloor, LANDMARK_LAYOUT, ASSET_CONFIG } from './core.js';
+// 10-3
+export { FLOOR_CONFIG, FLOOR_THEMES, SCENE_CONFIG, TOWN_THEMES, townThemeForFloor, LANDMARK_LAYOUT, ASSET_CONFIG } from '../data_core.js';

@@ -1,2 +1,2 @@
-//10-2-3
-export*from'./core.js';
+//10-3
+export*from'../data_core.js';
