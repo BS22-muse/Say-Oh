@@ -1,4 +1,4 @@
-// 10-2
+// 10-2-2
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, townThemeForFloor, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, STORY_SCRIPTS, MEDAL_CONFIG, CHARACTER_STORY_LINES, UPGRADE_CONFIG, RARITY_TIERS, rarityOfItem, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from '../data/index.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from '../engine/core.js';
@@ -24,7 +24,7 @@ export function skillDamageMult(){return signatureActive('BLACK_SWORDSMAN')?1.25
 // 7-10 綜合戰力：武器=atk×(1+8%×該武器強化級)；防具=def×8+hpBonus/10；飾品=str×6+特殊效果加權（疾風靴30/暗影徽章40/守護護符50）。
 export function equipPower(id){const it=ITEM_CONFIG[id];if(!it||!it.slot)return 0;
  if(it.slot==='WEAPON')return Math.round((it.atk||0)*(1+UPGRADE_CONFIG.atkPerLevelPct*((S.player.upgrades&&S.player.upgrades[id])||0)));
- if(it.slot==='ARMOR')return Math.round((it.def||0)*8+(it.hpBonus||0)/10);
+ if(it.slot!=='ACCESSORY')return Math.round((it.def||0)*8+(it.hpBonus||0)/10+(it.str||0)*6);
  return Math.round((it.str||0)*6+({ACC_WIND_BOOTS:30,ACC_SHADOW_EMBLEM:40,ACC_PINA_AMULET:50}[id]||0));}
 export function isUpgradeEquip(id,charId){const it=ITEM_CONFIG[id];if(!it||!it.slot)return false;const cur=equipOfChar(charId||S.player.leaderId)[it.slot];if(cur===id)return false;return equipPower(id)>(cur?equipPower(cur):0);}
 export function itemDesc(id){const it=ITEM_CONFIG[id];if(!it)return '';
@@ -45,7 +45,7 @@ export function healFullParty(reason){if(!S.player)return false;syncPartner();
  return true;}
 export function bossReqLevel(floor){return floor*4-2;} // 7-7 領主等級門檻 F1 Lv2…F8 Lv30…F10 Lv38
 export function partnerMaxHp(){const c=CHARACTER_ROSTER[S.player.partnerId];return c?c.baseHp+(S.player.level-1)*30:0;}
-// ===== 9-2（10-2）F3 黑貓團後開放組隊/Switch =====
+// ===== 9-2（10-2-2）F3 黑貓團後開放組隊/Switch =====
 // 新存檔 F1-F2 單人：搭檔鎖定至 F3 黑貓團事件完成（通關 F3 領主或 F3 主線結算）。
 // 舊存檔判讀：teamUnlocked 未定義時，已組隊（partnerId）/已過 F3（bossCleared[3] 或 unlocked>3）
 // 視為已開放不回收；其餘舊存檔與新存檔同受鎖定，F3 事件完成後開放。
@@ -178,12 +178,13 @@ export function getComputedStats(){const st=S.player.stats||{str:0,agi:0,vit:0,d
  const w=S.player.equip.WEAPON?ITEM_CONFIG[S.player.equip.WEAPON]:null;
  const a=S.player.equip.ARMOR?ITEM_CONFIG[S.player.equip.ARMOR]:null;
  const acc=S.player.equip.ACCESSORY?ITEM_CONFIG[S.player.equip.ACCESSORY]:null;
- let atk=8+Math.round((w?w.atk:0)*(1+UPGRADE_CONFIG.atkPerLevelPct*weaponUpgradeLv()))+(S.player.level-1)*3+(acc?acc.str||0:0)+st.str*2;
+ const _extra=['OFFHAND','HELM','GLOVES','BOOTS'].map(sl=>S.player.equip[sl]?ITEM_CONFIG[S.player.equip[sl]]:null).filter(Boolean);const _exDef=_extra.reduce((s,x)=>s+(x.def||0),0),_exHp=_extra.reduce((s,x)=>s+(x.hpBonus||0),0),_exStr=_extra.reduce((s,x)=>s+(x.str||0),0);
+ let atk=8+Math.round((w?w.atk:0)*(1+UPGRADE_CONFIG.atkPerLevelPct*weaponUpgradeLv()))+(S.player.level-1)*3+(acc?acc.str||0:0)+_exStr+st.str*2;
  if(S.player.equip.ACCESSORY==='ACC_BERSERKER_CHARM')atk=Math.round(atk*1.10);const ld=(typeof leader==='function')?leader():CHARACTER_ROSTER.NOVICE;atk+=(ld.baseSvda.str-8)+Math.round((ld.growthPerLv.str-2)*(S.player.level-1)*0.5);if(S.player.leaderId==='BLACK_SWORDSMAN'&&bondDone('BLACK_SWORDSMAN'))atk+=15;if(S.player.buffAtkT>0)atk=Math.round(atk*1.30);if(S.player.powerT>0)atk=Math.round(atk*1.25);
  let crit=st.agi*0.015;if(S.player.leaderId==='FLASH_RAPIER'&&bondDone('FLASH_RAPIER'))crit+=0.10;if(signatureActive('FLASH_RAPIER'))crit+=0.20;if(S.player.equip.ACCESSORY==='ACC_SHADOW_EMBLEM')crit+=0.20;
  if(S.player.equip.ARMOR==='ARMOR_COAT_OF_MIDNIGHT')crit+=0.08;crit+=(ld.baseSvda.agi-8)*0.005+(ld.growthPerLv.agi-2)*(S.player.level-1)*0.002;if(S.player.buffCritT>0)crit+=0.40;crit=Math.min(0.75,crit+(typeof weaponType==='function'?weaponType().critBonus:0));
  const slider=parseFloat((document.getElementById('stun')||{value:0.6}).value);
- const _bondAll=(S.player.leaderId==='DARK_ELF_KNIGHT'&&bondDone('DARK_ELF_KNIGHT'))?1.05:1;const _all=((S.player.buffAllT>0)?1.15:1)*(signatureActive('DARK_ELF_KNIGHT')?1.15:1)*_bondAll;return{atk:Math.round(atk*_all),def:Math.round(((a?a.def||0:0)+st.vit+Math.max(0,ld.baseSvda.vit-10)+(S.player.leaderId==='HEAVY_AXE'?4:S.player.leaderId==='AGIL_AXE'?7:0))*_all*(signatureActive('HEAVY_AXE')?1.20:1))+(S.player.leaderId==='PALADIN'&&bondDone('PALADIN')?25:0),maxHp:Math.round((ld.baseHp+(S.player.permHp||0)+(S.player.level-1)*20+(ld.growthPerLv.vit-2)*(S.player.level-1)*6+(a?a.hpBonus||0:0)+st.vit*20+(S.player.leaderId==='AGIL_AXE'&&bondDone('AGIL_AXE')?150:0))*_all),
+ const _bondAll=(S.player.leaderId==='DARK_ELF_KNIGHT'&&bondDone('DARK_ELF_KNIGHT'))?1.05:1;const _all=((S.player.buffAllT>0)?1.15:1)*(signatureActive('DARK_ELF_KNIGHT')?1.15:1)*_bondAll;return{atk:Math.round(atk*_all),def:Math.round(((a?a.def||0:0)+_exDef+st.vit+Math.max(0,ld.baseSvda.vit-10)+(S.player.leaderId==='HEAVY_AXE'?4:S.player.leaderId==='AGIL_AXE'?7:0))*_all*(signatureActive('HEAVY_AXE')?1.20:1))+(S.player.leaderId==='PALADIN'&&bondDone('PALADIN')?25:0),maxHp:Math.round((ld.baseHp+(S.player.permHp||0)+(S.player.level-1)*20+(ld.growthPerLv.vit-2)*(S.player.level-1)*6+(a?a.hpBonus||0:0)+_exHp+st.vit*20+(S.player.leaderId==='AGIL_AXE'&&bondDone('AGIL_AXE')?150:0))*_all),
   crit:Math.min(0.85,crit*_all),moveSpeed:Math.min(MAX_MOVE_SPEED,ld.moveSpeed*SPEED_MULT*_all*((S.player.slowT>0&&!S.godMode)?0.55:1)*(S.player.buffCritT>0?1.15:1)*(S.player.equip.ACCESSORY==='ACC_WIND_BOOTS'?1.10:1)*(1+st.agi*0.01)),
   recovery:Math.max(MIN_RECOVERY_TIME,(slider-st.dex*0.02-(ld.baseSvda.dex-8)*0.005-(ld.growthPerLv.dex-2)*(S.player.level-1)*0.004)*(S.player.leaderId==='BLACK_SWORDSMAN'?0.85:1))};}
 export function maxHp(){return getComputedStats().maxHp;}
@@ -630,14 +631,14 @@ export function finalizeDeath(){const rule=CONFIG.FLOOR_RULES[S.player.floor];S.
    S.player.lost={itemId:id,floor:S.player.floor,scene:S.player.scene==='BOSS'?'FIELD':S.player.scene,x:clamp(S.player.x,2,S.map.w-2),y:clamp(S.player.y,2,S.map.h-2)};lostName=ITEM_CONFIG[id].name;}
   if(!S.player.equip.WEAPON)S.player.equip.WEAPON='WPN_TRAINING_SWORD';}syncCharState();save(true);
  try{if(localStorage.getItem('sao_manual_save_v1'))save(true,true);}catch(e){}window._allowStale=false;
- setTimeout(()=>{if(rule==='SAFE'){showPanel('<h2>【第 '+S.player.floor+' 層新手保護生效】</h2><p>零損失返回城鎮，滿血回城。</p><button id="ok">返回城鎮</button>');
+ const _deathSeq=S._panelSeq||0;const _showDeath=()=>{if(!S.player.dead)return;const _ov=document.getElementById('overlay');if((S._panelSeq||0)!==_deathSeq&&_ov&&_ov.style.display!=='none'){setTimeout(_showDeath,400);return;}S._deathPanelShown=true;if(rule==='SAFE'){showPanel('<h2>【第 '+S.player.floor+' 層新手保護生效】</h2><p>零損失返回城鎮，滿血回城。</p><button id="ok">返回城鎮</button>');
    document.getElementById('ok').onclick=()=>{closePanel();respawnTown();};}
   else if(rule==='DROP_EQUIP'){
    showPanel('<h2 class="gold">【第 '+S.player.floor+' 層懲罰】裝備遺失</h2><p>遺失了：'+lostName+(S.player.lost?'（死亡地點有遺失光點，可重返撿回一次）':'')+'</p>'+(S.player.equip.WEAPON==='WPN_TRAINING_SWORD'?'<p>回城已配發訓練用鐵劍，不會卡關。</p>':'')+'<button id="ok">返回城鎮</button>');
    document.getElementById('ok').onclick=()=>{closePanel();respawnTown();};}
   else{showPanel('<h2 class="warn">YOU ARE DEAD</h2><p>'+(deadCharName?deadCharName+' 在第 '+S.player.floor+' 層永久陣亡，已列入陣亡名單。主控切回原創新手。':'原創新手主角光環：重傷回城，不永久陣亡。')+'</p><button id="ok">返回城鎮</button>');
-   document.getElementById('ok').onclick=()=>{closePanel();respawnTown();};}},900);}
-export function respawnTown(){if(!S.player.equip.WEAPON)S.player.equip.WEAPON='WPN_TRAINING_SWORD';S.player.dead=false;S.paused=false;document.getElementById('overlay').style.display='none';S.player.hp=maxHp();S.player.poison=0;S.player.hot=0;enterScene('TOWN');}
+   document.getElementById('ok').onclick=()=>{closePanel();respawnTown();};}};setTimeout(_showDeath,900);}
+export function respawnTown(){S._deathPanelShown=false;if(!S.player.equip.WEAPON)S.player.equip.WEAPON='WPN_TRAINING_SWORD';S.player.dead=false;S.paused=false;document.getElementById('overlay').style.display='none';S.player.hp=maxHp();S.player.poison=0;S.player.hot=0;enterScene('TOWN');}
 export function spawnRabbit(x,y){const _ex=S.monsters.find(m=>m.cfg.id==='RAGOUT_RABBIT'&&m.hp>0);if(_ex)return _ex;x=clamp(x,2,S.map.w-2);y=clamp(y,2,S.map.h-2);if(S.map.walls&&S.map.walls[Math.floor(y)]&&S.map.walls[Math.floor(y)][Math.floor(x)]===1){let best=null,bd=1e9;for(let yy=0;yy<S.map.h;yy++)for(let xx=0;xx<S.map.w;xx++)if(S.map.walls[yy][xx]===0){const d=(xx+.5-x)**2+(yy+.5-y)**2;if(d<bd){bd=d;best={x:xx+.5,y:yy+.5};}}if(best){x=best.x;y=best.y;}}const r=makeMonster(RABBIT_CFG,x,y);r.isRabbit=true;r.fleeT=8;S.monsters.push(r);
  S.bannerColor=null;S.banner='✨ 稀有奇遇怪「雜燴兔」出現！8秒內用劍技追上牠';S.bannerT=3;return r;}
 export function killMonster(m){S.player.kills++;const cfg=m.cfg;questOnKill(cfg.id);if(!m.isBoss&&!m.isRabbit)medalOnEliteKill(cfg,S.player.scene);if(!m.isBoss&&!m.isRabbit)argoOnKill(cfg,S.player.scene);
@@ -922,7 +923,7 @@ export function questOnKill(id){ // 7-1：收集型章節擊殺指定怪必掉�
  if(q)syncQuestProgress(q,true);}
 export function questOnUpgrade(){questBump('upgrade',null);}
 
-// ===== 8-7-1（10-2）任務目標怪判定＋A*自動尋路 =====
+// ===== 8-7-1（10-2-2）任務目標怪判定＋A*自動尋路 =====
 export function questMonsterTargetIds(){const ids=new Set();if(!S.player)return[];
  try{ensureQuestState();const q=currentQuest();
   if(q&&S.player.mainQuests[q.floor].state==='active'){const s=currentStep(q);
@@ -939,7 +940,7 @@ export function questMonsterTargetIds(){const ids=new Set();if(!S.player)return[
  }catch(e){}
  return[...ids];}
 export function isQuestTargetMonster(m){if(!m||m.hp<=0||!m.cfg)return false;return questMonsterTargetIds().includes(m.cfg.id);}
-// 9-1（10-2）P0：任務目標嚴格比對 targetType(npc/monster/portal/bossDoor)+targetId+floorId+scene。
+// 9-1（10-2-2）P0：任務目標嚴格比對 targetType(npc/monster/portal/bossDoor)+targetId+floorId+scene。
 // 傳送門僅能作為跨樓層「中繼點」(transit)，禁止當作 NPC 目標或其 fallback；附近判定以目標本體座標為準。
 export function questGuideTarget(){if(!S.player)return null;
  const tut=tutorialQ0Step();if(tut)return{targetType:'npc',type:'npc',targetId:tut.kind,kind:tut.kind,scene:'TOWN',floorId:1,floor:1,label:tut.npcName||'任務NPC',mark:'!'};
@@ -1241,7 +1242,7 @@ export function skipTutorialQ0(){const t=ensureTutorialQ0();if(!t||t.done)return
  _tutBanner('已跳過教學，全套新手獎勵已發放——找攻略組情報官接取 Q1_1');
  updateQuestMarkers();updatePatch6UI();save(true);return true;}
 
-// ===== 9-1（10-2）劇情腳本引擎：條件檢核/分支/已讀防重播（三區VN相容）=====
+// ===== 9-1（10-2-2）劇情腳本引擎：條件檢核/分支/已讀防重播（三區VN相容）=====
 export function ensureStoryState(){const p=S.player;if(!p)return null;
  p.storyReadFlags=(p.storyReadFlags&&typeof p.storyReadFlags==='object'&&!Array.isArray(p.storyReadFlags))?p.storyReadFlags:{};
  p.storyFlags=(p.storyFlags&&typeof p.storyFlags==='object'&&!Array.isArray(p.storyFlags))?p.storyFlags:{};
@@ -1297,7 +1298,7 @@ export function tryStoryScript(p){if(S.gateWarnOpen)return false;const s=findSto
  return s?playStoryScript(s.id,p):false;}
 
 
-// 10-2 雙人六槽強化（補完：UI 已接 openForge；強化等級統一存 S.player.upgrades[itemId]，
+// 10-2-2 雙人六槽強化（補完：UI 已接 openForge；強化等級統一存 S.player.upgrades[itemId]，
 // 與 weaponUpgradeLv()/playerAtk() 同一存法；隊長裝備=S.player.equip，搭檔=charStates[partnerId].equip）
 // 上限對齊：WEAPON 用 weaponMaxUpgradeLv（一般+10/聖潔細劍+15/闡釋者+20，不被顏色上限蓋掉）；
 // 非武器槽用 RARITY_TIERS[rarityOfItem].maxUpgrade（白5/藍8/紫12/金15）。
