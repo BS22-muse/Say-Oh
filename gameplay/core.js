@@ -1,4 +1,4 @@
-// 10-2-2
+// 10-2-3
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
 import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, townThemeForFloor, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, STORY_SCRIPTS, MEDAL_CONFIG, CHARACTER_STORY_LINES, UPGRADE_CONFIG, RARITY_TIERS, rarityOfItem, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from '../data/index.js';
 import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from '../engine/core.js';
@@ -44,8 +44,8 @@ export function healFullParty(reason){if(!S.player)return false;syncPartner();
  if(SoundSynth.playHeal)SoundSynth.playHeal();
  return true;}
 export function bossReqLevel(floor){return floor*4-2;} // 7-7 領主等級門檻 F1 Lv2…F8 Lv30…F10 Lv38
-export function partnerMaxHp(){const c=CHARACTER_ROSTER[S.player.partnerId];return c?c.baseHp+(S.player.level-1)*30:0;}
-// ===== 9-2（10-2-2）F3 黑貓團後開放組隊/Switch =====
+export function partnerMaxHp(){const c=CHARACTER_ROSTER[S.player.partnerId];return c?Math.round((c.baseHp+(S.player.level-1)*30)*2.5):0;}
+// ===== 9-2（10-2-3）F3 黑貓團後開放組隊/Switch =====
 // 新存檔 F1-F2 單人：搭檔鎖定至 F3 黑貓團事件完成（通關 F3 領主或 F3 主線結算）。
 // 舊存檔判讀：teamUnlocked 未定義時，已組隊（partnerId）/已過 F3（bossCleared[3] 或 unlocked>3）
 // 視為已開放不回收；其餘舊存檔與新存檔同受鎖定，F3 事件完成後開放。
@@ -923,7 +923,7 @@ export function questOnKill(id){ // 7-1：收集型章節擊殺指定怪必掉�
  if(q)syncQuestProgress(q,true);}
 export function questOnUpgrade(){questBump('upgrade',null);}
 
-// ===== 8-7-1（10-2-2）任務目標怪判定＋A*自動尋路 =====
+// ===== 8-7-1（10-2-3）任務目標怪判定＋A*自動尋路 =====
 export function questMonsterTargetIds(){const ids=new Set();if(!S.player)return[];
  try{ensureQuestState();const q=currentQuest();
   if(q&&S.player.mainQuests[q.floor].state==='active'){const s=currentStep(q);
@@ -940,7 +940,7 @@ export function questMonsterTargetIds(){const ids=new Set();if(!S.player)return[
  }catch(e){}
  return[...ids];}
 export function isQuestTargetMonster(m){if(!m||m.hp<=0||!m.cfg)return false;return questMonsterTargetIds().includes(m.cfg.id);}
-// 9-1（10-2-2）P0：任務目標嚴格比對 targetType(npc/monster/portal/bossDoor)+targetId+floorId+scene。
+// 9-1（10-2-3）P0：任務目標嚴格比對 targetType(npc/monster/portal/bossDoor)+targetId+floorId+scene。
 // 傳送門僅能作為跨樓層「中繼點」(transit)，禁止當作 NPC 目標或其 fallback；附近判定以目標本體座標為準。
 export function questGuideTarget(){if(!S.player)return null;
  const tut=tutorialQ0Step();if(tut)return{targetType:'npc',type:'npc',targetId:tut.kind,kind:tut.kind,scene:'TOWN',floorId:1,floor:1,label:tut.npcName||'任務NPC',mark:'!'};
@@ -1242,7 +1242,7 @@ export function skipTutorialQ0(){const t=ensureTutorialQ0();if(!t||t.done)return
  _tutBanner('已跳過教學，全套新手獎勵已發放——找攻略組情報官接取 Q1_1');
  updateQuestMarkers();updatePatch6UI();save(true);return true;}
 
-// ===== 9-1（10-2-2）劇情腳本引擎：條件檢核/分支/已讀防重播（三區VN相容）=====
+// ===== 9-1（10-2-3）劇情腳本引擎：條件檢核/分支/已讀防重播（三區VN相容）=====
 export function ensureStoryState(){const p=S.player;if(!p)return null;
  p.storyReadFlags=(p.storyReadFlags&&typeof p.storyReadFlags==='object'&&!Array.isArray(p.storyReadFlags))?p.storyReadFlags:{};
  p.storyFlags=(p.storyFlags&&typeof p.storyFlags==='object'&&!Array.isArray(p.storyFlags))?p.storyFlags:{};
@@ -1298,7 +1298,7 @@ export function tryStoryScript(p){if(S.gateWarnOpen)return false;const s=findSto
  return s?playStoryScript(s.id,p):false;}
 
 
-// 10-2-2 雙人六槽強化（補完：UI 已接 openForge；強化等級統一存 S.player.upgrades[itemId]，
+// 10-2-3 雙人六槽強化（補完：UI 已接 openForge；強化等級統一存 S.player.upgrades[itemId]，
 // 與 weaponUpgradeLv()/playerAtk() 同一存法；隊長裝備=S.player.equip，搭檔=charStates[partnerId].equip）
 // 上限對齊：WEAPON 用 weaponMaxUpgradeLv（一般+10/聖潔細劍+15/闡釋者+20，不被顏色上限蓋掉）；
 // 非武器槽用 RARITY_TIERS[rarityOfItem].maxUpgrade（白5/藍8/紫12/金15）。
@@ -1340,3 +1340,6 @@ export function dismantleSafe(id){const worn=new Set();
   const pid=S.player.partnerId,cs=pid&&S.player.charStates&&S.player.charStates[pid];
   if(cs&&cs.equip)Object.values(cs.equip).forEach(v=>v&&worn.add(v));}
  if(worn.has(id))return{ok:false,reason:'worn'};return{ok:true};}
+
+// 10-2-3 partner HP / potion fixed
+export function potionHealFixed(id){const t={POTION_HP_SMALL:200,POTION_HP_MID:800,POTION_HP_LARGE:2500,POTION_HP_FULL:8000};return t[id]||200;}
