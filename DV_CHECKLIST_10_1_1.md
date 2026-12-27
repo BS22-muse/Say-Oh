@@ -1,4 +1,4 @@
-# DV Checklist 10-2（50條，rand 50沿用）
+# DV Checklist 10-2-2（50條，rand 50沿用）
 - DV-01 BS進場：PASS（腳本/靜態；真機P1）
 - DV-02 LINK光束：PASS（腳本/靜態；真機P1）
 - DV-03 同步率：PASS（腳本/靜態；真機P1）
