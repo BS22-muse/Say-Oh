@@ -1,4 +1,4 @@
-/* 10-2-2 regression fixes: original cascade restored */
+/* 10-2-3 regression fixes: original cascade restored */
 
 #panel{background:rgba(10,15,25,.8)!important;border:1px solid #00E5FF!important;backdrop-filter:blur(8px);background:#121a33;border:1px solid #4a5f9e;border-radius:14px;padding:20px 24px;max-width:520px;width:92vw;max-height:88vh;overflow:auto}
 
@@ -141,7 +141,7 @@
 @media(max-width:560px){#saoMenu{width:min(232px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}#saoMenu button{min-height:40px;padding:8px 10px;font-size:13.5px}.equipCols{grid-template-columns:1fr 1fr;gap:7px}.equipCol{padding:8px}#panel button.equipSlot{font-size:12px;padding:7px 8px}}
 
 
-/* ===== 9-2-1（10-2-2）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
+/* ===== 9-2-1（10-2-3）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
    padding:8px 12px;margin:6px 0}
  特異性 (1,0,1) 壓過 .vnTriBtn (0,1,0)，48px 熱區被拉成橫跨整個
    對話框、三角偏離右下且晃動基準偏一邊；另 .vnChatBtns 全域 padding-right:52px 使最後一句/分支
@@ -172,7 +172,7 @@
 @keyframes vnTriBob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){.vnTriShape{animation:none}}
 
-/* 10-2-2 補完：鍛造雙人六槽面板（最後載入，不動既有 cascade；面板內捲動不與底部頻道/輪盤重疊） */
+/* 10-2-3 補完：鍛造雙人六槽面板（最後載入，不動既有 cascade；面板內捲動不與底部頻道/輪盤重疊） */
 #panel:has(.forgePanel){max-height:calc(100dvh - 24px);box-sizing:border-box}
 .forgeWhoRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #panel .forgeWhoRow button{margin:6px 0;text-align:center}

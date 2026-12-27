@@ -1,4 +1,4 @@
-/* 10-2-2 hud.css */
+/* 10-2-3 hud.css */
  /* 8-6 resize() 會以 px 同步 bitmap 與 CSS，避免拉伸 */
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
 
