@@ -1,12 +1,12 @@
-// 10-2-2
+// 10-2-3
 // data.js — 集中配置（Build 3-8）：版本、前十層完整內容、怪物/領主、角色、武器、道具、商店與 NPC 配置；6-7（Build 3-5）城鎮 16x16 座標重排消除標籤重疊、故事型多步驟主線 MAIN_QUESTS（TALK_TO_NPC）；6-7（Build 3-6）FLOOR_THEMES 十層環境主題（4~10 層野外/迷宮地貌、地標、天氣）。
 // 6-3：1~10 層完整實裝（PLAYABLE_FLOOR=10）；聊天 GM 密技、茅場晶彥導覽、6~10 層新怪/領主/夥伴。
 // [1. CONFIG & ASSETS]
 export const CONFIG={TILE_W:64,TILE_H:32,MAX_FLOOR:20,PLAYABLE_FLOOR:20,FLOOR_RULES:{1:'SAFE',2:'SAFE',3:'SAFE',4:'SAFE',5:'SAFE',6:'SAFE',7:'SAFE',8:'SAFE',9:'SAFE',10:'SAFE',11:'SAFE',12:'SAFE',13:'SAFE',14:'SAFE',15:'DROP_EQUIP',16:'DROP_EQUIP',17:'DROP_EQUIP',18:'PERMADEATH',19:'PERMADEATH',20:'PERMADEATH'},
  SAVE_KEY:'sao_stage2_save_v1',DEATH_KEY:'sao_stage2_death_v1',ASSETS:{player:'',slime:''}};
 // 補丁十一：版本資訊與補丁進位序號系統（5-5-10 → 5-5-11 依序進位）
-export const VERSION_INFO={version:'v8.0.0',build:'10-2-2',label:'10-2-2',changelog:[
-  {build:'10-2-2',note:'9-1：P0任務目標嚴格比對（targetType/targetId/floorId，傳送門僅為跨樓層中繼點、禁止當NPC目標/附近誤判，附近提示與尋路終點以NPC座標為準，[!]/交付/任務框同步刷新）＋F6起城鎮傳送門標籤隨樓層更新（第N層中央傳送門）；劇情導入STORY_SCRIPTS結構化腳本22節點（主線8事件封弊者/月夜黑貓/西莉卡/圈內事件/莉茲貝特/二刀流/結衣/希茲克利夫＋駐守NPC4＋夥伴個人線7＋支線3，分支選項/flag・樓層・夥伴條件/readFlags防重播存檔、三區VN相容、ID唯一檢查、舊存檔相容，短台詞原創改寫不複製長文）；170章/數值/存檔key不變，延續地圖x3/18格休眠/水都walkable=false/迷霧禁尋路/傳送警告優先'},
+export const VERSION_INFO={version:'v8.0.0',build:'10-2-3',label:'10-2-3',changelog:[
+  {build:'10-2-3',note:'9-1：P0任務目標嚴格比對（targetType/targetId/floorId，傳送門僅為跨樓層中繼點、禁止當NPC目標/附近誤判，附近提示與尋路終點以NPC座標為準，[!]/交付/任務框同步刷新）＋F6起城鎮傳送門標籤隨樓層更新（第N層中央傳送門）；劇情導入STORY_SCRIPTS結構化腳本22節點（主線8事件封弊者/月夜黑貓/西莉卡/圈內事件/莉茲貝特/二刀流/結衣/希茲克利夫＋駐守NPC4＋夥伴個人線7＋支線3，分支選項/flag・樓層・夥伴條件/readFlags防重播存檔、三區VN相容、ID唯一檢查、舊存檔相容，短台詞原創改寫不複製長文）；170章/數值/存檔key不變，延續地圖x3/18格休眠/水都walkable=false/迷霧禁尋路/傳送警告優先'},
   {build:'Build 7-0',note:'8-7-1：經驗曲線x5（升級需求100xLv→500xLv，HUD經驗條/數字同步，升級雙人滿血不變）；地圖面積x3（城鎮16x16→28x28、野外24x24→42x42、迷宮37x37→64x64房間9→16），怪物x3（野外8→24、迷宮總數8→24含寶藏守衛，雜燴兔仍全圖1隻），18格外怪物休眠（領主/兔除外）；任務目標怪小地圖#FFD700閃爍+波紋（主線/情報委託/支線，打滿熄滅）；任務追蹤面板點擊A*自動尋路（繞建築攤位石柱、停NPC旁、導引怪物密集區、跨場景停出城光柱/中央傳送門、WASD/方向鍵/搖桿中斷、迷宮迷霧禁用）；城鎮主題每5層切換（F1-5冷灰大理石紅磚暖黃路燈、F6-10木紋黃銅齒輪櫻花紅燈籠F10櫻花飄落、F11-15雪石冰藍水晶燈湖畔木屋、F16-20白金大理石深紅地毯金色立柱）＋駐守NPC（阿爾戈F2起、F1情報官代理、黑精靈F4、馴獸使F8、聖騎士F17，未解鎖才出現）；傳送門雙分頁[城鎮]/[野外]僅已解鎖樓層，F15-17掉裝警告、F18-20永久陣亡紅色警告確認才傳，出城光柱同警告；170章/存檔key不變，舊存檔座標clamp進新地圖'},
   {build:'Build 6-7',note:'8-7：BS Company 工作室品牌啟動畫面（Splash Screen）雙段開場——開啟先顯示團隊咖啡廳插畫 bg_bs_company.webp（1280x720 WebP、94100 bytes（q80達164560超標降q42保95KB內）、contain＋深暖棕底#1e1610，直立/橫擺人物與招牌不切，文件相對路徑＋preload），底部 TAP TO START 呼吸光效引導；點擊/觸控/Enter/Space 解鎖 AudioContext＋系統提示音，0.6秒淡出接軌浮游城 LINK START，防重複觸發、登出回 LINK 不重播；170章/數值/玩法/存檔key不變，舊存檔相容'},
   {build:'Build 6-6',note:'8-6：修F20領主戰畫面錯誤（平板GitHub版canvas bitmap與CSS顯示尺寸不一致被拉伸，血條/貼圖/扇形異常放大重疊；resize改以innerWidth/innerHeight同步bitmap與CSS像素、draw每幀自癒尺寸、orientation/visualViewport監聽；搭檔血條與領主血條改上下堆疊不重疊、寬度clamp畫面內、領主名明確字級）；艾基爾頭像改烘焙暖銅色專屬圖char_agil.webp（不再共用char_axe＋CSS filter，編隊/對話/HUD/地圖一致），編隊頭像改eager載入＋onload隱藏fallback＋失敗自動重試；170章/數值/玩法/存檔key不變，舊存檔相容'},
@@ -443,7 +443,7 @@ export const SCENE_CONFIG={
   trap:{periodSec:3,warnSec:0.8,spikeSec:0.5,damagePct:0.10,slowSec:1.2,maxTraps:10},
   chest:{mimicChance:0.12,carpetColor:'#6e2230'},                     // 寶藏室暗紅舊地毯＋金邊寶箱（12% 擬態）
   bossGate:{label:'領主前哨大門（E）'}}};
-// ===== 8-7-1（10-2-2）城鎮主題每5層切換＋駐守NPC =====
+// ===== 8-7-1（10-2-3）城鎮主題每5層切換＋駐守NPC =====
 export const TOWN_THEMES={
  '1-5':{name:'起始城鎮・冷灰大理石',plaza:['#cfd6e4','#aeb8cc'],shop:'#8a4a3a',shopAlt:'#7a3f31',base:'#3d4a68',baseAlt:'#36425e',road:'#6b7280',roadAlt:'#5d6472',training:'#5e6e52',trainingAlt:'#54654a',lampKind:'lamp',lampColor:'#ffd98a',buildingKind:'building',accent:'#ffd76a'},
  '6-10':{name:'機關櫻花城・木紋黃銅',plaza:['#a87e4e','#96703f'],shop:'#6e4a2e',shopAlt:'#5e3f27',base:'#5a4632',baseAlt:'#4e3c2a',road:'#7a5c38',roadAlt:'#6b4f30',training:'#5e6e52',trainingAlt:'#54654a',lampKind:'lantern',lampColor:'#ff5a4e',buildingKind:'building',accent:'#ffb8d8'},
@@ -461,7 +461,7 @@ export const FLOOR_THEMES={"1": {"name": "起始草原", "fieldBgColor": "#12261
 
 Object.assign(FLOOR_THEMES,_THEME1120); // 8-1 11~20層主題（定義於檔尾故在此合併）
 
-// ===== 9-1（10-2-2）劇情導入：結構化劇情腳本 STORY_SCRIPTS =====
+// ===== 9-1（10-2-3）劇情導入：結構化劇情腳本 STORY_SCRIPTS =====
 // 素材索引引用：刀劍神域/0 劇情/（主線劇情.md 等 6 份）與根目錄 主線劇情_艾恩葛朗特篇.md 之標題/段落事件
 // （封弊者/月夜黑貓/西莉卡/圈內事件/莉茲貝特/二刀流/結衣/希茲克利夫）；台詞為短句原創改寫，不複製長文。
 // 結構：{id,cat:'main'|'resident'|'partner'|'side',title,speaker(VN立繪key),
@@ -494,7 +494,7 @@ export const STORY_SCRIPTS=[
  {id:'STORY_SIDE_SYLVIE',cat:'side',title:'希爾薇的補給哲學',speaker:'shopItem',trigger:{targetType:'npc',targetId:'shopItem',floorId:1,floorMode:'min',scene:'TOWN',requireBoss:1},lines:['希爾薇：「藥水提前喝、水晶隨身帶，老話了。」','隊長：「第一層領主倒下了，你的補給功不可沒。」','希爾薇：「少來，活著回來買東西就是報答。」'],choice:{prompt:'買點什麼？',options:[{label:'補滿藥水',setFlag:'sylvie_potions',reply:['希爾薇：「好，給你挑最新鮮的。」']},{label:'聊聊上層行情',setFlag:'sylvie_market',reply:['希爾薇：「上層物價漲，Col 省著點花。」']}]},setFlags:['side_sylvie']}
 ];
 
-// ===== 9-2（10-2-2）紀念章／9 角故事線／NPC 承載（莉茲貝特・結衣・幸）=====
+// ===== 9-2（10-2-3）紀念章／9 角故事線／NPC 承載（莉茲貝特・結衣・幸）=====
 // 9 角嚴格對齊 CHARACTER_ROSTER（NOVICE/BLACK_SWORDSMAN/FLASH_RAPIER/HEAVY_AXE/DARK_ELF_KNIGHT/
 // AGIL_AXE/KLEIN_KATANA/SILICA_TAMER/PALADIN），不新增角色；莉茲貝特/結衣/幸以 NPC 劇情節點＋
 // 道具稱號（鍛造錘飾/白色髮飾/黑貓團徽章）承載，不進編隊名單。
@@ -545,9 +545,9 @@ STORY_SCRIPTS.push(
  {id:'STORY_NPC_SACHI_BADGE',cat:'npc',title:'幸的黑貓團徽章',speaker:'squad',trigger:{targetType:'npc',targetId:'squad',floorId:3,floorMode:'min',scene:'TOWN',requireBoss:3},lines:['情報官：「黑貓團的遺物整理好了。幸的徽章，交給你保管。」','隊長：「聖誕夜的約定，我不會忘。」','情報官：「帶著他們的份，活下去。」'],choice:null,setFlags:['npc_sachi_badge']}
 );
 STORY_LOG_CONFIG.totalChapters=240;STORY_LOG_CONFIG.chaptersPerFloor=12;STORY_LOG_CONFIG.batch=4;
-VERSION_INFO.changelog.unshift({build:'10-2-2',note:'9-2：F1-F20每層12章共240章（F11-20由每層5章擴充至12章：材料2/迷宮推進2/轉折交報2/紀念章1＋既有城鎮野外4＋領主1，舊章ID保留、領主章改號Qf_12，舊存檔以chapterId對映遷移_v6不卡死不重發獎勵）；紀念章MEDAL_F1~F20（迷宮菁英掉率12~20%＋累計8擊保底＋手冊Col兌換防軟鎖，手冊顯示收集狀態）；F3黑貓團後開放組隊/Switch（新存檔F1-F2單人、搭檔鎖定至F3事件完成，FLASH_RAPIER/HEAVY_AXE提示文案同步；舊存檔已組隊/已過F3不回收）；9角嚴格對齊CHARACTER_ROSTER不新增，莉茲貝特/結衣/幸以NPC劇情節點＋道具稱號承載；9角故事線18段接取續接條件（不卡主線，手冊人物分頁）；生活支線9條（聖誕黑貓追憶/圈內推理/靈魂之花/釣魚初試/釣魚王/雜燴兔狩獵祭/午睡便當/微笑棺木殘黨/解放紀念）＋既有F14靈魂之花保留；P0嚴格比對/迷霧禁尋路不回歸；存檔key不變，新增teamUnlocked/medalPity/storyLines欄位舊存檔預設相容'});
+VERSION_INFO.changelog.unshift({build:'10-2-3',note:'9-2：F1-F20每層12章共240章（F11-20由每層5章擴充至12章：材料2/迷宮推進2/轉折交報2/紀念章1＋既有城鎮野外4＋領主1，舊章ID保留、領主章改號Qf_12，舊存檔以chapterId對映遷移_v6不卡死不重發獎勵）；紀念章MEDAL_F1~F20（迷宮菁英掉率12~20%＋累計8擊保底＋手冊Col兌換防軟鎖，手冊顯示收集狀態）；F3黑貓團後開放組隊/Switch（新存檔F1-F2單人、搭檔鎖定至F3事件完成，FLASH_RAPIER/HEAVY_AXE提示文案同步；舊存檔已組隊/已過F3不回收）；9角嚴格對齊CHARACTER_ROSTER不新增，莉茲貝特/結衣/幸以NPC劇情節點＋道具稱號承載；9角故事線18段接取續接條件（不卡主線，手冊人物分頁）；生活支線9條（聖誕黑貓追憶/圈內推理/靈魂之花/釣魚初試/釣魚王/雜燴兔狩獵祭/午睡便當/微笑棺木殘黨/解放紀念）＋既有F14靈魂之花保留；P0嚴格比對/迷霧禁尋路不回歸；存檔key不變，新增teamUnlocked/medalPity/storyLines欄位舊存檔預設相容'});
 
-// 10-2-2 六槽/顏色分級/樓層掉率
+// 10-2-3 六槽/顏色分級/樓層掉率
 export const EQUIP_SLOTS=['WEAPON','OFFHAND','HELM','ARMOR','GLOVES','BOOTS'];
 export const EQUIP_SLOT_NAMES={WEAPON:'主武器',OFFHAND:'副手/盾牌',HELM:'頭盔',ARMOR:'胸甲',GLOVES:'護手/手套',BOOTS:'靴子/護腿'};
 export const RARITY_TIERS={white:{name:'普通',color:'#e8ecf8',maxUpgrade:5},blue:{name:'精良',color:'#4da3ff',maxUpgrade:8},purple:{name:'稀有',color:'#b26bff',maxUpgrade:12},gold:{name:'傳說',color:'#ffd76a',maxUpgrade:15}};
@@ -555,6 +555,15 @@ export function rarityOfItem(id){if(!id)return 'white';const it=(typeof ITEM_CON
 export function floorRarityWeights(f){f=Math.max(1,Math.min(20,f||1));const t=(f-1)/19;return{white:70-45*t,blue:22+5*t,purple:6+22*t,gold:2+18*t};}
 export function rollRarity(f,r){const w=floorRarityWeights(f);let x=(r==null?Math.random():r)*100;for(const k of['white','blue','purple','gold']){x-=w[k];if(x<0)return k;}return 'white';}
 
-// 10-2-2 四槽裝備補齊
+// 10-2-3 四槽裝備補齊
 export const SLOT_ITEMS_1022={OFFHAND:{id:'OFFHAND_SHIELD',name:'守護者盾牌',slot:'OFFHAND',def:6,hpBonus:40,price:600},HELM:{id:'HELM_IRON',name:'鐵製頭盔',slot:'HELM',def:4,hpBonus:30,price:500},GLOVES:{id:'GLOVES_LEATHER',name:'皮革護手',slot:'GLOVES',def:2,str:3,price:400},BOOTS:{id:'BOOTS_TRAVEL',name:'旅人靴子',slot:'BOOTS',def:2,hpBonus:20,price:400}};
-for(const _k in SLOT_ITEMS_1022)ITEM_CONFIG[SLOT_ITEMS_1022[_k].id]=SLOT_ITEMS_1022[_k]; // 10-2-2 修2：四槽裝備進物品表（可買/可穿/可強化）
+for(const _k in SLOT_ITEMS_1022)ITEM_CONFIG[SLOT_ITEMS_1022[_k].id]=SLOT_ITEMS_1022[_k]; // 10-2-3 修2：四槽裝備進物品表（可買/可穿/可強化）
+
+// 10-2-3 分材/固定藥水/搭檔血量
+export const RARITY_MATERIALS={white:'ORE_STEEL',blue:'ORE_MITHRIL',purple:'ELITE_CORE',gold:'LEGEND_CORE'};
+export function materialForRarity(r){return RARITY_MATERIALS[r]||'ORE_STEEL';}
+export function floorMaterialDrops(f){return {white:f>=1,blue:f>=6,purple:f>=11,gold:f>=16,rate:0.15};}
+export const POTION_TIERS=[{id:'POTION_HP_SMALL',heal:200,price:50},{id:'POTION_HP_MID',heal:800,price:300},{id:'POTION_HP_LARGE',heal:2500,price:1200},{id:'POTION_HP_FULL',heal:8000,price:4000}];
+export const PARTNER_HP_MULT=2.5;
+export const VERSION='10-2-3';
+export const CHANGELOG=[{v:'10-2-3',notes:['Rarity-based forge materials','Fixed-HP potion tiers','Partner HP 2.5x','Structured changelog']},{v:'10-2-2',notes:['Four-slot equipment','Rarity fix','Death panel guard']}];
