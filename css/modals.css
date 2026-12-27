@@ -1,4 +1,4 @@
-/* 10-2 modals.css */
+/* 10-2-2 modals.css */
 
 #panel{background:rgba(10,15,25,.8)!important;border:1px solid #00E5FF!important;backdrop-filter:blur(8px);background:#121a33;border:1px solid #4a5f9e;border-radius:14px;padding:20px 24px;max-width:520px;width:92vw;max-height:88vh;overflow:auto}
 
@@ -103,5 +103,5 @@
 #saoMenu .menuTopItem{font-weight:800;background:rgba(120,86,10,.55);border-color:rgba(255,215,106,.75);color:#ffe9a8}
 
 
-/* ===== 9-2-1（10-2）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
+/* ===== 9-2-1（10-2-2）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
    padding:8px 12px;margin:6px 0}
