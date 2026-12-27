@@ -1,4 +1,4 @@
-/* === SAO-RPG | 9-2-1 / Build 8-0 | File: style.css === */
+/* 9-2-4 / Build 8-0 */
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 #game{display:block;width:100vw;height:100vh;height:100dvh} /* 8-6 resize() 會以 px 同步 bitmap 與 CSS，避免拉伸 */
 #dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
@@ -440,3 +440,10 @@ html,body{margin:0;height:100%;background:#0b1020;color:#e8ecf8;font-family:"Mic
 #panel button.vnTriBtn:hover .vnTriShape,#panel button.vnTriBtn:focus-visible .vnTriShape{border-top-color:#ffd700}
 @keyframes vnTriBob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){.vnTriShape{animation:none}}
+
+/* 9-2-4 touch guards */
+html,body{overscroll-behavior:none;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;user-drag:none}
+#touch{padding-bottom:max(8px,env(safe-area-inset-bottom))!important;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}

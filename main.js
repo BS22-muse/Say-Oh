@@ -1,4 +1,4 @@
-// === SAO-RPG | Version: Build 8-0 | File: main.js ===
+// 9-2-4 / Build 8-0
 // main.js — 進入點：初始化狀態、串接模組、requestAnimationFrame 主迴圈。
 import { ASSET_CONFIG, LANDMARK_LAYOUT, SCENE_CONFIG, FLOOR_THEMES, TOWN_THEMES, townThemeForFloor, BOSS_CONFIG, DIALOGUE_PORTRAITS, TUTORIAL_Q0, INITIAL_QUEST_GUIDE, KAYABA_OPENING_LINES, MAIN_QUESTS, CAPE_COLORS, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, ITEM_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, VERSION_INFO, VFX_CONFIG } from './data.js';
 import { S, TILE_DRAW, TileAssets, LandmarkAssets, SpriteAssets, charSpriteKey, charSpriteConfig, bossSpriteFloor, bossSpriteConfig, spriteFlip, spriteDrawRect, drawSpriteBaseline, drawHero, drawMonsterArt, npcDrawRect, npcSpriteFor, drawLandmark, drawGroundDrop, dropStyleOf, DROP_PARTICLE_MAX, landmarkDrawSize, landmarkBehindAlpha, draw, drawFloorTile, drawPillar, fogActive, sceneZoneAt, trapPhaseAt, CULL_MARGIN_PX, inCullView, isExploredTile, shouldDrawObject, floorTheme, weatherKind, weatherCap, updateWeatherParticles, initEngine, joyVec, load, moveEntity, peekSave, save, screenToWorld, walkable, worldToScreen } from './engine.js';
@@ -28,3 +28,16 @@ S.player=newPlayer();
 initEngine();
 initUi();
 initMain();
+
+/* 9-2-4 touch guards: contextmenu/dblclick/img-drag, input exempt, shadow/iframe sync */
+(function touchGuards924(){
+  const exempt=t=>t&&t.closest&&t.closest('input,textarea,[contenteditable]');
+  document.addEventListener('contextmenu',e=>{if(!exempt(e.target))e.preventDefault();});
+  document.addEventListener('dblclick',e=>{if(!exempt(e.target))e.preventDefault();});
+  let lastTouchEnd=0;
+  document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<300&&!exempt(e.target)&&!e.target.closest('#joy,#touch button'))e.preventDefault();lastTouchEnd=now;},{passive:false});
+  const fix=root=>{root.querySelectorAll&&root.querySelectorAll('img').forEach(i=>{i.draggable=false;});};
+  fix(document);
+  new MutationObserver(()=>fix(document)).observe(document.documentElement,{childList:true,subtree:true});
+  document.querySelectorAll('iframe').forEach(f=>{try{f.addEventListener('load',()=>{const d=f.contentDocument;if(d){fix(d);d.addEventListener('contextmenu',e=>e.preventDefault());}});}catch(_){}});
+})();
