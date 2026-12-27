@@ -1,4 +1,4 @@
-// 10-2-2
+// 10-2-3
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
 import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, STORY_SCRIPTS, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, MEDAL_CONFIG, CHARACTER_STORY_LINES, FLOOR_STORY_THEMES, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG, EQUIP_SLOTS as FORGE_SLOTS, EQUIP_SLOT_NAMES, RARITY_TIERS, rarityOfItem } from '../data/index.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../engine/core.js';
@@ -252,7 +252,7 @@ export function openStats(){const st=S.player.stats,cs=getComputedStats();
 export function upgradeTier(nextLv){return UPGRADE_CONFIG.tiers.find(x=>nextLv>=x.minLv&&nextLv<=x.maxLv)||UPGRADE_CONFIG.tiers[UPGRADE_CONFIG.tiers.length-1];}
 export function openForge(tab,sel){tab=tab||'upgrade';
  if(tab==='salvage'){let h2=npcHeadHtml('forge')+'<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">裝備強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&S.player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">'+itemIconHtml(id)+'拆解 '+it.name+' x'+S.player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
- // 10-2-2 補完：雙人六槽強化 UI（隊長/搭檔切換＋六槽選擇器＋顏色徽章＋詳情）
+ // 10-2-3 補完：雙人六槽強化 UI（隊長/搭檔切換＋六槽選擇器＋顏色徽章＋詳情）
  ensureCharStates();
  let who=(sel&&sel.who)||window._forgeWho||'leader';
  if(who==='partner'&&!S.player.partnerId)who='leader';
