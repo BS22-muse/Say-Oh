@@ -1,0 +1,107 @@
+/* 10-2 modals.css */
+
+#panel{background:rgba(10,15,25,.8)!important;border:1px solid #00E5FF!important;backdrop-filter:blur(8px);background:#121a33;border:1px solid #4a5f9e;border-radius:14px;padding:20px 24px;max-width:520px;width:92vw;max-height:88vh;overflow:auto}
+
+#panel h2{margin:0 0 10px}
+#panel button{min-height:44px;display:block;width:100%;text-align:left;background:#1c2a52;color:#e8ecf8;border:1px solid #4a5f9e;border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px}
+#panel input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+
+#panel button:hover{background:#27396e}
+
+/* 補丁十一：SAO 垂直系統選單（頭像展開）＋疾跑左移45px貼底獨立 */
+#saoMenu{position:fixed;left:12px;top:172px;z-index:9;width:min(248px,calc(100vw - 24px));border-radius:12px;padding:8px;box-sizing:border-box;display:none}
+
+#saoMenu.open{display:block}
+
+#saoMenu button{position:relative;display:block;width:100%;text-align:left;background:rgba(0,60,90,.45);border:1px solid rgba(0,229,255,.55);color:#dff6ff;border-radius:8px;padding:10px 12px;margin:5px 0;font-size:14px;cursor:pointer;touch-action:manipulation;min-height:44px}
+
+#saoMenu button:hover{background:rgba(0,110,150,.65)}
+@media(max-width:560px){#saoMenu{top:168px}}
+
+.squadTop{display:flex;gap:10px;margin:10px 0}
+.squadTopCard{flex:1;border-radius:12px;padding:12px;background:rgba(0,40,70,.5);min-width:0}
+
+.squadTopCard.leaderCard{border:2px solid #ffd76a;box-shadow:0 0 16px rgba(255,215,106,.75)}
+
+.squadTopCard.partnerCard{border:2px solid #00E5FF;box-shadow:0 0 16px rgba(0,229,255,.75)}
+
+.squadTopCard .role{font-weight:bold}
+
+.squadGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+
+#saoMenu button.locked{opacity:.45;filter:grayscale(1);cursor:not-allowed}
+
+.storyModal p{line-height:1.7;text-align:left}
+
+
+/* 6-7（Build 3-5）：故事對話連續對白 */
+.storyModal p{line-height:1.75;text-align:left}
+
+.storyModal.warnFrame{border:2.5px solid #ff3b30;border-radius:14px;padding:12px;background:rgba(40,4,8,.55);box-shadow:0 0 26px rgba(255,59,48,.55)}
+
+
+/* 7-4（Build 4-8）Story Modal 絕對正中央＋商店 NPC 名牌列 */
+#panel:has(.storyModal){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-width:90vw;max-height:78vh;width:min(520px,90vw);overflow:auto;box-sizing:border-box}
+
+.storyModal{max-height:calc(78vh - 44px);overflow-y:auto}
+
+  #panel:has(.storyModal){max-height:92vh}
+
+  .storyModal{max-height:calc(92vh - 40px)}
+
+  .storyModal p{line-height:1.45}
+
+
+#panel.storyCenter{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-width:90vw;max-height:78vh;width:min(520px,90vw);overflow:auto;box-sizing:border-box}
+@media(max-height:500px) and (orientation:landscape){#panel.storyCenter{max-height:92vh}}
+
+
+/* 7-10 Build 5-6：商店兩段購買/⬆/專屬徽章 */
+#panel button.shopSel{border:2px solid #ffd76a!important;background:#2c3d78!important;box-shadow:0 0 10px rgba(255,215,106,.45)}
+
+.shopDetail{border:1px solid #3ddc5a;border-radius:10px;padding:10px 12px;margin:8px 0;background:rgba(20,40,30,.55);max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+
+.shopDetail p{margin:6px 0}
+
+#panel button.buyGrey,#panel button[data-confirm-buy]:disabled{opacity:.45;filter:grayscale(.8);cursor:not-allowed}
+
+#panel button small{color:#bcd0ff;overflow-wrap:anywhere}
+@media (max-width:768px){.shopDetail{padding:8px}.sigBadge{font-size:13px}}
+
+
+/* 8-2（Build 6-2）頭像二層樹狀折疊選單＋雙人裝備 */
+#saoMenu{max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain}
+
+#saoMenu .menuParent{font-weight:800;background:rgba(0,90,130,.65)}
+
+#saoMenu .menuChildren{margin-left:14px}
+
+#saoMenu .menuChildren button{width:calc(100% - 2px);min-height:40px;padding:8px 10px;font-size:13.5px}
+
+#saoMenu .menuArrow{float:right;color:#8fd8ff}
+
+.equipCols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+
+.equipCol{border:1.5px solid #3a4a7a;border-radius:12px;padding:10px;background:rgba(16,24,48,.65);min-width:0}
+
+.equipCol h3{margin:0 0 6px}
+
+.equipWho{min-height:56px;overflow:hidden}
+
+.equipNoPartner{opacity:.55;filter:grayscale(.7)}
+
+.equipHint{font-size:12.5px;line-height:1.5}
+
+#panel button.equipSlot{font-size:13px;overflow-wrap:anywhere}
+
+#panel button.equipEmpty{cursor:not-allowed}
+@media(max-width:560px){#saoMenu{width:min(232px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}#saoMenu button{min-height:40px;padding:8px 10px;font-size:13.5px}.equipCols{grid-template-columns:1fr 1fr;gap:7px}.equipCol{padding:8px}#panel button.equipSlot{font-size:12px;padding:7px 8px}}
+
+.equipWho .charAvatarFrame{float:none;display:inline-block;vertical-align:middle}
+
+/* 8-3 冒險手冊最外層（與4母項並列） */
+#saoMenu .menuTopItem{font-weight:800;background:rgba(120,86,10,.55);border-color:rgba(255,215,106,.75);color:#ffe9a8}
+
+
+/* ===== 9-2-1（10-2）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
+   padding:8px 12px;margin:6px 0}

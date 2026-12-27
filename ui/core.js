@@ -1,8 +1,8 @@
-// === SAO-RPG | 9-2-1 / Build 8-0 | File: ui.js ===
+// 10-2
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
-import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, STORY_SCRIPTS, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, MEDAL_CONFIG, CHARACTER_STORY_LINES, FLOOR_STORY_THEMES, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG } from './data.js';
-import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from './engine.js';
-import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv, equipPower, isUpgradeEquip, itemDesc, activeSignatures, argoUnlocked, bossDropText, ensureCharStates, syncCharState, equipOfChar, startAutoPath, cancelAutoPath, isQuestTargetMonster, questMonsterTargetIds, ensureTeamState, TEAM_LOCK_TEXT, medalStatus, exchangeMedal, storyLineAvailable, storyLineLockReason, openStoryLine, sideQuestAvailable } from './gameplay.js';
+import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, STORY_SCRIPTS, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, MEDAL_CONFIG, CHARACTER_STORY_LINES, FLOOR_STORY_THEMES, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG, EQUIP_SLOTS as FORGE_SLOTS, EQUIP_SLOT_NAMES, RARITY_TIERS, rarityOfItem } from '../data/index.js';
+import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../engine/core.js';
+import { addItem, alchemy, buyItem, damagePlayer, enterScene, getComputedStats, interact, leader, makeMonster, maxHp, newPlayer, partnerMaxHp, playerAtk, playerDef, revealFog, salvageEquip, sellItem, spawnRabbit, syncPartner, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, forgeUpgradeSlot, forgeMaxLv, forgeEquipOf, gmFullClear, toggleGodMode, gmKillAll, gmCompleteQuest, gmAdvanceQuestStep, currentQuest, currentStep, questProgressText, questStepText, ensureQuestState, updateQuestMarkers, weaponMaxUpgradeLv, tutorialOnEquip, tutorialQ0Text, startTutorialQ0, skipTutorialQ0, ensureTutorialQ0, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType, weaponUpgradeLv, equipPower, isUpgradeEquip, itemDesc, activeSignatures, argoUnlocked, bossDropText, ensureCharStates, syncCharState, equipOfChar, startAutoPath, cancelAutoPath, isQuestTargetMonster, questMonsterTargetIds, ensureTeamState, TEAM_LOCK_TEXT, medalStatus, exchangeMedal, storyLineAvailable, storyLineLockReason, openStoryLine, sideQuestAvailable } from '../gameplay/core.js';
 // 8-3 編隊頭像：不依賴預載完成（舊版 getChar 未 ready 回傳空字串致頭像缺失）；左側圓角框＋幾何首字 fallback，onerror 隱藏圖片露出 fallback，絕不留白
 export function charAvatarHtml(id,cls){const cfg=charSpriteConfig(id),c=CHARACTER_ROSTER[id]||{name:id,color:'#3a4a7a'};
  const fb='<span class="charAvatarFallback" style="background:'+c.color+'" aria-hidden="true">'+String(c.name||id).charAt(0)+'</span>';
@@ -250,14 +250,54 @@ export function openStats(){const st=S.player.stats,cs=getComputedStats();
  document.querySelectorAll('[data-stat]').forEach(b=>b.onclick=()=>{if((S.player.freePoints||0)<=0){S.bannerColor=null;S.banner='自由點不足';S.bannerT=1.5;return;}S.player.freePoints--;S.player.stats[b.dataset.stat]++;save(true);openStats();});
  document.querySelector('[data-close]').onclick=closePanel;}
 export function upgradeTier(nextLv){return UPGRADE_CONFIG.tiers.find(x=>nextLv>=x.minLv&&nextLv<=x.maxLv)||UPGRADE_CONFIG.tiers[UPGRADE_CONFIG.tiers.length-1];}
-export function openForge(tab){tab=tab||'upgrade';const wid=S.player.equip.WEAPON,lv=weaponUpgradeLv(),tier=upgradeTier(lv+1);
- if(tab==='salvage'){let h2=npcHeadHtml('forge')+'<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&S.player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">'+itemIconHtml(id)+'拆解 '+it.name+' x'+S.player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
- let h=npcHeadHtml('forge')+'<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">武器強化</button><button data-tab="salvage">裝備拆解</button>'+(window._forgeMsg?'<p class="gold">'+window._forgeMsg+'</p>':'')+'<p>材料來源：野豬獠牙（1層野豬）、精鋼礦（2層）、秘銀結晶（3層起）；一般武器上限 +10，聖潔細劍上限 +15</p><p>'+(wid?ITEM_CONFIG[wid].name:'（無武器）')+' +'+lv+'（攻擊 '+playerAtk()+'）</p>';
- if(!wid||lv>=weaponMaxUpgradeLv(wid))h+='<p>已達最高強化（+'+(wid?weaponMaxUpgradeLv(wid):10)+'）或無武器</p>';
- else h+='<p>下一級 +'+(lv+1)+'：成功率 '+Math.round(tier.successRate*100)+'%／'+tier.colCost+' 柯爾／'+ITEM_CONFIG[tier.reqMat].name+' x'+tier.matCount+'（持有 '+(S.player.bag[tier.reqMat]||0)+'）'+(tier.successRate<1?(tier.noDowngrade?'，失敗不降級':'，失敗倒扣1級'):'')+'</p><label><input type="checkbox" id="useProtect"'+((S.player.bag.PROTECT_STONE||0)<=0?' disabled':'')+'> 使用鍛造保護石（持有 '+(S.player.bag.PROTECT_STONE||0)+'，失敗不降級'+((S.player.bag.PROTECT_STONE||0)<=0?'，無保護石不可勾選':'')+'）</label><button id="doUpgrade">強化</button>';
- h+='<button data-close="1">離開</button>';showPanel(h);
- const btn=document.getElementById('doUpgrade');if(btn)btn.onclick=()=>tryUpgrade(document.getElementById('useProtect').checked);
- bindShopButtons(()=>openForge('upgrade'));}
+export function openForge(tab,sel){tab=tab||'upgrade';
+ if(tab==='salvage'){let h2=npcHeadHtml('forge')+'<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">裝備強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&S.player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">'+itemIconHtml(id)+'拆解 '+it.name+' x'+S.player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
+ // 10-2 補完：雙人六槽強化 UI（隊長/搭檔切換＋六槽選擇器＋顏色徽章＋詳情）
+ ensureCharStates();
+ let who=(sel&&sel.who)||window._forgeWho||'leader';
+ if(who==='partner'&&!S.player.partnerId)who='leader';
+ let slot=(sel&&sel.slot)||window._forgeSlot||'WEAPON';
+ if(!FORGE_SLOTS.includes(slot))slot='WEAPON';
+ window._forgeWho=who;window._forgeSlot=slot;
+ const leaderName=CHARACTER_ROSTER[S.player.leaderId].name;
+ const partnerName=S.player.partnerId?CHARACTER_ROSTER[S.player.partnerId].name:null;
+ const eq=forgeEquipOf(who)||{};
+ S.player.upgrades=S.player.upgrades||{};
+ let h='<div class="forgePanel">'+npcHeadHtml('forge')+'<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">裝備強化</button><button data-tab="salvage">裝備拆解</button>'
+  +(window._forgeMsg?'<p class="gold">'+window._forgeMsg+'</p>':'')
+  +'<div class="forgeWhoRow"><button data-forge-who="leader" class="'+(who==='leader'?'shopSel':'')+'" aria-pressed="'+(who==='leader')+'">👑 隊長 '+leaderName+'</button>'
+  +'<button data-forge-who="partner" class="'+(who==='partner'?'shopSel':'')+'" aria-pressed="'+(who==='partner')+'"'+(partnerName?'':' disabled')+'>⚔️ 搭檔 '+(partnerName||'（無搭檔，未上陣）')+'</button></div>'
+  +'<p>材料來源：野豬獠牙（1層野豬）、精鋼礦（2層）、秘銀結晶（3層起）；主武器上限一般 +10／聖潔細劍 +15，其餘部位依顏色 白+5／藍+8／紫+12／金+15</p>'
+  +'<div class="forgeSlots">';
+ for(const sl of FORGE_SLOTS){const eid=eq[sl],on=sl===slot;
+  if(eid){const rt=RARITY_TIERS[rarityOfItem(eid)],lv=S.player.upgrades[eid]||0;
+   h+='<button data-forge-slot="'+sl+'" class="forgeSlot'+(on?' shopSel':'')+'" aria-pressed="'+on+'" style="border-color:'+rt.color+'">'+EQUIP_SLOT_NAMES[sl]+'：'+itemIconHtml(eid)+ITEM_CONFIG[eid].name+' +'+lv+' <span class="forgeBadge" style="color:'+rt.color+';border-color:'+rt.color+'">'+rt.name+'</span></button>';}
+  else h+='<button data-forge-slot="'+sl+'" class="forgeSlot forgeEmpty'+(on?' shopSel':'')+'" aria-pressed="'+on+'">'+EQUIP_SLOT_NAMES[sl]+'：（無裝備）</button>';}
+ h+='</div>';
+ const id=eq[slot];
+ if(!id){h+='<div class="forgeDetail"><p>'+EQUIP_SLOT_NAMES[slot]+'：（無裝備），此槽不可強化。</p><button id="doUpgrade" disabled>強化</button></div>';}
+ else{const rt=RARITY_TIERS[rarityOfItem(id)],lv=S.player.upgrades[id]||0,max=forgeMaxLv(slot,id);
+  h+='<div class="forgeDetail"><p><span class="forgeBadge" style="color:'+rt.color+';border-color:'+rt.color+'">'+rt.name+'</span> '+ITEM_CONFIG[id].name+' +'+lv+'／上限 +'+max
+   +(who==='leader'&&slot==='WEAPON'?'（攻擊 '+playerAtk()+'）':'')+'</p>';
+  if(lv>=max)h+='<p>已達最高強化 +'+max+'</p><button id="doUpgrade" disabled>強化（已滿級）</button>';
+  else{const tier=upgradeTier(lv+1),haveMat=S.player.bag[tier.reqMat]||0,haveStone=S.player.bag.PROTECT_STONE||0;
+   const lackCol=S.player.col<tier.colCost,lackMat=haveMat<tier.matCount;
+   h+='<p>下一級 +'+(lv+1)+'：成功率 '+Math.round(tier.successRate*100)+'%／'+tier.colCost+' 柯爾（持有 '+S.player.col+'）／'+ITEM_CONFIG[tier.reqMat].name+' x'+tier.matCount+'（持有 '+haveMat+'）'
+    +(tier.successRate<1?(tier.noDowngrade?'，失敗不降級':'，失敗倒扣1級'):'')+'</p>';
+   if(lackCol)h+='<p class="forgeWarn">⚠️ Col 不足：還差 '+(tier.colCost-S.player.col)+' Col，不會扣除任何資源。</p>';
+   if(lackMat)h+='<p class="forgeWarn">⚠️ 材料不足：'+ITEM_CONFIG[tier.reqMat].name+' 還差 '+(tier.matCount-haveMat)+' 個，不會扣除任何資源。</p>';
+   h+='<label><input type="checkbox" id="useProtect"'+(haveStone<=0?' disabled':'')+'> 使用鍛造保護石（持有 '+haveStone+'，失敗不降級'+(haveStone<=0?'，無保護石不可勾選':'')+'）</label>'
+    +'<button id="doUpgrade"'+((lackCol||lackMat)?' disabled':'')+'>強化'+((lackCol||lackMat)?'（資源不足）':'')+'</button>';}
+  h+='</div>';}
+ h+='<button data-close="1">離開</button></div>';showPanel(h);
+ document.querySelectorAll('[data-forge-who]').forEach(b=>b.onclick=()=>{if(!b.disabled)openForge('upgrade',{who:b.dataset.forgeWho,slot});});
+ document.querySelectorAll('[data-forge-slot]').forEach(b=>b.onclick=()=>openForge('upgrade',{who,slot:b.dataset.forgeSlot}));
+ const btn=document.getElementById('doUpgrade');
+ if(btn&&!btn.disabled)btn.onclick=()=>{const chk=document.getElementById('useProtect');
+  const r=forgeUpgradeSlot(who,slot,!!(chk&&chk.checked));
+  if(!r.ok)window._forgeMsg={ 'empty-slot':'此槽無裝備，不可強化','max':'已達強化上限','col':'Col 不足，未扣除任何資源','mat':'材料不足，未扣除任何資源','protect':'保護石不足，未扣除任何資源','no-char':'無搭檔，未上陣'}[r.reason]||'無法強化';
+  openForge('upgrade',{who,slot});};
+ bindShopButtons(()=>openForge('upgrade',{who,slot}));}
 export const touchCdBtns={};
 export function updateTouchCd(){const map2={sonic:[S.player.skill1Cd||0,weaponType().skill1.cd],skill2:[S.player.skill2Cd||0,weaponType().skill2.cd],switch:[S.player.switchCd||0,10],ult:[S.player.ultCd||0,leader().ult.cd],dodge:[Math.max(0,S.player.dodgeCd||0),0.9],sprint:[Math.max(0,S.player.sprintCd||0),3.0],atk:[Math.max(0,S.player.atkCd||0),weaponType().atkCd]};for(const k in map2){const b=touchCdBtns[k];if(!b)continue;const cd=map2[k][0],mx=map2[k][1];b.style.background=cd>0?'conic-gradient(rgba(0,60,100,.85) '+(Math.min(1,cd/mx)*360)+'deg, rgba(10,15,25,.8) 0deg)':'rgba(10,15,25,.8)';b.style.boxShadow=cd<=0?'0 0 8px rgba(61,220,90,.8)':'none';b.title=cd>0?cd.toFixed(1)+'s':'就緒';}}
 export const joy=document.getElementById('joy'),joyKnob=document.getElementById('joyKnob');

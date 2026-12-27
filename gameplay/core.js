@@ -1,8 +1,8 @@
-// === SAO-RPG | 9-2-3 / Build 8-0 | File: gameplay.js ===
+// 10-2
 // gameplay.js — 玩法系統（Build 3-8）：移動/劍技/怪物領主 AI（含 6~10 層冰火交替、雙子互復活）/Switch 連攜/GM 功能/迷宮與迷霧/商店交易；6-7 城鎮 16x16 座標重排、故事型多步驟主線（TALK_TO_NPC 狀態機＋舊存檔遷移）、第 4~10 層主題地標佈局、冰面滑行慣性。
-import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, townThemeForFloor, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, STORY_SCRIPTS, MEDAL_CONFIG, CHARACTER_STORY_LINES, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from './data.js';
-import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from './engine.js';
-import { closePanel, ensureSprintButton, showLocationWatermark, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openShop, openSquad, rarityOf, requestFloor, showIntroWarning, startKayabaGuide, showPanel, syncSaoMenuLocks, upgradeTier, openStoryModal, openNpcHub, updatePatch6UI } from './ui.js';
+import { BOSS_CONFIG, CHARACTER_ROSTER, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, LANDMARK_LAYOUT, townThemeForFloor, EQUIP_FLOOR, ITEM_CONFIG, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, RABBIT_CFG, SCENE_CONFIG, SHOP_CONFIG, SIGNATURE_GEAR, BOSS_DROPS, ARGO_QUEST_CONFIG, CHARACTER_STORIES, SIDE_QUESTS, SPEED_MULT, TUTORIAL_Q0, STORY_SCRIPTS, MEDAL_CONFIG, CHARACTER_STORY_LINES, UPGRADE_CONFIG, RARITY_TIERS, rarityOfItem, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF } from '../data/index.js';
+import { S, SoundSynth, TileAssets, angDiff, fogActive, hash2, trapPhaseAt, clamp, dist, hasLOS, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, walkable } from '../engine/core.js';
+import { closePanel, ensureSprintButton, showLocationWatermark, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openShop, openSquad, rarityOf, requestFloor, showIntroWarning, startKayabaGuide, showPanel, syncSaoMenuLocks, upgradeTier, openStoryModal, openNpcHub, updatePatch6UI } from '../ui/core.js';
 export function vfxForSkill(slot){const wt=WEAPON_TYPE_OF[S.player.equip.WEAPON]||'SWORD';return VFX_CONFIG.SKILL_VFX[VFX_SKILL_OF[wt][slot-1]];}
 export function spawnSkillVfx(cfg){if(!cfg)return;S.player._vfxCfg=cfg;S.vfxFx.push({x:S.player.x,y:S.player.y,face:S.player.face,cfg,t:0,dur:0.38});if(S.vfxFx.length>24)S.vfxFx.shift();}
 export function weaponGlowColor(){const lv=weaponUpgradeLv(),g=VFX_CONFIG.SYSTEM_VFX.WEAPON_GLOW_TIERS;return lv>=13?'#ffd76a':lv>=10?g.TIER_10:lv>=7?g.TIER_7:lv>=4?g.TIER_4:null;}
@@ -45,7 +45,7 @@ export function healFullParty(reason){if(!S.player)return false;syncPartner();
  return true;}
 export function bossReqLevel(floor){return floor*4-2;} // 7-7 領主等級門檻 F1 Lv2…F8 Lv30…F10 Lv38
 export function partnerMaxHp(){const c=CHARACTER_ROSTER[S.player.partnerId];return c?c.baseHp+(S.player.level-1)*30:0;}
-// ===== 9-2（Build 8-0）F3 黑貓團後開放組隊/Switch =====
+// ===== 9-2（10-2）F3 黑貓團後開放組隊/Switch =====
 // 新存檔 F1-F2 單人：搭檔鎖定至 F3 黑貓團事件完成（通關 F3 領主或 F3 主線結算）。
 // 舊存檔判讀：teamUnlocked 未定義時，已組隊（partnerId）/已過 F3（bossCleared[3] 或 unlocked>3）
 // 視為已開放不回收；其餘舊存檔與新存檔同受鎖定，F3 事件完成後開放。
@@ -922,7 +922,7 @@ export function questOnKill(id){ // 7-1：收集型章節擊殺指定怪必掉�
  if(q)syncQuestProgress(q,true);}
 export function questOnUpgrade(){questBump('upgrade',null);}
 
-// ===== 8-7-1（Build 8-0）任務目標怪判定＋A*自動尋路 =====
+// ===== 8-7-1（10-2）任務目標怪判定＋A*自動尋路 =====
 export function questMonsterTargetIds(){const ids=new Set();if(!S.player)return[];
  try{ensureQuestState();const q=currentQuest();
   if(q&&S.player.mainQuests[q.floor].state==='active'){const s=currentStep(q);
@@ -939,7 +939,7 @@ export function questMonsterTargetIds(){const ids=new Set();if(!S.player)return[
  }catch(e){}
  return[...ids];}
 export function isQuestTargetMonster(m){if(!m||m.hp<=0||!m.cfg)return false;return questMonsterTargetIds().includes(m.cfg.id);}
-// 9-1（Build 8-0）P0：任務目標嚴格比對 targetType(npc/monster/portal/bossDoor)+targetId+floorId+scene。
+// 9-1（10-2）P0：任務目標嚴格比對 targetType(npc/monster/portal/bossDoor)+targetId+floorId+scene。
 // 傳送門僅能作為跨樓層「中繼點」(transit)，禁止當作 NPC 目標或其 fallback；附近判定以目標本體座標為準。
 export function questGuideTarget(){if(!S.player)return null;
  const tut=tutorialQ0Step();if(tut)return{targetType:'npc',type:'npc',targetId:tut.kind,kind:tut.kind,scene:'TOWN',floorId:1,floor:1,label:tut.npcName||'任務NPC',mark:'!'};
@@ -1241,7 +1241,7 @@ export function skipTutorialQ0(){const t=ensureTutorialQ0();if(!t||t.done)return
  _tutBanner('已跳過教學，全套新手獎勵已發放——找攻略組情報官接取 Q1_1');
  updateQuestMarkers();updatePatch6UI();save(true);return true;}
 
-// ===== 9-1（Build 8-0）劇情腳本引擎：條件檢核/分支/已讀防重播（三區VN相容）=====
+// ===== 9-1（10-2）劇情腳本引擎：條件檢核/分支/已讀防重播（三區VN相容）=====
 export function ensureStoryState(){const p=S.player;if(!p)return null;
  p.storyReadFlags=(p.storyReadFlags&&typeof p.storyReadFlags==='object'&&!Array.isArray(p.storyReadFlags))?p.storyReadFlags:{};
  p.storyFlags=(p.storyFlags&&typeof p.storyFlags==='object'&&!Array.isArray(p.storyFlags))?p.storyFlags:{};
@@ -1295,3 +1295,47 @@ export function playStoryScript(id,p){const s=STORY_SCRIPTS.find(x=>x.id===id);i
  return true;}
 export function tryStoryScript(p){if(S.gateWarnOpen)return false;const s=findStoryScriptForProp(p);
  return s?playStoryScript(s.id,p):false;}
+
+
+// 10-2 雙人六槽強化（補完：UI 已接 openForge；強化等級統一存 S.player.upgrades[itemId]，
+// 與 weaponUpgradeLv()/playerAtk() 同一存法；隊長裝備=S.player.equip，搭檔=charStates[partnerId].equip）
+// 上限對齊：WEAPON 用 weaponMaxUpgradeLv（一般+10/聖潔細劍+15/闡釋者+20，不被顏色上限蓋掉）；
+// 非武器槽用 RARITY_TIERS[rarityOfItem].maxUpgrade（白5/藍8/紫12/金15）。
+export function ensureEquipSlots(p){if(!p)return p;const eq=p.equip||p;
+ for(const sl of['WEAPON','OFFHAND','HELM','ARMOR','GLOVES','BOOTS'])if(!(sl in eq))eq[sl]=null;
+ if(p.upgrades)for(const sl of['WEAPON','OFFHAND','HELM','ARMOR','GLOVES','BOOTS'])delete p.upgrades[sl]; // 清舊版誤塞的槽名鍵，不動 upgrades[itemId]
+ return p;}
+export function forgeEquipOf(who){if(!S.player)return null;
+ if(who==='partner'){if(!S.player.partnerId)return null;ensureCharStates();
+  const cs=S.player.charStates[S.player.partnerId];if(!cs.equip)cs.equip={WEAPON:null,ARMOR:null,ACCESSORY:null};
+  ensureEquipSlots(cs.equip);return cs.equip;}
+ ensureEquipSlots(S.player);return S.player.equip;}
+export function forgeMaxLv(slot,id){return slot==='WEAPON'?weaponMaxUpgradeLv(id):RARITY_TIERS[rarityOfItem(id)].maxUpgrade;}
+export function forgeUpgradeSlot(who,slot,useProtect,rand){
+ const eq=forgeEquipOf(who);if(!eq)return{ok:false,reason:'no-char'};
+ const id=eq[slot];if(!id)return{ok:false,reason:'empty-slot'};
+ S.player.upgrades=S.player.upgrades||{};
+ const lv=S.player.upgrades[id]||0,max=forgeMaxLv(slot,id);
+ if(lv>=max)return{ok:false,reason:'max',lv,max,itemId:id};
+ const tier=upgradeTier(lv+1);if(!tier)return{ok:false,reason:'max',lv,max,itemId:id};
+ if(S.player.col<tier.colCost)return{ok:false,reason:'col',lv,itemId:id,need:tier.colCost,have:S.player.col};
+ if((S.player.bag[tier.reqMat]||0)<tier.matCount)return{ok:false,reason:'mat',lv,itemId:id,need:tier.matCount,have:S.player.bag[tier.reqMat]||0,matId:tier.reqMat};
+ if(useProtect&&(S.player.bag.PROTECT_STONE||0)<=0)return{ok:false,reason:'protect',lv,itemId:id};
+ S.player.col-=tier.colCost;addItem(tier.reqMat,-tier.matCount);
+ const r=rand==null?Math.random():rand;let success=false,down=false,protectUsed=false;
+ if(r<tier.successRate){success=true;S.player.upgrades[id]=lv+1;
+  S.banner='強化成功！'+ITEM_CONFIG[id].name+' +'+(lv+1);}
+ else if(useProtect&&!tier.noDowngrade){addItem('PROTECT_STONE',-1);protectUsed=true;
+  S.banner='強化失敗，保護石抵銷降級（維持 +'+lv+'）';}
+ else if(tier.noDowngrade){S.banner='強化失敗，維持 +'+lv+'（高階不降級'+(useProtect?'，保護石未消耗':'')+'）';}
+ else if(lv>0){S.player.upgrades[id]=lv-1;down=true;S.banner='強化失敗，降至 +'+(lv-1);}
+ else S.banner='強化失敗，維持 +0';
+ S.bannerColor=null;S.bannerT=3;if(typeof window!=='undefined')window._forgeMsg=S.banner;
+ questOnUpgrade();tutorialOnUpgrade();syncCharState();save(true);
+ if(typeof localStorage!=='undefined'&&localStorage.getItem('sao_manual_save_v1'))save(true,true);
+ return{ok:true,success,down,protectUsed,lv:S.player.upgrades[id]||0,max,itemId:id,slot,who};}
+export function dismantleSafe(id){const worn=new Set();
+ if(S.player){if(S.player.equip)Object.values(S.player.equip).forEach(v=>v&&worn.add(v));
+  const pid=S.player.partnerId,cs=pid&&S.player.charStates&&S.player.charStates[pid];
+  if(cs&&cs.equip)Object.values(cs.equip).forEach(v=>v&&worn.add(v));}
+ if(worn.has(id))return{ok:false,reason:'worn'};return{ok:true};}

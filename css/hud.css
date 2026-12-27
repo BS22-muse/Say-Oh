@@ -1,0 +1,177 @@
+/* 10-2 hud.css */
+ /* 8-6 resize() 會以 px 同步 bitmap 與 CSS，避免拉伸 */
+#dv{position:fixed;top:8px;right:8px;max-width:38vw;background:rgba(10,14,28,.88);border:1px solid #3a4a7a;border-radius:10px;padding:8px 10px;font-size:12px;z-index:5;max-width:230px}
+
+#dv button{background:#22305c;color:#e8ecf8;border:1px solid #4a5f9e;border-radius:6px;padding:2px 7px;margin:2px;cursor:pointer}
+#dv{background:rgba(10,15,25,.8);border:1px solid #00E5FF}
+#sysbar{position:fixed;top:8px;right:248px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;z-index:10;max-width:min(560px,96vw)}
+#sysbar button{background:rgba(10,15,25,.85);border:1.5px solid #00E5FF;color:#dff6ff;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;backdrop-filter:blur(6px)}
+#sysbar button:hover{background:rgba(0,80,110,.9)}
+@media(max-width:1150px){#sysbar{right:8px;top:52px;max-width:96vw}#sysbar button{padding:6px 7px;font-size:11px}}
+#sysbar button{min-height:44px;touch-action:manipulation}
+@media(max-width:1150px){#sysbar{top:8px;right:8px;flex-wrap:nowrap}#sysbar button{width:44px;padding:6px 0;font-size:0;overflow:hidden;white-space:nowrap}#sysbar button::first-letter{font-size:18px}}
+@media(max-width:1150px){#dv{top:72px}}
+@media(max-width:600px){#dv{top:118px}}
+
+/* 補丁六：MMORPG 介面重構（左上頭像HUD／任務追蹤／右側道具直排／系統頻道／雙層戰鬥輪盤） */
+.glass{background:rgba(10,15,25,.82);border:1.5px solid #00E5FF;backdrop-filter:blur(8px);color:#dff6ff}
+
+#hudTL{position:fixed;left:12px;top:12px;z-index:8;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;border-radius:12px;max-width:min(430px,calc(100vw - 24px));box-sizing:border-box}
+
+#avatarBtn{position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:10px;border:2px solid #00E5FF;background:rgba(0,60,90,.65);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 0 10px rgba(0,229,255,.65);touch-action:manipulation;padding:0}
+
+#hudMain{min-width:0;flex:1}
+
+#hudName{font-size:14px;font-weight:bold;color:#fff;white-space:nowrap;overflow:hidden}
+
+#hudSub{font-size:12px;margin-top:3px;white-space:nowrap;color:#bfeaff}
+
+#questPanel{position:fixed;left:12px;top:104px;z-index:8;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;cursor:pointer;touch-action:manipulation}
+
+#questPanel:active{outline:2px solid #ffd76a}
+
+#questPanel b{color:#ffd76a}
+
+#itemBar{position:fixed;right:20px;bottom:285px;top:auto;transform:none;z-index:7;display:flex;flex-direction:column;gap:8px}
+
+#itemBar button{position:relative;width:54px;height:54px;border-radius:12px;background:rgba(10,15,25,.82);border:1.5px solid #00E5FF;color:#dff6ff;cursor:pointer;backdrop-filter:blur(6px);touch-action:manipulation;padding:2px;font-size:11px;line-height:1.25}
+
+#itemBar button .cnt{color:#ffd76a;font-weight:bold;font-size:13px}
+
+#itemBar button .key{position:absolute;top:2px;left:5px;font-size:10px;color:#8fd8ff}
+
+#chatLog{position:fixed;left:50%;transform:translateX(-50%);bottom:15px;width:min(480px,92vw);height:105px;z-index:4;border-radius:12px;padding:6px 10px 6px 40px;box-sizing:border-box;pointer-events:none;display:flex;flex-direction:column}
+
+#chatLog .chatTitle{font-size:11px;color:#8fd8ff;border-bottom:1px solid rgba(0,229,255,.35);padding-bottom:2px;margin-bottom:3px}
+
+#chatLines{overflow-y:auto;flex:1;font-size:12.5px;line-height:1.45;scrollbar-width:thin}
+
+#chatLines .log-npc{color:#5cff7a}
+#chatLines .log-monster{color:#ff5c5c}
+#chatLines .log-system{color:#ffd76a}
+#chatLines .log-drop{color:#00E5FF}
+
+#chatGear{position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(10,15,25,.55);border:1px solid rgba(0,229,255,.6);color:#dff6ff;font-size:14px;line-height:1;cursor:pointer;pointer-events:auto;touch-action:manipulation;padding:0;z-index:2}
+
+#chatLog.collapsed{height:34px}
+
+#chatLog.collapsed .chatTitle{display:none}
+
+#chatLog.collapsed #chatLines{overflow:hidden}
+@media(max-width:760px){#chatLog{width:min(480px,calc(100vw - 250px));height:88px}}
+@media(max-width:560px){#chatLog{width:calc(100vw - 24px);height:76px;bottom:238px}#hudTL{max-width:calc(100vw - 24px)}#questPanel{top:100px;font-size:11px}#itemBar{bottom:285px}#itemBar button{width:48px;height:48px}}
+
+#chatLog{z-index:8}
+
+#chatGear{z-index:3}
+
+#miniMap{position:fixed;right:84px;top:56px;width:132px;height:132px;z-index:4;border:1.5px solid rgba(0,229,255,.8);border-radius:10px;background:rgba(0,0,0,.82);box-shadow:0 0 12px rgba(0,229,255,.4);pointer-events:none}
+@media(max-width:1150px){#miniMap{top:120px}}
+@media(max-width:600px){#miniMap{top:166px;right:76px;width:96px;height:96px}}
+@media(min-width:561px) and (max-width:900px){#chatLog{width:calc(100vw - 330px)}}
+
+
+/* ===== 6-3（Build 3-0）：聊天輸入/GM 密技/茅場晶彥導覽 ===== */
+#chatLog{padding-right:86px}
+
+#chatEnterBtn{position:absolute;right:8px;bottom:8px;min-height:34px;padding:4px 10px;border-radius:8px;background:rgba(0,60,90,.75);border:1.5px solid #00E5FF;color:#dff6ff;font-size:13px;font-weight:bold;cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:3}
+
+#chatEnterBtn:hover{background:rgba(0,110,150,.9)}
+
+#chatInputWrap{position:absolute;left:40px;right:8px;bottom:8px;display:flex;gap:6px;pointer-events:auto;z-index:4}
+
+#chatInputWrap[hidden]{display:none}
+
+#chatInput{flex:1;min-width:0;min-height:36px;box-sizing:border-box;padding:6px 10px;border-radius:8px;border:1.5px solid #ffd76a;background:rgba(5,10,22,.95);color:#fff;font-size:15px}
+
+#chatSendBtn{min-height:36px;padding:4px 14px;border-radius:8px;background:#8a6d1a;border:1.5px solid #ffd76a;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+
+#chatLines .log-player{color:#ffffff}
+
+#chatLines .log-gm{color:#ffd76a;font-weight:bold;text-shadow:0 0 8px rgba(255,215,106,.9)}
+
+#dv button.gmOn{background:#8a6d1a;border-color:#ffd76a;color:#fff}
+@media(max-height:700px){#itemBar{bottom:285px;gap:5px}#itemBar button{width:46px;height:46px;font-size:10px}}
+
+/* 6-4：GM 面板限高捲動，與下移藥水欄（bottom:285px，總高240px）零重疊 */
+#dv{max-height:calc(100vh - 541px);overflow-y:auto}
+
+
+/* 6-9 精靈頭像縮圖 */
+#avatarFace{display:block;width:100%;height:100%;overflow:hidden;border-radius:8px;line-height:56px}
+
+.hudAvatarThumb{width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:50%;display:block}
+
+.charAvatarThumb{width:56px;height:56px;object-fit:cover;object-position:center 18%;border-radius:12px;float:left;margin:0 10px 6px 0;background:rgba(255,255,255,.08)}
+
+  /* 頻道框置於搖桿與輪盤之間、bottom:54px、高64px、字體11px，不被工具列卡住 */
+  #chatLog{left:100px!important;right:210px!important;bottom:54px!important;transform:none!important;width:auto!important;height:64px!important;padding:5px 44px 5px 32px!important}
+
+  #chatLog.collapsed{height:34px!important}
+
+  #chatLog .chatTitle{display:none!important}
+
+  #chatLines{font-size:11px!important;line-height:1.35!important}
+
+  #chatGear{left:4px!important;bottom:5px!important;width:24px!important;height:24px!important;font-size:12px!important}
+
+  #chatEnterBtn{right:5px!important;bottom:6px!important;width:36px!important;min-height:32px!important;padding:2px 0!important;font-size:0!important;white-space:nowrap!important;overflow:hidden!important}
+
+  #chatEnterBtn::after{content:'↵';font-size:16px;font-weight:bold}
+
+  #chatInputWrap{left:32px!important;right:5px!important;bottom:5px!important}
+
+  /* 小地圖縮小上移至右上角頂端，不擋城鎮 NPC */
+  #miniMap{top:12px!important;right:12px!important;width:86px!important;height:86px!important}
+
+  /* 藥水欄 36x36 間距4，夾於小地圖與抬高後 E 互動之間 */
+  #itemBar{flex-direction:column!important;right:12px!important;bottom:295px!important;gap:4px!important}
+
+  #itemBar button{width:36px!important;height:36px!important;font-size:9px!important;line-height:1.15!important}
+
+  #itemBar button .cnt{font-size:11px!important}
+
+  /* 左上狀態與任務欄微縮，與小地圖保持間距 */
+  #hudTL{max-width:58vw!important;font-size:11px!important}
+
+  #questPanel{max-width:min(58vw,calc(100vw - 196px))!important;font-size:11px!important}
+
+  #chatLog{right:172px!important}
+
+  #miniMap{width:85px!important;height:85px!important;top:52px!important;right:76px!important}
+
+  #itemBar{flex-direction:row!important;right:275px!important;bottom:14px!important;gap:4px!important}
+
+  #itemBar button{width:38px!important;height:38px!important;font-size:9px!important;line-height:1.15!important}
+
+  #itemBar button .cnt{font-size:11px!important}
+
+  #chatLog{left:96px!important;right:447px!important;bottom:10px!important;transform:none!important;width:auto!important;height:54px!important;padding:5px 44px 5px 32px!important}
+
+  #chatLog.collapsed{height:34px!important}
+
+  #chatLog .chatTitle{display:none!important}
+
+  #chatLines{font-size:11px!important;line-height:1.35!important}
+
+  #chatGear{left:4px!important;bottom:5px!important;width:24px!important;height:24px!important;font-size:12px!important}
+
+  #chatEnterBtn{right:5px!important;bottom:6px!important;width:36px!important;min-height:32px!important;padding:2px 0!important;font-size:0!important;white-space:nowrap!important;overflow:hidden!important}
+
+  #chatEnterBtn::after{content:'↵';font-size:16px;font-weight:bold}
+
+  #chatInputWrap{left:32px!important;right:5px!important;bottom:5px!important}
+
+  #questPanel{max-width:min(60vw,calc(100vw - 196px))!important}
+
+  #chatLog{left:12px!important;right:275px!important;bottom:98px!important}
+
+.npcHeadAvatar{flex:0 0 auto;width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #00E5FF;box-shadow:0 0 12px rgba(0,229,255,.75);background:rgba(255,255,255,.08)}
+
+
+/* 8-3（Build 6-3）編隊卡片左側圓角頭像框＋幾何首字 fallback（絕不留白） */
+.charAvatarFrame{position:relative;float:left;width:56px;height:56px;margin:0 10px 6px 0;border-radius:12px;overflow:hidden;border:1.5px solid rgba(0,229,255,.55);background:#16233f;flex:0 0 auto}
+ /* 8-6 不透明底，fallback 不透出 */
+.charAvatarFrame .charAvatarThumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:12px;float:none;margin:0;display:block}
+
+.charAvatarFallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}

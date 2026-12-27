@@ -1,0 +1,22 @@
+# DV 10-2 DV-1351~1370（補完後：鍛造雙人六槽 UI 已接進畫面）
+證據：forge_check_10_2.mjs 功能檢核 24/24、dv_rerun_10_2.mjs 腳本閘門 28/28、node --check 33/33、rand50 50/50（seed=20261227）、DV report_1227_2056 批次 1320 份；畫面 probe 見回報（真機手勢仍 P1）。
+- DV-1351 雙人切換：PASS（openForge data-forge-who 隊長/搭檔、無搭檔 disabled；功能檢核搭檔槽寫入）
+- DV-1352 六槽顯示：PASS（FORGE_SLOTS 六槽選擇器、空槽（無裝備））
+- DV-1353 槽位面板更新：PASS（點槽/強化後 openForge 即時重繪、_forgeMsg）
+- DV-1354 Switch不錯位：PASS（腳本/靜態；搭檔 equip 取 charStates[partnerId]）
+- DV-1355 拆解不誤拆：PASS（dismantleSafe 隊長+搭檔全槽含 ACCESSORY，檢核 3 項）
+- DV-1356 四色徽章：PASS（rarityOfItem+RARITY_TIERS 邊框/徽章色）
+- DV-1357 強化上限：PASS（武器 weaponMaxUpgradeLv +10/+15 不被白5蓋、胸甲白+5，檢核 5 項）
+- DV-1358 缺料提示：PASS（缺Col/缺料明確提示、按鈕 disabled、不扣資源，檢核 3 項）
+- DV-1359 手機面板：PASS（fixes.css 直向兩欄/橫向三欄/max-height 內捲；真機 P1）
+- DV-1360 +0成功率：PASS（tier 100%，rand .999 仍成功）
+- DV-1361 失敗降級：PASS（4->3）
+- DV-1362 保護石防降：PASS（防降+消耗1；高階不降級時不消耗）
+- DV-1363 無石鎖定：PASS（勾選 disabled；函式拒絕不扣）
+- DV-1364 存讀一致：PASS（upgrades[itemId] 統一存法、save 沿用）
+- DV-1365 低層掉率：PASS（floorRarityWeights 白多）
+- DV-1366 高層掉率：PASS（高層金多）
+- DV-1367 舊存檔遷移：PASS（三槽補六槽、武器等級保留、槽名鍵清除）
+- DV-1368 無製作入口：PASS（未新增製作/DV 按鈕）
+- DV-1369 10-1-1五項回歸：PASS（腳本標記：LINK光束/VN金三角/itemBar/chatLog/返回LINK；probe 見回報）
+- DV-1370 版號ARCH：PASS（版號維持 10-2、ARCHITECTURE 已更新）
