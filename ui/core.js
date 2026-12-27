@@ -1,4 +1,4 @@
-// 10-2
+// 10-2-2
 // ui.js — 介面系統（Build 3-8）：LINK START、茅場晶彥開場白＋導覽、故事型多步驟主線追蹤（當前步驟顯示）、聊天頻道輸入/GM 密技、頭像選單、編隊卡片、商店鐵匠、頻道 Switch Box、DV 面板（預設隱藏）。
 import { BOSS_CONFIG, BOSS_DROPS, SIGNATURE_GEAR, CAPE_COLORS, CHARACTER_ROSTER, CHAT_CONFIG, CONFIG, FLOOR_CONFIG, FLOOR_THEMES, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, INITIAL_QUEST_GUIDE, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, EQUIP_FLOOR, MAIN_QUESTS, ITEM_CONFIG, LOOT_TABLES, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, SHOP_CONFIG, UPGRADE_CONFIG, STORY_LOG_CONFIG, STORY_SCRIPTS, CHARACTER_STORIES, SIDE_QUESTS, VERSION_INFO, MEDAL_CONFIG, CHARACTER_STORY_LINES, FLOOR_STORY_THEMES, WEAPON_TYPES, WEAPON_TYPE_OF, ASSET_CONFIG, EQUIP_SLOTS as FORGE_SLOTS, EQUIP_SLOT_NAMES, RARITY_TIERS, rarityOfItem } from '../data/index.js';
 import { S, SoundSynth, SpriteAssets, charSpriteConfig, canvas, clamp, fogActive, clearAllSaves, dist, hasLOS, hpColor, joyVec, keys, load, mouse, peekSave, save, unlockAudio, worldToScreen } from '../engine/core.js';
@@ -40,12 +40,12 @@ export function rarityOf(id){const it=ITEM_CONFIG[id];if(!it)return'white';if(it
 // ===== 6-10（Build 3-9）背包/商店 SVG 向量圖示與稀有度光框四級 =====
 // 稀有度依既有 price/slot 推導（物品無 rarity 欄位）：傳說>=9000、稀有>=1800、精良>=200、普通其餘（訓練劍/布衣等低價裝備為普通）
 export function rarityTierOf(id){const it=ITEM_CONFIG[id];if(!it)return'common';
- if(it.price>=9000)return'legend';if(it.price>=1800)return'rare';
+ if(/妖刀|YOKAI|RAIKO/.test(id+(it.name||''))||it.price>=9000)return'legend';if(it.price>=1800)return'rare';
  if(it.price>=200)return'fine';return'common';}
 export const RARITY_TIER_NAME={common:'普通',fine:'精良',rare:'稀有',legend:'傳說'};
 export function itemIconKind(id){const it=ITEM_CONFIG[id]||{};
  if(WEAPON_TYPE_OF[id])return WEAPON_TYPE_OF[id].toLowerCase();
- if(it.slot==='ARMOR')return'armor';if(it.slot==='ACCESSORY')return'accessory';
+ if(['ARMOR','OFFHAND','HELM','GLOVES','BOOTS'].includes(it.slot))return'armor';if(it.slot==='ACCESSORY')return'accessory';
  if(/^POTION/.test(id))return'potion';if(/CRYSTAL/.test(id))return'crystal';
  if(/^ORE_/.test(id))return'ore';if(id==='RAGOUT_RABBIT_MEAT')return'meat';
  if(id==='PROTECT_STONE')return'crystal';return'material';}
@@ -99,9 +99,9 @@ export function updatePatch6UI(){const p=clamp(S.player.hp/maxHp(),0,1);const fi
  if(S.banner&&S.bannerT>0&&S.banner!==S._lastBannerLogged){S._lastBannerLogged=S.banner;logMsg(/雜燴兔|警告|狂暴/.test(S.banner)?'monster':'system',S.banner);}if(S.bannerT<=0)S._lastBannerLogged='';
  for(const _n of NPC_CONFIG.TOWN_NPCS)npcLines[_n.kind]=_n.name+'：'+_n.greeting;npcLines.storyRapier='受困的閃光細劍使：救命……先清光周圍的怪物！';npcLines.questSilica='馴獸使少女：小龍受傷了，幫幫我……';npcLines.storyAxe='孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！';npcLines.storyElf='黑精靈騎士：水都的運河由我守護，攻略者。';npcLines.questBlack='黑衣劍士：跟緊我的劍。';npcLines.questElf9='黑精靈騎士：精靈戰爭的終點就在前方。';
  for(const pr of S.map.props){if(npcLines[pr.kind]&&dist(S.player,pr)<2.4&&hasLOS(S.player,pr)){const now=Date.now();if(!S._npcLogAt[pr.kind]||now-S._npcLogAt[pr.kind]>20000){S._npcLogAt[pr.kind]=now;logMsg('npc',npcLines[pr.kind]);}break;}}}
-export function showPanel(html){S.paused=true;const o=document.getElementById('overlay');o.style.display='flex';
+export function showPanel(html){S._panelSeq=(S._panelSeq||0)+1;S.paused=true;const o=document.getElementById('overlay');o.style.display='flex';
  const _pn=document.getElementById('panel');_pn.innerHTML=html;_pn.classList.toggle('storyCenter',html.includes('storyModal'));}
-export function closePanel(){VN_STATE.advanceFn=null;if(S.player.dead)return;S.paused=false;document.getElementById('overlay').style.display='none';}
+export function closePanel(){VN_STATE.advanceFn=null;if(S.player.dead&&S._deathPanelShown)return;S.paused=false;document.getElementById('overlay').style.display='none';}
 export const _shopSel={};
 export function shopDetailHtml(cfg,id){const it=ITEM_CONFIG[id];if(!it)return '';
  const e=cfg.itemsForSale.find(x=>x.itemId===id),locked=e&&S.player.unlocked<e.unlockFloor;
@@ -157,8 +157,8 @@ export function requestFloor(f,dest,opts){dest=dest==='TOWN'?'TOWN':'FIELD';
  enterScene(dest,f,dest==='TOWN'?{spawn:'plaza'}:null);return true;}
 export function confirmMeat(){if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){S.bannerColor=null;S.banner='沒有S級雜燴兔肉';S.bannerT=2;return;}showPanel('<h2>S級雜燴兔肉</h2><p>確定要直接食用（永久 HP+50）嗎？若想換取 2000 Col 請前往城鎮商店出售區出售</p><button id="eatMeat">確定食用</button><button id="cancelMeat">取消</button>');document.getElementById('eatMeat').onclick=()=>{if((S.player.bag.RAGOUT_RABBIT_MEAT||0)<=0){closePanel();return;}addItem('RAGOUT_RABBIT_MEAT',-1);S.player.permHp=Math.min(5000,(S.player.permHp||0)+50);S.player.hp=Math.min(maxHp(),S.player.hp+50);S.bannerColor=null;S.banner='食用S級雜燴兔肉：最大HP永久+50';S.bannerT=3;save(true);closePanel();};document.getElementById('cancelMeat').onclick=closePanel;}
 // ===== 8-2（Build 6-2）背包／雙人裝備拆分 =====
-export const EQUIP_SLOTS=['WEAPON','ARMOR','ACCESSORY'];
-export const EQUIP_SLOT_NAME={WEAPON:'武器',ARMOR:'防具',ACCESSORY:'飾品'};
+export const EQUIP_SLOTS=['WEAPON','OFFHAND','HELM','ARMOR','GLOVES','BOOTS','ACCESSORY'];
+export const EQUIP_SLOT_NAME={WEAPON:'主武器',OFFHAND:'副手/盾牌',HELM:'頭盔',ARMOR:'胸甲',GLOVES:'護手/手套',BOOTS:'靴子/護腿',ACCESSORY:'飾品'};
 export function equipCharId(who){return who==='partner'?S.player.partnerId:S.player.leaderId;}
 export function equipCompareText(id,who){const charId=equipCharId(who);const label=who==='partner'?'搭檔':'隊長';
  if(!charId)return label+'：（無搭檔）';
@@ -252,7 +252,7 @@ export function openStats(){const st=S.player.stats,cs=getComputedStats();
 export function upgradeTier(nextLv){return UPGRADE_CONFIG.tiers.find(x=>nextLv>=x.minLv&&nextLv<=x.maxLv)||UPGRADE_CONFIG.tiers[UPGRADE_CONFIG.tiers.length-1];}
 export function openForge(tab,sel){tab=tab||'upgrade';
  if(tab==='salvage'){let h2=npcHeadHtml('forge')+'<h2>'+SHOP_CONFIG.BLACKSMITH.npc+' — '+SHOP_CONFIG.BLACKSMITH.name+'（持有 '+S.player.col+' Col）</h2><button data-tab="upgrade">裝備強化</button><button data-tab="salvage">裝備拆解</button><h3>拆解多餘裝備（1層→野豬獠牙x2／2層→精鋼礦x2／3層→秘銀結晶x2）</h3>';let any=false;for(const id in S.player.bag){const it=ITEM_CONFIG[id];if(it&&it.slot&&!it.undroppable&&S.player.bag[id]>0){any=true;const fl=EQUIP_FLOOR[id]||1,y=SHOP_CONFIG.BLACKSMITH.salvageYield['FLOOR_'+fl+'_EQUIP'];h2+='<button data-salvage="'+id+'">'+itemIconHtml(id)+'拆解 '+it.name+' x'+S.player.bag[id]+' → '+ITEM_CONFIG[y.matId].name+' x'+y.count+'</button>';}}if(!any)h2+='<p>背包沒有可拆解的裝備（已裝備的不在此列）</p>';h2+='<button data-close="1">離開</button>';showPanel(h2);bindShopButtons(()=>openForge('salvage'));return;}
- // 10-2 補完：雙人六槽強化 UI（隊長/搭檔切換＋六槽選擇器＋顏色徽章＋詳情）
+ // 10-2-2 補完：雙人六槽強化 UI（隊長/搭檔切換＋六槽選擇器＋顏色徽章＋詳情）
  ensureCharStates();
  let who=(sel&&sel.who)||window._forgeWho||'leader';
  if(who==='partner'&&!S.player.partnerId)who='leader';
