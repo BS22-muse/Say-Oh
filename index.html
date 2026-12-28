@@ -1,7 +1,7 @@
-<!-- 10-3-8R：基於 10-3-7 最小增量回正（排除 10-3-8～10-3-10 地圖擴容/裁剪/AI 節流/座標遷移）：左上頭像卡 HP 條內縮不穿框＋點擊上收僅留血條（手機直立預設上收、頭像鈕開選單不觸發收合、不遮左側「<」任務鈕）；小地圖可接「!」/可回報「★」任務 NPC 黃光閃爍；CRC32/#itemBar 直排/R-T 與 HUD 零交集/10-3-5 數值常數不變。承接 10-3-7：手機介面收斂與雙平台定位（任務欄雙平台預設收合左側「<」箭頭鈕、點擊展開追蹤卡不遮角色卡/小地圖；對話窗預設收合單一💬圖示鈕於左下安全區、點擊展開頻道面板、未讀紅點、Enter 自動展開、城鎮放大右側全高保留；小地圖雙平台固定右上角安全區與版號徽章上下錯開、#itemBar 直排不切邊；手機直立搖桿/戰鬥輪盤抬高留底部安全區、左下專攻統計懸浮鈕移除改入系統選單、右下按鈕群靠緊 R/T 零交集；402×874 折疊/展開雙態 rect 零交集與無水平溢位驗收見統計面板）；承接 10-3-6：CRC32 存檔校驗（canonical 序列化+固定 salt、僅 player payload、8 碼十六進位 crc/ck、竄改拒收還原、舊信封/裸 player 相容並標示無 CRC）＋手機 402×874 UI 互蓋/置中排查與 z-index 分層鎖定（畫布<HUD<抽屜<Modal<Toast、toast pointer-events:none、面板 box-sizing 邊界、verBadge 降 HUD 層）；承接 10-3-5：守穩補丁與驗收（10-3-2 存檔守穩:五欄位持久化/淨化+Lv999 clamp+JSON匯出匯入；10-3-3 委託防呆:集合判定+SMILING|REMNANT保留+NPC錯開避讓/駐守；10-3-4 跨端版面:雙分頁衝突保護+#095當地時區+itemBar雙端直排/R-T零交集鎖定；10-3-5 驗收:雙端DV30/30+rand50 50/50+亂序專攻100/100+30人回歸見統計面板）；承接 10-3-1：成就專攻真跑全破（100/100+冒險全破）修復成就阻斷（#030寶箱20/#096 /seed指令/#087存讀往返/成就入存檔/巡邏委託補微笑棺木/讀檔等級clamp999/charStates初始化/支線NPC座標錯開/劇情NPC駐守）＋30人隨機真跑更新統計（全破21/30、成就全體60.5/全破組76.0）；選單五組重組（角色/物品/冒險與成就/系統/帳號）／城鎮點對話框放大右側全高／齒輪選3/6/9行（來源 階段十-3-1/DE/output_1227_0349）；承接 10-3：奇蹟20%單場1次／itemBar橫排裸規則已刪／成就100／F10首領最大單擊逐層追蹤修正／秘銀任務獎勵命名差異化（來源 階段十-3/DE/output_1227_0217）；承接 10-2-6 結構派：奇蹟25%→20%單場1次／首領保底降階／任務去重／拆解回收／額外3件F11-20分段／金幣斜率壓低／手機劇情黨F2支援（來源 階段十-2-6/DE/output_1227_0143）；四core根目錄：data_core.js／engine_core.js／gameplay_core.js／ui_core.js 與 index.html 同層（來源 階段十-2-4/DE/output_1227_0012）；Muse 空間為單檔 bundle，四 core 以同名區段併入，分類檔相對路徑：data/*→../data_core.js、data/story/*→../../data_core.js、engine|gameplay|ui/*→../*_core.js、main.js→./*_core.js、data_core.js→./data/story/*.js -->
+<!-- 10-4-3：受擊跳字＋三色傷害/回血區分（玩家被怪物命中在頭上 spawn 鮮紅 -HP 跳字，搭檔受擊/地刺/中毒聚合跳字補齊；玩家輸出普攻亮白、技能金黃、暴擊亮金 21px 加粗描邊併入數字，怪物傷害鮮紅 #ff2e1f 18px，回血翠綠 #2ee66b，藥水/全回復/畢娜/切換與奧義回血/持續回復聚合皆綠字；共用浮字上限全域 24、單體 6，低優先舊字先淘汰，同體錯位輪替，連擊/圍毆不爆量；城鎮/野外/迷宮/領主同一套 canvas 跳字；維持 42x42 野外、CRC32、#itemBar 直排、R/T 與 HUD 零交集、F1-F20 核心數值不變）。承接 10-4-2：城鎮全庫倫諾夫化（道具/武具/鍛造木攤位與右下灰屋全數移除，改彩色山牆橘瓦歐式屋＋石造熔爐橘瓦棚，townDecor 不再產生 stall/workshop/building/lakeHouse，全部不可穿越）／河道動線（新增東木橋 x23.8 與主石橋、西木橋三橋串聯，河與建築不可穿越、橋面可通行）／NPC 分區（劇情/支線/羈絆 NPC 移至西側廣場、阿爾戈移至中東南岸，右下僅留傳送門、轉移門管理員與出城光柱，標籤不重疊）／疾跑 Shift 與閃避 F 同步技能列可用亮黃、冷卻灰色遮罩＋秒數／桌機 GM 面板移至小地圖左側並排、手機移至小地圖下方，雙端與小地圖零交集不溢位；維持 42x42 野外、CRC32、#itemBar 直排、R/T 零交集與 F1-F20 數值不變。承接 10-4-1：雙端遮擋半透明（野外巨石/巨樹/遺跡/壞馬車/篝火與城鎮建築/庫倫諾夫屋/攤位/路燈/拱門，玩家位於物件後方且螢幕重疊時平滑切至 0.45 alpha、離開恢復，碰撞體積不變不可穿越）＋庫倫諾夫（Cesky Krumlov）河橋城鎮（蜿蜒河道不可穿越、主石橋＋西木橋串聯南北岸、河岸與上方一排彩色山牆橘瓦歐式屋 11 棟、橋頭拱門，NPC 互動空間與自動尋路經橋保留、小地圖河道藍帶＋任務黃光保留）；維持 42x42 野外、CRC32、#itemBar 直排、R/T 與 HUD 零交集、F1-F20 數值不變。承接 10-4：技能冷卻視覺強化（可用亮黃外框/發光、冷卻中灰色遮罩＋conic進度＋中央秒數，雙端同一套）；野外不可穿越物件（巨石x5/巨樹x5/遺跡x3/壞馬車x2/篝火x3共18，walkable＋moveEntity推擠統一碰撞，玩家/怪物/搭檔皆不可穿越，怪物被擋側移繞行、巡邏目標避障）；迷宮入口每次生成隨機合法位置（距出生>=24、避出生點/回城陣/石柱/地標/劇情NPC/阻擋物，F4只落橋面）＋放大華麗化（符文圈/雙柱符文/三角楣水晶/光柱/雙紫火盆/浮游粒子）＋BFS連通驗證不卡死，小地圖紫光脈衝圈/路標方向/距離提示同步；怪物改以篝火/遺跡/壞馬車8據點群聚刷新（8x3=24，總數與組成不變，home=據點周邊、仇恨/leash脫戰緩衝不變）；維持42x42、#itemBar直排、R/T與HUD零交集、CRC32、F1-F20核心數值不變。承接 10-3-8R：基於 10-3-7 最小增量回正（排除 10-3-8～10-3-10 地圖擴容/裁剪/AI 節流/座標遷移）：左上頭像卡 HP 條內縮不穿框＋點擊上收僅留血條（手機直立預設上收、頭像鈕開選單不觸發收合、不遮左側「<」任務鈕）；小地圖可接「!」/可回報「★」任務 NPC 黃光閃爍；CRC32/#itemBar 直排/R-T 與 HUD 零交集/10-3-5 數值常數不變。承接 10-3-7：手機介面收斂與雙平台定位（任務欄雙平台預設收合左側「<」箭頭鈕、點擊展開追蹤卡不遮角色卡/小地圖；對話窗預設收合單一💬圖示鈕於左下安全區、點擊展開頻道面板、未讀紅點、Enter 自動展開、城鎮放大右側全高保留；小地圖雙平台固定右上角安全區與版號徽章上下錯開、#itemBar 直排不切邊；手機直立搖桿/戰鬥輪盤抬高留底部安全區、左下專攻統計懸浮鈕移除改入系統選單、右下按鈕群靠緊 R/T 零交集；402×874 折疊/展開雙態 rect 零交集與無水平溢位驗收見統計面板）；承接 10-3-6：CRC32 存檔校驗（canonical 序列化+固定 salt、僅 player payload、8 碼十六進位 crc/ck、竄改拒收還原、舊信封/裸 player 相容並標示無 CRC）＋手機 402×874 UI 互蓋/置中排查與 z-index 分層鎖定（畫布<HUD<抽屜<Modal<Toast、toast pointer-events:none、面板 box-sizing 邊界、verBadge 降 HUD 層）；承接 10-3-5：守穩補丁與驗收（10-3-2 存檔守穩:五欄位持久化/淨化+Lv999 clamp+JSON匯出匯入；10-3-3 委託防呆:集合判定+SMILING|REMNANT保留+NPC錯開避讓/駐守；10-3-4 跨端版面:雙分頁衝突保護+#095當地時區+itemBar雙端直排/R-T零交集鎖定；10-3-5 驗收:雙端DV30/30+rand50 50/50+亂序專攻100/100+30人回歸見統計面板）；承接 10-3-1：成就專攻真跑全破（100/100+冒險全破）修復成就阻斷（#030寶箱20/#096 /seed指令/#087存讀往返/成就入存檔/巡邏委託補微笑棺木/讀檔等級clamp999/charStates初始化/支線NPC座標錯開/劇情NPC駐守）＋30人隨機真跑更新統計（全破21/30、成就全體60.5/全破組76.0）；選單五組重組（角色/物品/冒險與成就/系統/帳號）／城鎮點對話框放大右側全高／齒輪選3/6/9行（來源 階段十-3-1/DE/output_1227_0349）；承接 10-3：奇蹟20%單場1次／itemBar橫排裸規則已刪／成就100／F10首領最大單擊逐層追蹤修正／秘銀任務獎勵命名差異化（來源 階段十-3/DE/output_1227_0217）；承接 10-2-6 結構派：奇蹟25%→20%單場1次／首領保底降階／任務去重／拆解回收／額外3件F11-20分段／金幣斜率壓低／手機劇情黨F2支援（來源 階段十-2-6/DE/output_1227_0143）；四core根目錄：data_core.js／engine_core.js／gameplay_core.js／ui_core.js 與 index.html 同層（來源 階段十-2-4/DE/output_1227_0012）；Muse 空間為單檔 bundle，四 core 以同名區段併入，分類檔相對路徑：data/*→../data_core.js、data/story/*→../../data_core.js、engine|gameplay|ui/*→../*_core.js、main.js→./*_core.js、data_core.js→./data/story/*.js -->
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>刀劍神域 10-3-8R</title>
+<title>刀劍神域 10-4-3</title>
 <link rel="preload" as="image" href="./assets/ui/bg_bs_company.webp">
 <link rel="preload" as="image" href="./assets/ui/bg_linkstart.webp">
 
@@ -1187,9 +1187,27 @@ img{-webkit-user-drag:none;user-drag:none}
 #hudTL.hudCollapsed #hpBarWrap{margin-top:0;width:min(220px,52vw)}
 #hudTL.hudCollapsed #hudFold{align-self:center}
 @media(prefers-reduced-motion:reduce){#hpFill{transition:none}}
+/* ===== 10-4 技能冷卻視覺（權威層，載入最後）=====
+   可用＝亮黃外框＋黃光暈（.cdReady104）；冷卻中＝灰色遮罩＋灰框
+   ＋中央冷卻秒數（.cdCooling104 / .cdSec104，conic 進度由
+   updateTouchCd 寫入）。雙端同一套，幾何不變、R/T 零交集不變。 */
+#combat button.cdReady104,#touch button.cdReady104{border:2.5px solid #ffe600!important;color:#fff7ae!important;box-shadow:0 0 18px 4px rgba(255,230,0,.9),inset 0 0 12px rgba(255,230,0,.55)!important;animation:cdReadyPulse104 1.1s ease-in-out infinite alternate}
+#combat button.cdCooling104,#touch button.cdCooling104{border:2px solid #6b7280!important;color:#9ca3af!important;box-shadow:none!important;filter:grayscale(.9) brightness(.72)}
+#combat button .cdSec104,#touch button .cdSec104{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:15px;font-weight:900;color:#f3f4f6;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:2}
+@keyframes cdReadyPulse104{from{box-shadow:0 0 12px 2px rgba(255,230,0,.75),inset 0 0 10px rgba(255,230,0,.45)}to{box-shadow:0 0 22px 6px rgba(255,230,0,1),inset 0 0 14px rgba(255,230,0,.7)}}
+@media(prefers-reduced-motion:reduce){#combat button.cdReady104,#touch button.cdReady104{animation:none}}
+/* ===== 10-4-2 GM 面板避讓（權威層，載入最後）=====
+   桌機：#dv 移至右上小地圖左側並排（小地圖 right:12/寬120，
+   面板 right:144 留 12px 間隙、top 與小地圖齊平），完全脫離
+   小地圖覆蓋區；手機直立：面板移至小地圖下方（小地圖底約
+   120px，面板 top:130）。雙端皆限高內捲、不溢位。 */
+#dv{top:calc(max(env(safe-area-inset-top,0px),6px) + 30px)!important;right:144px!important;left:auto!important;width:230px;max-width:min(230px,calc(100vw - 168px));box-sizing:border-box;max-height:calc(100dvh - 52px);overflow-y:auto;z-index:14}
+@media(max-width:900px){#dv{right:120px!important;max-width:min(230px,calc(100vw - 144px))}}
+@media(max-width:560px) and (orientation:portrait){#dv{top:calc(max(env(safe-area-inset-top,0px),6px) + 124px)!important;right:12px!important;width:min(230px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 150px)}}
+@media(max-height:520px) and (orientation:landscape){#dv{top:calc(max(env(safe-area-inset-top,0px),6px) + 28px)!important;right:96px!important;max-width:min(230px,calc(100vw - 120px));max-height:calc(100dvh - 44px)}}
 </style>
 </head><body>
-<div id="verBadge102">10-3-8R</div>
+<div id="verBadge102">10-4-3</div>
 <canvas id="game"></canvas>
 <div id="dv" style="display:none" aria-hidden="true"><b>DV 驗證面板（GM）</b> <button id="dvToggle">展開</button><div id="dvBody" style="display:none">
 <button data-dv="questdone">⏩一鍵完成當前主線任務</button><button data-dv="queststep">⏭一鍵推進當前主線步驟</button><button data-dv="gmfull">🏆一鍵假設全破關</button><button data-dv="godmode">🛡️無敵模式開關</button><button data-dv="killall">⚡秒殺全場怪物</button><br>
@@ -1210,7 +1228,7 @@ img{-webkit-user-drag:none;user-drag:none}
 <div class="menuGroup" data-group="adventure"><button class="menuParent" data-parent="adventure" aria-expanded="false">🧭 冒險與成就 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="storylog">📖 冒險手冊</button><button data-menu="achievements" id="menuAch">🏆 成就</button></div></div>
 <div class="menuGroup" data-group="system"><button class="menuParent" data-parent="system" aria-expanded="false">💾 系統 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="save">💾 儲存</button><button data-menu="load">📂 讀取</button><button data-menu="exportSave">⬇️ 匯出存檔備份 (JSON)</button><button data-menu="importSave">⬆️ 匯入存檔備份</button><input type="file" id="importSaveFile" accept=".json,application/json" hidden><button data-menu="sound" id="menuSound">🔊 音效：開啟</button><button data-menu="version">ℹ️ 版本資訊</button><button data-menu="r20stats">📊 專攻全破＋30人統計</button></div></div>
 <div class="menuGroup" data-group="account"><button class="menuParent" data-parent="account" aria-expanded="false">🔑 帳號 <span class="menuArrow">▸</span></button><div class="menuChildren" hidden><button data-menu="rename">✏️ 修改代號</button><button data-menu="logout">🔌 返回 LINK</button></div></div>
-<div id="menuVer">10-3-8R</div></div>
+<div id="menuVer">10-4-3</div></div>
 <div id="itemBar"><button data-item="potion"><span class="key">1</span><img class="barIcon" src="./assets/items/icon_potion_hp.webp" alt="" onerror="this.remove()">藥水<br><span class="cnt" id="cntPotion">x0</span></button><button data-item="antidote"><span class="key">2</span><img class="barIcon" src="./assets/items/icon_crystal_anti.webp" alt="" onerror="this.remove()">解毒<br><span class="cnt" id="cntAntidote">x0</span></button><button data-item="crystal"><span class="key">3</span><img class="barIcon" src="./assets/items/icon_crystal_tp.webp" alt="" onerror="this.remove()">水晶<br><span class="cnt" id="cntCrystal">x0</span></button><button data-item="meat"><span class="key">4</span><img class="barIcon" src="./assets/items/icon_rabbit_meat.webp" alt="" onerror="this.remove()">兔肉<br><span class="cnt" id="cntMeat">x0</span></button></div>
 <button id="chatFab" title="展開世界／系統頻道" aria-label="展開世界／系統頻道" aria-expanded="false" aria-controls="chatLog">💬<span id="chatFabDot"></span></button><div id="chatLog" class="glass collapsed chatHidden" data-rows="6"><button id="chatGear" title="頻道過濾設定" aria-label="頻道過濾設定">⚙️</button><div id="switchBox"><div class="sbTitle">頻道過濾設定</div><button class="sbRow" id="swExpand" aria-pressed="true"><span>視窗展開</span><span class="sw"></span></button><button class="sbRow" id="swNpc" aria-pressed="true"><span>NPC 頻道</span><span class="sw"></span></button><button class="sbRow" id="swMonster" aria-pressed="true"><span>怪物/領主頻道</span><span class="sw"></span></button><button class="sbRow" id="swSystem" aria-pressed="true"><span>系統/掉落頻道</span><span class="sw"></span></button><div class="sbTitle" style="margin-top:8px">顯示行數</div><div class="sbRows" role="group" aria-label="對話框顯示行數"><button class="sbRowBtn" data-rows="3" aria-pressed="false">3 行</button><button class="sbRowBtn" data-rows="6" aria-pressed="true">6 行</button><button class="sbRowBtn" data-rows="9" aria-pressed="false">9 行</button></div></div><div class="chatTitle">世界／系統頻道 <span id="chatDockHint"></span></div><button id="chatDockBtn" hidden title="放大對話框（城鎮）" aria-label="放大對話框">⤢</button><div id="chatLines"></div><button id="chatEnterBtn" title="開啟聊天輸入（Enter）" aria-label="開啟聊天輸入">↵ Enter</button><div id="chatInputWrap" hidden><input id="chatInput" maxlength="80" placeholder="輸入訊息，Enter 送出，Esc 取消" aria-label="聊天輸入"><button id="chatSendBtn">送出</button></div></div>
 <div id="combat"><button data-act="sprint">疾跑<br><small>Shift</small></button><button data-act="interact">E互動</button><button data-act="sonic">K劍技一</button><button data-act="skill2">R劍技二</button><button data-act="ult">T奧義</button><button data-act="switch">Q切換</button><button data-act="dodge">閃避<br><small>F</small></button><button data-act="atk">普攻<br><small>Space</small></button></div>
@@ -1683,7 +1701,7 @@ document.addEventListener('touchend',function(e){
     DEATH_KEY: "sao_stage2_death_v1",
     ASSETS: { player: "", slime: "" }
   };
-  var VERSION_INFO = { version: "10-3-8R", build: "10-3-8R", label: "10-3-8R", summary: "基於 10-3-7 最小增量回正（不含 10-3-8～10-3-10 的野外擴容/渲染裁剪/AI 節流/座標遷移）：左上頭像卡 HP 條內縮不穿框、裁切尖角，點擊卡片上收僅留血條、再點展開，手機直立（402×874）預設上收；頭像鈕仍開系統選單且不觸發收合，上收後不遮擋左側「<」任務鈕。小地圖可接「!」／可回報「★」任務 NPC 黃光閃爍＋字形標記，與一般點位區分，小地圖維持右上安全區、與版號徽章及距離提示零交集。CRC32 校驗、#itemBar 直排、R/T 零交集、HUD 零交集與 10-3-5 數值常數不變；手機城鎮→野外→迷宮打怪流暢度與雙端 DV、CRC32 三條測試結果見系統選單統計面板。承接 10-3-7：手機介面收斂與雙平台定位：任務欄雙平台預設收合為左側「<」箭頭鈕、點擊展開任務追蹤卡（展開卡片點擊自動尋路不變、導覽自動展開），不遮擋角色卡與小地圖；對話窗預設收合為單一💬圖示鈕（左下搖桿上方安全區、未讀紅點），點擊展開頻道面板，Enter 自動展開、齒輪 3/6/9 行與城鎮放大右側全高保留；小地圖雙平台固定貼齊右上角安全區、與版號徽章上下錯開不互蓋，#itemBar 維持直排不切邊；手機直立搖桿與戰鬥輪盤抬高留出底部安全區、左下「專攻全破＋30人統計」懸浮鈕移除改入系統選單、右下互動/技能/普攻群靠緊且 R/T 零交集。402×874 折疊/展開雙態 getBoundingClientRect 零交集、無水平溢位，雙端 DV 與 CRC32 往返全過（見系統選單統計面板）。承接 10-3-6 CRC32 存檔校驗與手機 UI 分層鎖定：匯出信封（kind sao-rpg-save）以 canonical 序列化（鍵排序）＋固定 salt 計算 32-bit CRC，8 碼十六進位寫入 crc 與 ck，僅涵蓋 player payload（exportedAt/savedAt/tabId 不入算）；匯入先驗 JSON 結構與 CRC32，竄改任一欄位未重算即拒絕、原檔不動、失敗還原快照；舊信封 {v:2,player,ck} 與裸 player 維持相容，匯入預覽標示「舊格式/無 CRC 校驗」；本機存檔信封同步寫入 crc、讀檔有 crc 必驗。手機 402×874 互蓋排查：z-index 分層畫布(0)<HUD(10-19)<抽屜選單(30)<面板 Modal(40)<確認(80)<Toast(90)，確認 toast 改 pointer-events:none 不擋底層、版本徽章降回 HUD 層不再壓面板/HUD、#panel 補 box-sizing 與 dvh 邊界（原 92vw+padding 溢出視窗）、置中僅保留故事/VN/確認 Modal 等刻意置中者並鎖邊界。承接 10-3-5 守穩補丁 10-3-2～10-3-4 與驗收 10-3-5：存檔守穩（achievements/titles/achStats/bossMaxHit/charStates 持久化與讀檔淨化、Lv999 clamp 全面一致含 LINK 顯示、系統選單新增 JSON 匯出/匯入備份，匯入先預覽確認、校驗碼不符拒絕、失敗還原原檔，可跨端搬移）；委託防呆（主線/支線/阿爾戈改集合判定，未知 ID 與舊格式不灌水，採集/巡邏以明確 ID 集合計數、巡邏保留 SMILING|REMNANT 並納入阿爾戈討伐樓層，NPC 座標固定錯開＋全域避讓、解鎖後駐守回歸）；跨端與版面（存檔信封新增 savedAt/tabId，雙分頁同存檔衝突時暫停自動儲存並提示、讀取同步或二次確認覆蓋，#095 深夜攻略改裝置當地時間 00:00–05:59 並記錄時區，#itemBar 雙端直排與 R/T 零交集幾何鎖定）。驗收：雙端 DV 30/30＋rand50 50/50、亂序支線專攻 100/100 可達、存讀往返與雙分頁衝突實測、30 人真引擎回歸全破 21/30（桌面 14/20、手機 7/10）、成就平均 47.6（全破組 62.4）。不新增 F21+、藥水階梯與三來源稀有度公式不變、奇蹟 20% HP／單場 1 次不變，存檔 key 與道具 ID 相容，舊存檔可直接讀。承接 10-3-1：成就專攻全破與 30 人統計更新：專攻玩家（/seed 20261228）成就 100/100、冒險全破（主線240章/支線10/羈絆7/故事線18/劇情25/紀念章20/阿爾戈20），修復成就阻斷（#030 寶箱目標改 20、#096 新增 /seed 指令、#087 存讀往返、成就資料入存檔、巡邏委託補微笑棺木、讀檔等級 clamp 99→999、charStates 初始化、支線 NPC 座標錯開、劇情 NPC 駐守）；30 人隨機真跑全破 21/30（桌面14/20、手機7/10）、成就全體平均 60.5/全破組 76.0。選單重組與對話框放大：頭像選單改五組——角色（素質配點／小隊編制）、物品（道具背包／雙人裝備）、冒險與成就（冒險手冊／成就）、系統（儲存／讀取／音效／版本資訊）、帳號（修改代號／返回 LINK）；回城鎮後點下方對話框（或右上 ⤢）放大貼齊右邊、上下全滿，點標題或 ✕ 縮回，離開城鎮自動縮回不擋戰鬥；齒輪設定新增顯示行數 3／6／9 行（預設 6 行，放大時全高顯示、縮回後套用行數）。玩法、數值、存檔 key 不變。承接 10-3：成就與收尾：奇蹟復活水晶由 25% 下修至 20% HP（單場上限 1 次不變）；刪除 #itemBar 無條件橫排裸規則，藥水列桌機/手機維持右側直排；導入完整 100 項成就系統（探索/狩獵/經濟/鍛造/協作/委託/裝備/生存/挑戰＋#100 成就非凡，獎勵以稱號/徽章/少量分材/重鑄胚子為主不發大量 Col）；F10 首領最大單擊改逐層最大值追蹤（只升不降、存檔保留，成就面板可查）；秘銀系列任務獎勵命名跨層差異化。存檔 key 與既有道具 ID 不變，舊存檔自動遷移新增 achievements/titles。承接 10-2-6：F6–F10 首領保底金裝降為同部位紫裝（招牌本體改機率掉落），任務獎勵與首領同 ID／同槽撞車去重，重複或低裝等金裝拆解回收傳說核心＋重鑄胚子；首領額外三件於 F11–F20 分段開放（F1–F10 不掉、F11–13 一類、F14–16 兩類、F17–20 三類）；F11–F20 怪物／首領／任務／出售金幣斜率壓低；F1–F2 單人領主支援，改善手機劇情黨卡 F2。藥水階梯與三來源稀有度表維持 10-2-5，存檔 key 與既有道具 ID 不變。", highlights: ["10-3-8R 最小增量回正：頭像卡 HP 內縮不穿框、點卡上收僅留血條（手機直立預設上收、頭像鈕開選單不收合）；小地圖任務 NPC「!」/「★」黃光閃爍；不含地圖擴容/裁剪/AI 節流，CRC32 與數值常數不變", "10-3-7 介面收斂：任務欄預設收合左側「<」鈕、對話窗預設收合💬鈕（未讀紅點），點擊展開；小地圖貼右上安全區與版號錯開、itemBar 直排不切邊；手機搖桿/輪盤抬高留安全區、統計改入系統選單、R/T 零交集", "10-3-6 CRC32 存檔校驗：匯出 crc/ck 8 碼十六進位（canonical＋salt、僅 player）、匯入竄改拒收還原、舊格式預覽標示無 CRC；手機 UI z-index 分層鎖定、toast 不擋操作、面板不溢出", "10-3-5 驗收：雙端 DV 30/30＋rand50 50/50；30 人真引擎回歸全破 21/30（桌面 14/20、手機 7/10），成就平均 47.6/全破組 62.4；亂序支線專攻 100/100 可達（詳見系統選單統計面板）", "10-3-2 存檔守穩：系統選單「⬇️ 匯出存檔備份／⬆️ 匯入存檔備份」JSON 跨端搬移（匯入預覽確認、ck 校驗、失敗還原）；achievements/titles/achStats/bossMaxHit/charStates 讀檔淨化；Lv999 clamp（升級/存檔/LINK 顯示/讀檔一致）", "10-3-3 委託防呆：支線狀態集合判定（未知 ID、舊 done/accepted 格式、亂序完成不灌水）；採集 7 條/巡邏（微笑棺木殘黨＋雜燴兔祭＋阿爾戈樓層）明確集合計數；NPC 座標錯開＋避讓、駐守 NPC 解鎖後不消失", "10-3-4 跨端衝突保護：其他分頁寫入較新存檔時本分頁暫停自動儲存並提示，選單讀取同步或儲存二次確認覆蓋，不再靜默互蓋；#095 以裝置當地時間 00:00–05:59 判定並記錄時區；#itemBar 雙端直排、R/T 零交集鎖定", "10-3-1 成就專攻全破：100/100＋冒險全破，修復 #030/#087/#096 等成就阻斷與讀檔砍等級 bug（詳見系統選單統計面板）","10-3-1 30人真跑：全破21/30、成就全體60.5/全破組76.0、#100 0/30（專攻已證明可全破）","10-3-1 選單重組：角色（素質配點／小隊編制）・物品（道具背包／雙人裝備）・冒險與成就（冒險手冊／成就）・系統（儲存／讀取／音效／版本資訊）・帳號（修改代號／返回 LINK）","10-3-1 對話框：城鎮點下方對話框放大到右邊上下全滿，點標題／✕ 縮回、離城自動縮回；齒輪可選顯示 3／6／9 行（預設 6）","10-3 成就系統：100 項成就（#001–#100）上線，選單「冒險與成就 → 🏆 成就」查看進度/稱號/獎勵；#100 成就非凡需解鎖前 99 項，防遞迴檢查不含自身","奇蹟復活水晶：20% HP 自動復活，單場戰鬥上限 1 次（領主房整場／野外迷宮仇恨戰鬥結束後重置）；一般水晶滿血與高級水晶事後復活不變", "首領保底降階：F6–F10 首通保底不再直給金裝，招牌／S裝／最後一擊裝改同部位紫裝，招牌本體保留原機率；額外三件（S裝／稀有度裝／最後一擊裝）F1–F10 不掉落、F11–13 只開放 S裝、F14–16 開放 S裝＋稀有度裝、F17–20 三類全開（未開放類別不擲機率）", "任務去重＋拆解回收：主線／支線獎勵避開同層首領同 ID 與同槽紫裝，F9 聖潔細劍只由領主擊殺給予；已持有裝備獎勵自動轉拆解素材，重複／低裝等金裝拆解得傳說核心＋重鑄胚子（胚子可代保護石防降級）", "後期金幣斜率：F11–F20 怪物 Col ×0.62→0.40、首領 ×0.52→0.34、任務 ×0.55→0.38、出售 ×0.60→0.42（F1–F10 不變）", "手機劇情黨 F2 支援：F1–F2 未組隊時領主傷害 ×0.72，F2 領主 HP ×0.85；藥水固定回血新階梯：初級 +200（100 Col，F1）／中級 +1200（3,000 Col，F6）／高級 +2500（5,000 Col，F11）／頂級 +4000（10,000 Col，F16），移除舊 800／8000 回復，快捷欄自動選階不變", "裝備稀有度三來源分表：野外 F1 白70/藍22/紫6/金2 → F20 白25/藍27/紫28/金20 線性插值；迷宮白-6%、藍紫金各+2%；首領白-12%、各+4%（clamp 後正規化 100%）", "新增樓層裝備掉落池（F1–F20 × 白藍紫金 × 7 部位）：野外 10%／迷宮 15%／菁英 40% 掉裝、首領保底加擲 1 件稀有度裝備；稀有度改由裝備欄位判定，F8–F20 紫裝不再歸零", "F15／F18 首領招牌掉落由材料改為裝備（水晶之心／管理員徽章），F11–F20 首領 S 裝改紫裝不再與招牌重複；任務獎勵撞車金裝（湖心珍珠／反陷阱偵測鏡／反劇毒聖徽／靈魂之花胸針／守護護符／解放者紋章）改送對應樓層紫裝", "R 水平四方斬／T 勇氣連斬技能鈕 2×1px 重疊修復（T 鈕左移上移），桌面與手機框框交集歸零"], changelog: [{"build": "10-3-8R", "note": "基於10-3-7最小增量回正，排除10-3-8~10-3-10地圖擴容/裁剪/AI節流/座標遷移：#hudTL.hudCollapsed點卡上收僅留血條(手機直立max-width560 portrait預設上收、頭像鈕pointerdown開選單不觸發收合、導覽頭像步驟自動展開)、#hpBarWrap max-width:100%+overflow:hidden內縮不穿框尖角裁切保留；drawMiniMap對questMark !/★任務NPC黃光閃爍圈+字形(鍛造圈保留)、小地圖右上安全區與版號/距離提示零交集；CRC32/#itemBar直排/R-T零交集/HUD零交集/10-3-5數值常數不變，雙端DV與CRC32三條及手機城鎮→野外→迷宮幀時見統計面板"}, {"build": "10-3-7", "note": "手機介面收斂與雙平台定位：#questToggle 左緣「<」預設收合/點擊展開任務卡（卡片自動尋路、導覽自動展開不變）；#chatFab 💬預設收合/點擊展開頻道（未讀紅點、Enter 自動展開、齒輪行數與城鎮 dockedRight 保留、swExpand 同步）；#miniMap 雙平台右上安全區（版號徽章上方錯開）、#itemBar 直排 right:12 不切邊；手機直立 joy bottom54+安全區、combat 整體上抬 bottom46+安全區靠緊、R/T 幾何不變交集0；#r20btn 左下懸浮移除改系統選單「專攻全破＋30人統計」；402x874 折疊/展開雙態 rect 零交集+無水平溢位、雙端 DV 與 CRC32 往返見統計面板；不新增F21+、藥水/稀有度/奇蹟/CRC32 不變、存檔key相容"}, {"build": "10-3-6", "note": "CRC32 存檔校驗：canonicalSaveString(遞迴鍵排序)+固定salt、CRC32 IEEE 8碼十六進位寫入匯出信封crc/ck(僅player payload，exportedAt/savedAt/tabId不入算)、匯入先驗結構與CRC、竄改拒收且原檔不動/失敗還原、舊信封{v:2,player,ck數字}與裸player相容並於預覽標示舊格式/無CRC校驗、本機信封同步crc讀檔必驗；手機402x874互蓋排查與z-index分層(畫布0<HUD10-19<抽屜30<Modal40<確認80<Toast90)、confirmToast pointer-events:none、verBadge降HUD層、#panel/storyCenter/vnStage box-sizing+dvh邊界、locWatermark/guideBox寬度鎖定、itemBar直排與R/T零交集不變；不新增F21+、藥水/稀有度/奇蹟不變、存檔key相容"}, {"build": "10-3-5", "note": "驗收：雙端(1280x800/402x874)DV30/30、rand50 50/50(隨機支線狀態/樓層/存讀匯入往返不變量)、亂序支線專攻(支線真流程亂序10/10+分段統計達標)成就100/100可達、存讀往返五欄位保留、雙分頁衝突實測(storage事件+寫入前比對)、#095三時區(Asia/Taipei/America/New_York/UTC)同一時刻判定、30人真引擎回歸(10個性x2桌面+1手機，種子2026122900+序號x7919)全破21/30、成就平均47.6/全破組62.4、F8-F20紫裝與F10 bossMaxHit連續性見統計面板、速通B單案排查見統計面板；玩法數值存檔key不變"}, {"build": "10-3-4", "note": "跨端與版面：存檔信封新增savedAt/tabId(ck仍只算player、舊版相容)，寫入前比對雙槽+storage事件，衝突暫停自動儲存並提示、選單讀取同步/儲存二次確認覆蓋；#095深夜攻略改裝置當地時間00:00-05:59、記錄nightClearTz/Hour、achNightClearAt可測邊界；#itemBar雙端直排權威鎖定(矮橫屏橫排唯一例外)、R(skill2)/T(ult)幾何鎖定交集恆0"}, {"build": "10-3-3", "note": "委託防呆：questSets1033集合判定(主線樓層1-20/已知支線ID/阿爾戈樓層，狀態正規化available/active/ready/done、舊done/accepted相容，未知ID不計)，採集集合7條、巡邏集合保留SMILING|REMNANT(SIDE_SMILING_REMNANT)+雜燴兔祭+阿爾戈討伐樓層，不再以支線完成總數灌水；ensureSideState/讀檔正規化；同層支線NPC固定錯開座標+城鎮prop全域避讓(間距>=1.15)，駐守NPC(F4黑精靈/F8西莉卡/F17聖騎士)解鎖後不消失回歸"}, {"build": "10-3-2", "note": "存檔守穩：buildSaveData統一持久化achievements/titles/achStats/bossMaxHit/charStates(syncCharState後寫入)，讀檔淨化(成就progress夾目標、achStats型別/樓層集合、bossMaxHit只留1-20、charStates只留名冊+槽位驗證+已解鎖補齊、裝備7槽驗證)；Lv999 clamp(gainExp上限/存檔/peekSave LINK顯示/讀檔)；JSON匯出/匯入備份(kind sao-rpg-save、ck校驗、舊信封與裸player相容、匯入預覽確認、失敗還原原存檔)；存檔key與道具ID不變"}, { build: "10-3-1", note: "選單五組重組（角色:素質配點/小隊編制；物品:道具背包/雙人裝備；冒險與成就:冒險手冊/成就；系統:儲存/讀取/音效/版本資訊；帳號:修改代號/返回LINK，data-menu/data-parent綁定不變、存檔鎖定邏輯不變）；對話框城鎮點擊放大右側全高（dockedRight 100dvh、點標題/✕縮回、離開城鎮自動縮回、拖曳捲動不誤觸）；齒輪新增顯示行數3/6/9（預設6、data-rows高度計算、放大時全高）；成就專攻真跑全破100/100+冒險全破，修復成就阻斷（#030寶箱25→20、#096 /seed指令、#087存讀往返、achievements/titles/achStats/bossMaxHit入存檔、巡邏regex補SMILING|REMNANT、讀檔level clamp99→999、unlockChar初始化charStates、同層支線NPC座標錯開、劇情NPC解鎖後駐守）；30人隨機真跑（20桌面10手機）全破21/30、成就60.5/76.0，統計面板更新；存檔key不變" }, { build: "10-3", note: "奇蹟25%→20%HP（單場1次/重置規則不變）；刪 hud/fixes 兩處 #itemBar 無條件 row 裸規則，權威樣式單一控制直排（矮橫屏 media 內橫排保留）；成就100註冊表+事件鉤子（enterScene/killMonster/sellItem/forgeUpgradeSlot/salvageEquip/trySwitch/usePotion/任務結算/存檔遷移）+achievements/titles 存檔遷移，獎勵防通膨不發大量Col；F10首領最大單擊逐層追蹤修正（damagePlayer 記錄、只升不降）；秘銀盔/手套/靴任務獎勵跨層命名差異化；rand50/金三角/touchGuards924/viewport鎖縮放保留；雙端30DV/rand50與30人真引擎補跑完成（全破27/30、成就全體平均65.3/100、樓層表含各層破關成就解鎖數，見30人實跑統計）" }, { build: "10-2-6", note: "結構派：奇蹟25%HP單場1次；F6-F10首領保底降紫、招牌改機率；任務rewardItem去重（F9聖潔細劍單一來源、F11/F13/F14/F16/F20避同ID）；重複/低裝等金裝拆解傳說核心+重鑄胚子；額外三件F1-F10=0/F11-13=1/F14-16=2/F17-20=3（未開放類別不掉）；F11-F20金幣斜率壓低；F1-F2單人領主支援；30 DV＋30人真引擎驗收見統計面板" }, { build: "10-2-5", note: "藥水 200/1200/2500/4000 HP、價 100/3000/5000/10000 Col；稀有度野外基準/迷宮-6白+2各/首領-12白+4各＋樓層裝備掉落池（野外10%/迷宮15%/菁英40%/首領保底1件），紫裝穿戴歸零修復；R/T 技能鈕重疊消除；任務獎勵去重改紫裝、F15/F18 首領掉裝補齊；30 DV＋20桌面10手機真引擎重跑，統計見系統選單「專攻全破＋30人統計」" }, { build: "10-2-4", note: "四 core 搬根目錄與 index.html 同層：data_core.js／engine_core.js／gameplay_core.js／ui_core.js，相對路徑修正（main→./*_core.js、分類檔→../*_core.js、data/story→../../data_core.js、data_core→./data/story/*.js）；玩法、數值、存檔 key 不變，真引擎 DV 驗證進場/創角/戰鬥/鍛造/存讀" }, { build: "10-2-3", note: "體感平衡：白/藍/紫/金稀有度分材強化、F1–F20 材料不斷供、雙人 12 槽獨立；固定回復藥水 200/800/2500/8000 HP 階梯價 50/400/1500/5000 Col；搭檔 HP 2.5 倍；更新日誌結構化；30 人真引擎重跑全破 21/30" }, 
+  var VERSION_INFO = { version: "10-4-3", build: "10-4-3", label: "10-4-3", summary: "受擊跳字＋三色傷害/回血區分：玩家被怪物命中時在頭上跳出鮮紅 -HP 數字（搭檔受擊、地刺、中毒持續傷害聚合跳字一併補齊），城鎮/野外/迷宮/領主同一套。玩家輸出普攻亮白、技能金黃、暴擊亮金加大字加粗描邊；怪物傷害鮮紅，與輸出色系明顯不同；回血翠綠（藥水、全回復、畢娜的祝福、切換/奧義回血、持續回復聚合），與傷害色系區隔。共用浮字上限全域 24 筆、單一角色/怪物 6 筆，低優先舊字先淘汰、同體錯位輪替，連擊與圍毆不爆量堆疊。維持 42x42 野外尺寸與流暢度、CRC32 校驗、#itemBar 直排、R/T 與 HUD 零交集、F1–F20 核心數值不變。承接 10-4-2 城鎮全庫倫諾夫化／河道動線／疾跑閃避冷卻／GM 面板避讓：城鎮殘留的木製攤位（道具攤位、武具攤位、鍛造工坊）與右下角灰屋全數移除，道具店、武具店與石造鍛造工坊改為一致的彩色山牆、橘瓦歐式建築，打鐵熔爐加橘瓦石棚，全部維持不可穿越；河道新增東木橋，與主石橋、西木橋共三橋串聯南北兩岸，河與建築不可穿越、橋面可通行。劇情、支線與羈絆 NPC 移至西側廣場分區，阿爾戈移至中東南岸，右下角僅保留傳送門、轉移門管理員與出城光柱，標籤不再重疊。疾跑（Shift）與閃避（F）同步技能列狀態：可用時亮黃外框＋發光，冷卻中灰色遮罩＋進度＋秒數。桌機 DV 驗證面板（GM）移至右上小地圖左側並排、手機移至小地圖下方，雙端與小地圖零交集、不溢位。維持 42x42 野外尺寸與流暢度、CRC32 校驗、#itemBar 直排、R/T 零交集與 F1–F20 數值不變。承接 10-4-1 雙端遮擋半透明／庫倫諾夫河橋城鎮：玩家走到野外巨石、巨樹、遺跡、壞馬車、篝火或城鎮建築、彩色山牆屋、攤位、路燈、橋頭拱門後方被遮擋時，物件自動平滑變為約 0.45 半透明、離開遮擋區恢復不透明，桌機與手機同一套；碰撞體積維持不可穿越，不因半透明誤放行。城鎮改為庫倫諾夫（Cesky Krumlov）風格：蜿蜒河道橫貫城鎮上方（不可穿越），主石橋與西木橋兩座小橋串聯南北兩岸，河岸與上方一排彩色山牆、橘瓦歐式建築填補留白（不可穿越），橋頭設拱門；商店與鍛造在北岸、廣場與傳送門在南岸，NPC 互動空間保留，任務自動尋路會經橋跨河，小地圖顯示河道藍帶與橋面、任務 NPC 黃光不變。維持 42x42 野外與流暢度、CRC32 存檔校驗、#itemBar 直排、R/T 與 HUD 零交集、F1-F20 核心數值不變。承接 10-4 技能冷卻對比／不可穿越物件／華麗隨機迷宮入口／怪物群聚：技能可用時亮黃外框＋發光、冷卻中灰色遮罩＋conic 進度＋中央秒數，桌機/手機同一套清楚區分。野外新增巨石、巨樹、遺跡、壞馬車與篝火共 18 個不可穿越物件，納入 walkable 與 moveEntity 推擠碰撞（玩家、怪物、搭檔皆不可穿越），怪物被擋會側移繞行、巡邏目標避開障礙。迷宮入口改為每次進入野外隨機挑選合法位置（距出生點至少 24 格，避開出生點、回城陣、石柱、地標、劇情 NPC 與阻擋物；第 4 層水都只落在橋面），生成後以連通性驗證確保走得到、不卡死；入口模型放大並加入地面符文圈、雙柱符文、三角楣水晶、光柱、雙紫火盆與浮游粒子，小地圖紫光脈衝圈、路標方向與左上距離提示同步更新。怪物改以篝火、遺跡、壞馬車 8 個據點為中心群聚刷新（每據點 3 隻、共 24 隻，總數與組成不變），仇恨與脫戰緩衝不變。維持 42×42 野外、#itemBar 直排、R/T 與 HUD 零交集、CRC32 存檔校驗與 F1–F20 核心數值不變。承接 10-3-8R（基於 10-3-7 最小增量回正（不含 10-3-8～10-3-10 的野外擴容/渲染裁剪/AI 節流/座標遷移）：左上頭像卡 HP 條內縮不穿框、裁切尖角，點擊卡片上收僅留血條、再點展開，手機直立（402×874）預設上收；頭像鈕仍開系統選單且不觸發收合，上收後不遮擋左側「<」任務鈕。小地圖可接「!」／可回報「★」任務 NPC 黃光閃爍＋字形標記，與一般點位區分，小地圖維持右上安全區、與版號徽章及距離提示零交集。CRC32 校驗、#itemBar 直排、R/T 零交集、HUD 零交集與 10-3-5 數值常數不變；手機城鎮→野外→迷宮打怪流暢度與雙端 DV、CRC32 三條測試結果見系統選單統計面板。承接 10-3-7：手機介面收斂與雙平台定位：任務欄雙平台預設收合為左側「<」箭頭鈕、點擊展開任務追蹤卡（展開卡片點擊自動尋路不變、導覽自動展開），不遮擋角色卡與小地圖；對話窗預設收合為單一💬圖示鈕（左下搖桿上方安全區、未讀紅點），點擊展開頻道面板，Enter 自動展開、齒輪 3/6/9 行與城鎮放大右側全高保留；小地圖雙平台固定貼齊右上角安全區、與版號徽章上下錯開不互蓋，#itemBar 維持直排不切邊；手機直立搖桿與戰鬥輪盤抬高留出底部安全區、左下「專攻全破＋30人統計」懸浮鈕移除改入系統選單、右下互動/技能/普攻群靠緊且 R/T 零交集。402×874 折疊/展開雙態 getBoundingClientRect 零交集、無水平溢位，雙端 DV 與 CRC32 往返全過（見系統選單統計面板）。承接 10-3-6 CRC32 存檔校驗與手機 UI 分層鎖定：匯出信封（kind sao-rpg-save）以 canonical 序列化（鍵排序）＋固定 salt 計算 32-bit CRC，8 碼十六進位寫入 crc 與 ck，僅涵蓋 player payload（exportedAt/savedAt/tabId 不入算）；匯入先驗 JSON 結構與 CRC32，竄改任一欄位未重算即拒絕、原檔不動、失敗還原快照；舊信封 {v:2,player,ck} 與裸 player 維持相容，匯入預覽標示「舊格式/無 CRC 校驗」；本機存檔信封同步寫入 crc、讀檔有 crc 必驗。手機 402×874 互蓋排查：z-index 分層畫布(0)<HUD(10-19)<抽屜選單(30)<面板 Modal(40)<確認(80)<Toast(90)，確認 toast 改 pointer-events:none 不擋底層、版本徽章降回 HUD 層不再壓面板/HUD、#panel 補 box-sizing 與 dvh 邊界（原 92vw+padding 溢出視窗）、置中僅保留故事/VN/確認 Modal 等刻意置中者並鎖邊界。承接 10-3-5 守穩補丁 10-3-2～10-3-4 與驗收 10-3-5：存檔守穩（achievements/titles/achStats/bossMaxHit/charStates 持久化與讀檔淨化、Lv999 clamp 全面一致含 LINK 顯示、系統選單新增 JSON 匯出/匯入備份，匯入先預覽確認、校驗碼不符拒絕、失敗還原原檔，可跨端搬移）；委託防呆（主線/支線/阿爾戈改集合判定，未知 ID 與舊格式不灌水，採集/巡邏以明確 ID 集合計數、巡邏保留 SMILING|REMNANT 並納入阿爾戈討伐樓層，NPC 座標固定錯開＋全域避讓、解鎖後駐守回歸）；跨端與版面（存檔信封新增 savedAt/tabId，雙分頁同存檔衝突時暫停自動儲存並提示、讀取同步或二次確認覆蓋，#095 深夜攻略改裝置當地時間 00:00–05:59 並記錄時區，#itemBar 雙端直排與 R/T 零交集幾何鎖定）。驗收：雙端 DV 30/30＋rand50 50/50、亂序支線專攻 100/100 可達、存讀往返與雙分頁衝突實測、30 人真引擎回歸全破 21/30（桌面 14/20、手機 7/10）、成就平均 47.6（全破組 62.4）。不新增 F21+、藥水階梯與三來源稀有度公式不變、奇蹟 20% HP／單場 1 次不變，存檔 key 與道具 ID 相容，舊存檔可直接讀。承接 10-3-1：成就專攻全破與 30 人統計更新：專攻玩家（/seed 20261228）成就 100/100、冒險全破（主線240章/支線10/羈絆7/故事線18/劇情25/紀念章20/阿爾戈20），修復成就阻斷（#030 寶箱目標改 20、#096 新增 /seed 指令、#087 存讀往返、成就資料入存檔、巡邏委託補微笑棺木、讀檔等級 clamp 99→999、charStates 初始化、支線 NPC 座標錯開、劇情 NPC 駐守）；30 人隨機真跑全破 21/30（桌面14/20、手機7/10）、成就全體平均 60.5/全破組 76.0。選單重組與對話框放大：頭像選單改五組——角色（素質配點／小隊編制）、物品（道具背包／雙人裝備）、冒險與成就（冒險手冊／成就）、系統（儲存／讀取／音效／版本資訊）、帳號（修改代號／返回 LINK）；回城鎮後點下方對話框（或右上 ⤢）放大貼齊右邊、上下全滿，點標題或 ✕ 縮回，離開城鎮自動縮回不擋戰鬥；齒輪設定新增顯示行數 3／6／9 行（預設 6 行，放大時全高顯示、縮回後套用行數）。玩法、數值、存檔 key 不變。承接 10-3：成就與收尾：奇蹟復活水晶由 25% 下修至 20% HP（單場上限 1 次不變）；刪除 #itemBar 無條件橫排裸規則，藥水列桌機/手機維持右側直排；導入完整 100 項成就系統（探索/狩獵/經濟/鍛造/協作/委託/裝備/生存/挑戰＋#100 成就非凡，獎勵以稱號/徽章/少量分材/重鑄胚子為主不發大量 Col）；F10 首領最大單擊改逐層最大值追蹤（只升不降、存檔保留，成就面板可查）；秘銀系列任務獎勵命名跨層差異化。存檔 key 與既有道具 ID 不變，舊存檔自動遷移新增 achievements/titles。承接 10-2-6：F6–F10 首領保底金裝降為同部位紫裝（招牌本體改機率掉落），任務獎勵與首領同 ID／同槽撞車去重，重複或低裝等金裝拆解回收傳說核心＋重鑄胚子；首領額外三件於 F11–F20 分段開放（F1–F10 不掉、F11–13 一類、F14–16 兩類、F17–20 三類）；F11–F20 怪物／首領／任務／出售金幣斜率壓低；F1–F2 單人領主支援，改善手機劇情黨卡 F2。藥水階梯與三來源稀有度表維持 10-2-5，存檔 key 與既有道具 ID 不變。", highlights: ["10-4-3 受擊跳字：玩家被怪物命中頭上鮮紅 -HP（搭檔受擊/地刺/中毒聚合補齊），城鎮/野外/迷宮一致", "10-4-3 三色區分：輸出普攻亮白/技能金黃/暴擊亮金大字描邊、受擊鮮紅 #ff2e1f、回血翠綠 #2ee66b", "10-4-3 浮字上限：全域 24、單體 6，低優先舊字先淘汰＋同體錯位，連擊/圍毆不爆量", "10-4-2 全庫倫諾夫化：道具/武具/鍛造木攤位與右下灰屋移除，改彩色山牆橘瓦屋＋石造熔爐橘瓦棚（不可穿越）", "10-4-2 河道動線：新增東木橋，三橋（西木橋/主石橋/東木橋）串聯兩岸，河與建築不可穿越、橋面可通行", "10-4-2 NPC 分區：劇情/支線/羈絆 NPC 移西側廣場、阿爾戈移中東南岸，右下僅留傳送門/管理員/出口", "10-4-2 疾跑/閃避冷卻：Shift 與 F 可用亮黃、冷卻灰色遮罩＋秒數，與技能列一致", "10-4-2 GM 面板避讓：桌機小地圖左側並排、手機小地圖下方，雙端零交集不溢位", "10-4-1 遮擋半透明：走到巨石/巨樹/遺跡/壞馬車或城鎮建築/攤位/路燈/拱門後方，物件自動變 0.45 半透明、離開恢復（雙端同一套，碰撞不變）", "10-4-1 庫倫諾夫河橋城鎮：蜿蜒河道不可穿越、主石橋＋西木橋過河、河岸彩色山牆橘瓦屋 11 棟、橋頭拱門", "10-4-1 城鎮導航：商店/鍛造在北岸、廣場在南岸，自動尋路經橋跨河，搭檔跟隨走橋面路點，小地圖河道藍帶＋任務黃光保留", "10-4 技能冷卻對比：可用＝亮黃外框＋發光脈衝，冷卻中＝灰色遮罩＋進度＋中央秒數（K/R/T/Q 技能鈕，雙端同一套）", "10-4 不可穿越物件：野外巨石x5/巨樹x5/遺跡x3/壞馬車x2/篝火x3，玩家/怪物/搭檔皆不可穿越，刷怪與入口自動避讓", "10-4 隨機華麗迷宮入口：每次進野外隨機合法位置（連通驗證不卡死），放大入口＋符文圈/光柱/雙火盆，小地圖紫光圈與距離提示同步", "10-4 怪物群聚：篝火/遺跡/壞馬車 8 據點各 3 隻群聚刷新（共 24 隻不變），仇恨/脫戰緩衝不變", "10-3-8R 最小增量回正：頭像卡 HP 內縮不穿框、點卡上收僅留血條（手機直立預設上收、頭像鈕開選單不收合）；小地圖任務 NPC「!」/「★」黃光閃爍；不含地圖擴容/裁剪/AI 節流，CRC32 與數值常數不變", "10-3-7 介面收斂：任務欄預設收合左側「<」鈕、對話窗預設收合💬鈕（未讀紅點），點擊展開；小地圖貼右上安全區與版號錯開、itemBar 直排不切邊；手機搖桿/輪盤抬高留安全區、統計改入系統選單、R/T 零交集", "10-3-6 CRC32 存檔校驗：匯出 crc/ck 8 碼十六進位（canonical＋salt、僅 player）、匯入竄改拒收還原、舊格式預覽標示無 CRC；手機 UI z-index 分層鎖定、toast 不擋操作、面板不溢出", "10-3-5 驗收：雙端 DV 30/30＋rand50 50/50；30 人真引擎回歸全破 21/30（桌面 14/20、手機 7/10），成就平均 47.6/全破組 62.4；亂序支線專攻 100/100 可達（詳見系統選單統計面板）", "10-3-2 存檔守穩：系統選單「⬇️ 匯出存檔備份／⬆️ 匯入存檔備份」JSON 跨端搬移（匯入預覽確認、ck 校驗、失敗還原）；achievements/titles/achStats/bossMaxHit/charStates 讀檔淨化；Lv999 clamp（升級/存檔/LINK 顯示/讀檔一致）", "10-3-3 委託防呆：支線狀態集合判定（未知 ID、舊 done/accepted 格式、亂序完成不灌水）；採集 7 條/巡邏（微笑棺木殘黨＋雜燴兔祭＋阿爾戈樓層）明確集合計數；NPC 座標錯開＋避讓、駐守 NPC 解鎖後不消失", "10-3-4 跨端衝突保護：其他分頁寫入較新存檔時本分頁暫停自動儲存並提示，選單讀取同步或儲存二次確認覆蓋，不再靜默互蓋；#095 以裝置當地時間 00:00–05:59 判定並記錄時區；#itemBar 雙端直排、R/T 零交集鎖定", "10-3-1 成就專攻全破：100/100＋冒險全破，修復 #030/#087/#096 等成就阻斷與讀檔砍等級 bug（詳見系統選單統計面板）","10-3-1 30人真跑：全破21/30、成就全體60.5/全破組76.0、#100 0/30（專攻已證明可全破）","10-3-1 選單重組：角色（素質配點／小隊編制）・物品（道具背包／雙人裝備）・冒險與成就（冒險手冊／成就）・系統（儲存／讀取／音效／版本資訊）・帳號（修改代號／返回 LINK）","10-3-1 對話框：城鎮點下方對話框放大到右邊上下全滿，點標題／✕ 縮回、離城自動縮回；齒輪可選顯示 3／6／9 行（預設 6）","10-3 成就系統：100 項成就（#001–#100）上線，選單「冒險與成就 → 🏆 成就」查看進度/稱號/獎勵；#100 成就非凡需解鎖前 99 項，防遞迴檢查不含自身","奇蹟復活水晶：20% HP 自動復活，單場戰鬥上限 1 次（領主房整場／野外迷宮仇恨戰鬥結束後重置）；一般水晶滿血與高級水晶事後復活不變", "首領保底降階：F6–F10 首通保底不再直給金裝，招牌／S裝／最後一擊裝改同部位紫裝，招牌本體保留原機率；額外三件（S裝／稀有度裝／最後一擊裝）F1–F10 不掉落、F11–13 只開放 S裝、F14–16 開放 S裝＋稀有度裝、F17–20 三類全開（未開放類別不擲機率）", "任務去重＋拆解回收：主線／支線獎勵避開同層首領同 ID 與同槽紫裝，F9 聖潔細劍只由領主擊殺給予；已持有裝備獎勵自動轉拆解素材，重複／低裝等金裝拆解得傳說核心＋重鑄胚子（胚子可代保護石防降級）", "後期金幣斜率：F11–F20 怪物 Col ×0.62→0.40、首領 ×0.52→0.34、任務 ×0.55→0.38、出售 ×0.60→0.42（F1–F10 不變）", "手機劇情黨 F2 支援：F1–F2 未組隊時領主傷害 ×0.72，F2 領主 HP ×0.85；藥水固定回血新階梯：初級 +200（100 Col，F1）／中級 +1200（3,000 Col，F6）／高級 +2500（5,000 Col，F11）／頂級 +4000（10,000 Col，F16），移除舊 800／8000 回復，快捷欄自動選階不變", "裝備稀有度三來源分表：野外 F1 白70/藍22/紫6/金2 → F20 白25/藍27/紫28/金20 線性插值；迷宮白-6%、藍紫金各+2%；首領白-12%、各+4%（clamp 後正規化 100%）", "新增樓層裝備掉落池（F1–F20 × 白藍紫金 × 7 部位）：野外 10%／迷宮 15%／菁英 40% 掉裝、首領保底加擲 1 件稀有度裝備；稀有度改由裝備欄位判定，F8–F20 紫裝不再歸零", "F15／F18 首領招牌掉落由材料改為裝備（水晶之心／管理員徽章），F11–F20 首領 S 裝改紫裝不再與招牌重複；任務獎勵撞車金裝（湖心珍珠／反陷阱偵測鏡／反劇毒聖徽／靈魂之花胸針／守護護符／解放者紋章）改送對應樓層紫裝", "R 水平四方斬／T 勇氣連斬技能鈕 2×1px 重疊修復（T 鈕左移上移），桌面與手機框框交集歸零"], changelog: [{"build": "10-4-3", "note": "三色跳字 FLOATER_1043：floater(e,text,color,kind) typed 化（kind out/skill/crit/hurt/heal/misc，舊呼叫以顏色推斷 hurt/heal 並覆寫為鮮紅 #ff2e1f/翠綠 #2ee66b）；outFloater1043 普攻亮白 #ffffff 15px、技能金黃 #ffd76a 16px、暴擊亮金 #ffd21f 21px 併入「暴擊 -N」不再另堆暴擊字，hitMonster/hitDummy/灼燒聚合（每1秒金黃）共用；hurtFloater1043 鮮紅 18px 用於 damagePlayer（怪物命中玩家頭上 -HP）、damagePartner（原無跳字補齊）、搭檔接觸持續傷害每0.6秒聚合、地刺、中毒每0.8秒聚合；healFloater1043 翠綠 16px 用於藥水（實際回復量）、FULL HEAL、畢娜的祝福、切換/奧義回血、持續回復每0.8秒聚合、搭檔藥水復活。共用上限全域24/單體6，floaterEvict1043 淘汰最低優先最舊（crit>hurt>heal>skill/out>misc），同體 slot 錯位輪替避免完全重疊，繪製加深色描邊＋尾段0.35秒淡出，雙端同一 canvas 路徑（城鎮/野外/迷宮/領主一致，城鎮無怪不觸發受擊）。維持42x42/CRC32/#itemBar直排/R-T與HUD零交集/F1-F20數值不變，驗收見統計面板與 DV_CHECKLIST_10_4_3.md"}, {"build": "10-4-2", "note": "城鎮全庫倫諾夫化：SCENE_CONFIG.town.stalls 三座木攤位（道具/武具/鍛造）改 kind=krumlovHouse 彩色山牆橘瓦屋（標籤改道具店/武具店/石造鍛造工坊、drawDecor 山牆屋補標籤繪製），buildings 右下灰屋 (25.8,20) 移除、西側建築亦改山牆屋，townDecor 不再產生 stall/workshop/building/lakeHouse（全樓層一致），打鐵熔爐加橘瓦石棚；townSolids1041 碰撞半徑不變、全部不可穿越，遮擋半透明保留。河道動線：TOWN_RIVER_1041.bridges 新增東木橋 (x23.8, half0.8)，與西木橋 (5.8)、主石橋 (15.8) 三橋串聯，walkable/isWall 河道阻擋、橋面放行、小地圖藍帶/橋面、搭檔跨岸橋面路點與 A* 自動尋路皆以 bridges 清單通用處理。NPC 分區：storySpots.story 由右下 (23.5,22.5) 移至西側廣場 (8.5,19.5)，支線偏移改西/中分區、羈絆與閃光細劍使偏移同步調整，阿爾戈（含 F1 代理）由 (23.5,12.5) 移至中東南岸 (22.5,13.8)；右下僅留傳送門 (16,17.5)、轉移門管理員 (20,16.5) 與出城光柱 (16,26.5)，NPC 避讓間距 >=1.15 與 walkable 檢查保留。疾跑/閃避冷卻：updateTouchCd 的 cdReady104 亮黃集合加入 sprint/dodge（原僅 K/R/T/Q），可用亮黃外框＋黃底發光、冷卻中灰色遮罩＋conic 進度＋秒數與技能列一致，dataset.cdState 同步。GM 面板避讓：權威層 CSS 將 #dv 桌機定位於小地圖左側並排（right:144px、top 與小地圖齊平、max-height 內捲）、手機直立定位於小地圖下方（top:130px），雙端與小地圖/版號徽章零交集、不溢位。維持 42x42 野外、CRC32、#itemBar 直排、R/T 零交集、F1-F20 數值不變，驗收見統計面板與 DV_CHECKLIST_10_4_2.md"}, {"build": "10-4-1", "note": "遮擋半透明 occlusionAlpha1041：以等角深度差（物件 x+y 大於玩家）＋螢幕水平重疊判定玩家在物件後方，目標 alpha 0.45 平滑趨近、離開恢復 1，套用於野外巨石/巨樹/遺跡/壞馬車/篝火（drawObstacle104）與城鎮建築/庫倫諾夫屋/攤位/工坊/熔爐/路燈/拱門/櫻花樹/冰晶（drawDecor），內部既有 alpha 改乘遮擋係數；碰撞 walkable/moveEntity 不變，半透明不放行。庫倫諾夫河橋城鎮：townRiverCenterY1041 蜿蜒河道（中心線 9.7+sin、半寬 0.95）橫貫城鎮，walkable/isWall 擋河、主石橋（x15.8）與西木橋（x5.8）橋面可通行，drawTownRiver1041 河岸/水面波光/橋面欄杆，sceneZoneAt 河道與橋面分區，小地圖河道藍帶＋橋面＋橘屋點（任務黃光在其上層保留）；彩色山牆橘瓦屋 krumlovHouse 11 棟（上方 4＋北岸 5＋南岸 2，三種山牆造型輪替）與橋頭拱門 arch1041（雙柱碰撞、中央可通行），城鎮物件統一 townSolids1041 碰撞（建築/攤位/路燈/拱門柱不可穿越），花圃/齒輪/冰晶避河移位，NPC 避讓加 walkable 檢查，自動尋路 A* 經橋、搭檔跨岸走橋面路點；維持 42x42/CRC32/#itemBar 直排/R-T 與 HUD 零交集/F1-F20 數值，驗收見統計面板與 DV_CHECKLIST_10_4_1.md"}, {"build": "10-4", "note": "技能冷卻視覺：updateTouchCd 對 sonic/skill2/ult/switch 可用加 .cdReady104（亮黃2.5px外框+黃光暈脈衝+黃底）/冷卻加 .cdCooling104（灰框+grayscale灰遮罩+conic進度+中央.cdSec104秒數，>=10顯示整數），dataset.cdState 供DV斷言，幾何不變R/T零交集；野外佈局 genFieldLayout104 每次進FIELD重擲：入口隨機(距出生>=24、避reserved回城陣/石柱/地標/劇情NPC、F4橋面取樣)、8據點(篝火3/遺跡3/壞馬車2，間距>=8、距出生>=9、距入口>=5)+巨石5/巨樹5共18阻擋物、BFS連通驗證(出生可達入口/各據點)不過整組重擲(90次保底佈局)；碰撞 walkable 新增 obstacles+入口本體r0.65、moveEntity 統一推擠(石柱/阻擋物/地標/入口)，玩家/怪物/搭檔皆不可穿越，怪物追擊被擋側移繞行、巡邏目標walkable重擲；入口 drawDungeonEntrance 放大華麗化(符文圈/石階/雙柱符文/三角楣水晶/光柱/雙紫火盆/粒子)，小地圖阻擋物灰點/據點橘點/入口紫光脈衝圈，路標方向與距離提示同步隨機入口，sceneZoneAt入口前庭跟隨入口；刷怪 spawnFieldMonsters 改8據點x3群聚(總數24/組成pool輪替不變，home=據點周邊，aggro/leash不變)；維持42x42/#itemBar直排/HUD零交集/CRC32/F1-F20數值，驗收見統計面板與 DV_CHECKLIST_10_4.md"}, {"build": "10-3-8R", "note": "基於10-3-7最小增量回正，排除10-3-8~10-3-10地圖擴容/裁剪/AI節流/座標遷移：#hudTL.hudCollapsed點卡上收僅留血條(手機直立max-width560 portrait預設上收、頭像鈕pointerdown開選單不觸發收合、導覽頭像步驟自動展開)、#hpBarWrap max-width:100%+overflow:hidden內縮不穿框尖角裁切保留；drawMiniMap對questMark !/★任務NPC黃光閃爍圈+字形(鍛造圈保留)、小地圖右上安全區與版號/距離提示零交集；CRC32/#itemBar直排/R-T零交集/HUD零交集/10-3-5數值常數不變，雙端DV與CRC32三條及手機城鎮→野外→迷宮幀時見統計面板"}, {"build": "10-3-7", "note": "手機介面收斂與雙平台定位：#questToggle 左緣「<」預設收合/點擊展開任務卡（卡片自動尋路、導覽自動展開不變）；#chatFab 💬預設收合/點擊展開頻道（未讀紅點、Enter 自動展開、齒輪行數與城鎮 dockedRight 保留、swExpand 同步）；#miniMap 雙平台右上安全區（版號徽章上方錯開）、#itemBar 直排 right:12 不切邊；手機直立 joy bottom54+安全區、combat 整體上抬 bottom46+安全區靠緊、R/T 幾何不變交集0；#r20btn 左下懸浮移除改系統選單「專攻全破＋30人統計」；402x874 折疊/展開雙態 rect 零交集+無水平溢位、雙端 DV 與 CRC32 往返見統計面板；不新增F21+、藥水/稀有度/奇蹟/CRC32 不變、存檔key相容"}, {"build": "10-3-6", "note": "CRC32 存檔校驗：canonicalSaveString(遞迴鍵排序)+固定salt、CRC32 IEEE 8碼十六進位寫入匯出信封crc/ck(僅player payload，exportedAt/savedAt/tabId不入算)、匯入先驗結構與CRC、竄改拒收且原檔不動/失敗還原、舊信封{v:2,player,ck數字}與裸player相容並於預覽標示舊格式/無CRC校驗、本機信封同步crc讀檔必驗；手機402x874互蓋排查與z-index分層(畫布0<HUD10-19<抽屜30<Modal40<確認80<Toast90)、confirmToast pointer-events:none、verBadge降HUD層、#panel/storyCenter/vnStage box-sizing+dvh邊界、locWatermark/guideBox寬度鎖定、itemBar直排與R/T零交集不變；不新增F21+、藥水/稀有度/奇蹟不變、存檔key相容"}, {"build": "10-3-5", "note": "驗收：雙端(1280x800/402x874)DV30/30、rand50 50/50(隨機支線狀態/樓層/存讀匯入往返不變量)、亂序支線專攻(支線真流程亂序10/10+分段統計達標)成就100/100可達、存讀往返五欄位保留、雙分頁衝突實測(storage事件+寫入前比對)、#095三時區(Asia/Taipei/America/New_York/UTC)同一時刻判定、30人真引擎回歸(10個性x2桌面+1手機，種子2026122900+序號x7919)全破21/30、成就平均47.6/全破組62.4、F8-F20紫裝與F10 bossMaxHit連續性見統計面板、速通B單案排查見統計面板；玩法數值存檔key不變"}, {"build": "10-3-4", "note": "跨端與版面：存檔信封新增savedAt/tabId(ck仍只算player、舊版相容)，寫入前比對雙槽+storage事件，衝突暫停自動儲存並提示、選單讀取同步/儲存二次確認覆蓋；#095深夜攻略改裝置當地時間00:00-05:59、記錄nightClearTz/Hour、achNightClearAt可測邊界；#itemBar雙端直排權威鎖定(矮橫屏橫排唯一例外)、R(skill2)/T(ult)幾何鎖定交集恆0"}, {"build": "10-3-3", "note": "委託防呆：questSets1033集合判定(主線樓層1-20/已知支線ID/阿爾戈樓層，狀態正規化available/active/ready/done、舊done/accepted相容，未知ID不計)，採集集合7條、巡邏集合保留SMILING|REMNANT(SIDE_SMILING_REMNANT)+雜燴兔祭+阿爾戈討伐樓層，不再以支線完成總數灌水；ensureSideState/讀檔正規化；同層支線NPC固定錯開座標+城鎮prop全域避讓(間距>=1.15)，駐守NPC(F4黑精靈/F8西莉卡/F17聖騎士)解鎖後不消失回歸"}, {"build": "10-3-2", "note": "存檔守穩：buildSaveData統一持久化achievements/titles/achStats/bossMaxHit/charStates(syncCharState後寫入)，讀檔淨化(成就progress夾目標、achStats型別/樓層集合、bossMaxHit只留1-20、charStates只留名冊+槽位驗證+已解鎖補齊、裝備7槽驗證)；Lv999 clamp(gainExp上限/存檔/peekSave LINK顯示/讀檔)；JSON匯出/匯入備份(kind sao-rpg-save、ck校驗、舊信封與裸player相容、匯入預覽確認、失敗還原原存檔)；存檔key與道具ID不變"}, { build: "10-3-1", note: "選單五組重組（角色:素質配點/小隊編制；物品:道具背包/雙人裝備；冒險與成就:冒險手冊/成就；系統:儲存/讀取/音效/版本資訊；帳號:修改代號/返回LINK，data-menu/data-parent綁定不變、存檔鎖定邏輯不變）；對話框城鎮點擊放大右側全高（dockedRight 100dvh、點標題/✕縮回、離開城鎮自動縮回、拖曳捲動不誤觸）；齒輪新增顯示行數3/6/9（預設6、data-rows高度計算、放大時全高）；成就專攻真跑全破100/100+冒險全破，修復成就阻斷（#030寶箱25→20、#096 /seed指令、#087存讀往返、achievements/titles/achStats/bossMaxHit入存檔、巡邏regex補SMILING|REMNANT、讀檔level clamp99→999、unlockChar初始化charStates、同層支線NPC座標錯開、劇情NPC解鎖後駐守）；30人隨機真跑（20桌面10手機）全破21/30、成就60.5/76.0，統計面板更新；存檔key不變" }, { build: "10-3", note: "奇蹟25%→20%HP（單場1次/重置規則不變）；刪 hud/fixes 兩處 #itemBar 無條件 row 裸規則，權威樣式單一控制直排（矮橫屏 media 內橫排保留）；成就100註冊表+事件鉤子（enterScene/killMonster/sellItem/forgeUpgradeSlot/salvageEquip/trySwitch/usePotion/任務結算/存檔遷移）+achievements/titles 存檔遷移，獎勵防通膨不發大量Col；F10首領最大單擊逐層追蹤修正（damagePlayer 記錄、只升不降）；秘銀盔/手套/靴任務獎勵跨層命名差異化；rand50/金三角/touchGuards924/viewport鎖縮放保留；雙端30DV/rand50與30人真引擎補跑完成（全破27/30、成就全體平均65.3/100、樓層表含各層破關成就解鎖數，見30人實跑統計）" }, { build: "10-2-6", note: "結構派：奇蹟25%HP單場1次；F6-F10首領保底降紫、招牌改機率；任務rewardItem去重（F9聖潔細劍單一來源、F11/F13/F14/F16/F20避同ID）；重複/低裝等金裝拆解傳說核心+重鑄胚子；額外三件F1-F10=0/F11-13=1/F14-16=2/F17-20=3（未開放類別不掉）；F11-F20金幣斜率壓低；F1-F2單人領主支援；30 DV＋30人真引擎驗收見統計面板" }, { build: "10-2-5", note: "藥水 200/1200/2500/4000 HP、價 100/3000/5000/10000 Col；稀有度野外基準/迷宮-6白+2各/首領-12白+4各＋樓層裝備掉落池（野外10%/迷宮15%/菁英40%/首領保底1件），紫裝穿戴歸零修復；R/T 技能鈕重疊消除；任務獎勵去重改紫裝、F15/F18 首領掉裝補齊；30 DV＋20桌面10手機真引擎重跑，統計見系統選單「專攻全破＋30人統計」" }, { build: "10-2-4", note: "四 core 搬根目錄與 index.html 同層：data_core.js／engine_core.js／gameplay_core.js／ui_core.js，相對路徑修正（main→./*_core.js、分類檔→../*_core.js、data/story→../../data_core.js、data_core→./data/story/*.js）；玩法、數值、存檔 key 不變，真引擎 DV 驗證進場/創角/戰鬥/鍛造/存讀" }, { build: "10-2-3", note: "體感平衡：白/藍/紫/金稀有度分材強化、F1–F20 材料不斷供、雙人 12 槽獨立；固定回復藥水 200/800/2500/8000 HP 階梯價 50/400/1500/5000 Col；搭檔 HP 2.5 倍；更新日誌結構化；30 人真引擎重跑全破 21/30" }, 
     { build: "10-2-2", note: "9-1：P0任務目標嚴格比對（targetType/targetId/floorId，傳送門僅為跨樓層中繼點、禁止當NPC目標/附近誤判，附近提示與尋路終點以NPC座標為準，[!]/交付/任務框同步刷新）＋F6起城鎮傳送門標籤隨樓層更新（第N層中央傳送門）；劇情導入STORY_SCRIPTS結構化腳本22節點（主線8事件封弊者/月夜黑貓/西莉卡/圈內事件/莉茲貝特/二刀流/結衣/希茲克利夫＋駐守NPC4＋夥伴個人線7＋支線3，分支選項/flag・樓層・夥伴條件/readFlags防重播存檔、三區VN相容、ID唯一檢查、舊存檔相容，短台詞原創改寫不複製長文）；170章/數值/存檔key不變，延續地圖x3/18格休眠/水都walkable=false/迷霧禁尋路/傳送警告優先" },
     { build: "Build 7-0", note: "8-7-1：經驗曲線x5（升級需求100xLv→500xLv，HUD經驗條/數字同步，升級雙人滿血不變）；地圖面積x3（城鎮16x16→28x28、野外24x24→42x42、迷宮37x37→64x64房間9→16），怪物x3（野外8→24、迷宮總數8→24含寶藏守衛，雜燴兔仍全圖1隻），18格外怪物休眠（領主/兔除外）；任務目標怪小地圖#FFD700閃爍+波紋（主線/情報委託/支線，打滿熄滅）；任務追蹤面板點擊A*自動尋路（繞建築攤位石柱、停NPC旁、導引怪物密集區、跨場景停出城光柱/中央傳送門、WASD/方向鍵/搖桿中斷、迷宮迷霧禁用）；城鎮主題每5層切換（F1-5冷灰大理石紅磚暖黃路燈、F6-10木紋黃銅齒輪櫻花紅燈籠F10櫻花飄落、F11-15雪石冰藍水晶燈湖畔木屋、F16-20白金大理石深紅地毯金色立柱）＋駐守NPC（阿爾戈F2起、F1情報官代理、黑精靈F4、馴獸使F8、聖騎士F17，未解鎖才出現）；傳送門雙分頁[城鎮]/[野外]僅已解鎖樓層，F15-17掉裝警告、F18-20永久陣亡紅色警告確認才傳，出城光柱同警告；170章/存檔key不變，舊存檔座標clamp進新地圖" },
     { build: "Build 6-7", note: "8-7：BS Company 工作室品牌啟動畫面（Splash Screen）雙段開場——開啟先顯示團隊咖啡廳插畫 bg_bs_company.webp（1280x720 WebP、94100 bytes（q80達164560超標降q42保95KB內）、contain＋深暖棕底#1e1610，直立/橫擺人物與招牌不切，文件相對路徑＋preload），底部 TAP TO START 呼吸光效引導；點擊/觸控/Enter/Space 解鎖 AudioContext＋系統提示音，0.6秒淡出接軌浮游城 LINK START，防重複觸發、登出回 LINK 不重播；170章/數值/玩法/存檔key不變，舊存檔相容" },
@@ -2110,7 +2128,7 @@ document.addEventListener('touchend',function(e){
       { id: "NPC_BLACKSMITH", name: "鍛造師．克勞德", role: "BLACKSMITH", kind: "forge", gridPos: { x: 22.5, y: 6 }, indicatorColor: "#FF9100", greeting: "只要有礦石跟 Col，我就能幫你把武器敲上 +10！聖潔細劍更能敲上 +15。超過 +4 記得帶保護石。" },
       { id: "NPC_SQUAD_OFFICER", name: "攻略組情報官", role: "SQUAD_MENU", kind: "squad", gridPos: { x: 5, y: 13 }, indicatorColor: "#E040FB", greeting: "單打獨鬥在艾恩葛朗特是活不下去的，在這裡編制你的雙人小隊與 Switch 搭檔吧！" },
       { id: "NPC_TELEPORT_GATE", name: "轉移門管理員", role: "FLOOR_TELEPORT", kind: "gate", gridPos: { x: 20, y: 16.5 }, indicatorColor: "#00E5FF", greeting: "請選擇要傳送的樓層。注意：第 3~6 層死亡掉裝、第 7 層起永久陣亡！" },
-      { id: "NPC_ARGO", name: "情報販子．阿爾戈", role: "BOSS_INTEL", kind: "argo", gridPos: { x: 23.5, y: 12.5 }, indicatorColor: "#FFD76A", greeting: "喲，攻略者。接我的情報委託免費解鎖本層領主情報，或300 Col直接買，童叟無欺。" }
+      { id: "NPC_ARGO", name: "情報販子．阿爾戈", role: "BOSS_INTEL", kind: "argo", gridPos: { x: 22.5, y: 13.8 } /* 10-4-2：阿爾戈移中東南岸，避開東木橋引道與右下 */, indicatorColor: "#FFD76A", greeting: "喲，攻略者。接我的情報委託免費解鎖本層領主情報，或300 Col直接買，童叟無欺。" }
     ],
     EVENT_NPCS: {
       STORY_UNLOCK_RAPIER: { id: "STORY_UNLOCK_RAPIER", name: "受困的閃光細劍使", floor: 2, zone: "DUNGEON_MID_ROOM", triggerOnce: true, dialogue: ["「呼……謝謝你幫忙引開那些蜥蜴人！討伐第 2 層領主之後，我就正式與你組隊。」", "「如果不介意的話，接下來請讓我與你組隊一起攻略吧！」"], rewardAction: { type: "UNLOCK_CHARACTER", charId: "FLASH_RAPIER" } },
@@ -2303,21 +2321,21 @@ document.addEventListener('touchend',function(e){
       spawn: { x: 14, y: 22 },
       portal: { x: 16, y: 17.5 },
       exit: { x: 16, y: 26.5 },
-      storySpots: { questBlack: { x: 11.5, y: 18.5 }, story: { x: 23.5, y: 22.5 } },
+      storySpots: { questBlack: { x: 11.5, y: 18.5 }, story: { x: 8.5, y: 19.5 } } /* 10-4-2：劇情 NPC 由右下移至西側廣場，右下僅留傳送門/管理員/出口 */,
       plaza: { cx: 16, cy: 17.5, r: 6, colors: ["#cfd6e4", "#aeb8cc"] },
       shopStreet: { maxY: 9.5, color: "#8a4a3a", alt: "#7a3f31" },
       training: { maxX: 10.5, minY: 18.5, color: "#5e6e52", alt: "#54654a" },
       base: { color: "#3d4a68", alt: "#36425e" },
-      stalls: [
-        { x: 7, y: 3, kind: "stall", label: "道具攤位", awning: "#2e9e6b" },
-        { x: 15, y: 3, kind: "stall", label: "武具攤位", awning: "#2e7bd6" },
-        { x: 22.5, y: 3.5, kind: "workshop", label: "鍛造工坊", awning: "#c96a2e" }
+      stalls: [ /* 10-4-2：木製攤位全數改庫倫諾夫彩色山牆／橘瓦歐式屋（不可穿越，標籤保留店名） */
+        { x: 7, y: 3, kind: "krumlovHouse", label: "道具店", palette: 2, gable: 0 },
+        { x: 15, y: 3, kind: "krumlovHouse", label: "武具店", palette: 3, gable: 1 },
+        { x: 22.5, y: 3.5, kind: "krumlovHouse", label: "石造鍛造工坊", palette: 5, gable: 2 }
       ],
-      buildings: [{ x: 3, y: 2.2 }, { x: 11, y: 2.2 }, { x: 19, y: 2.2 }, { x: 26, y: 2.2 }, { x: 2.2, y: 9 }, { x: 25.8, y: 9.5 }, { x: 2.2, y: 15.5 }, { x: 25.8, y: 20 }],
+      buildings: [{ x: 2.2, y: 15.5 }], /* 10-4-2：右下灰屋 (25.8,20) 移除，西側建築改山牆屋（townDecor），右下動線清爽 */
       furnace: { x: 25.5, y: 7, kind: "furnace", label: "打鐵熔爐" },
       dummies: [{ x: 4.5, y: 20 }, { x: 7, y: 22 }, { x: 4.5, y: 24 }],
       lamps: [{ x: 3.5, y: 5.5 }, { x: 24.5, y: 5.5 }, { x: 3.5, y: 24.5 }, { x: 24.5, y: 24.5 }, { x: 11, y: 12.5 }, { x: 21, y: 12.5 }, { x: 11, y: 22.5 }, { x: 21, y: 22.5 }],
-      flowerbeds: [{ x: 10.5, y: 9.5 }, { x: 21, y: 11 }, { x: 9.5, y: 16 }, { x: 18.5, y: 24 }, { x: 5, y: 9 }, { x: 24, y: 15.5 }]
+      flowerbeds: [{ x: 10.5, y: 12.8 }, { x: 21, y: 11 }, { x: 9.5, y: 16 }, { x: 18.5, y: 24 }, { x: 4.2, y: 12.2 }, { x: 24, y: 15.5 }] /* 10-4-1：花圃避開河道移至南岸 */
     },
     field: {
       map: { w: 42, h: 42 },
@@ -2346,6 +2364,20 @@ document.addEventListener('touchend',function(e){
   function townThemeForFloor(floor) {
     const f = +floor || 1;
     return f <= 5 ? TOWN_THEMES["1-5"] : f <= 10 ? TOWN_THEMES["6-10"] : f <= 15 ? TOWN_THEMES["11-15"] : TOWN_THEMES["16-20"];
+  }
+  /* ===== 10-4-1 庫倫諾夫河橋城鎮：蜿蜒河道（不可穿越）＋雙橋串聯兩岸 =====
+     河道中心線 y = 9.7 + sin((x-2)/24*2PI - 0.4)，半寬 0.95；北岸為商店街
+     （道具/武具/鍛造 NPC 與攤位），南岸為廣場/傳送門/出生點。主石橋 x=15.8、
+     西木橋 x=5.8 橋面可通行，其餘河面 walkable/isWall 一律阻擋。 */
+  var TOWN_RIVER_1041 = { halfWidth: 0.95, bridges: [{ x: 15.8, half: 1.05, kind: "stone", label: "庫倫諾夫主石橋" }, { x: 5.8, half: 0.8, kind: "wood", label: "西木橋" }, { x: 23.8, half: 0.8, kind: "wood", label: "東木橋" }] /* 10-4-2：新增東木橋串聯鍛造北岸與南岸，三橋動線 */ };
+  function townRiverCenterY1041(x) { return 9.7 + Math.sin((x - 2) / 24 * Math.PI * 2 - 0.4); }
+  function townBridgeAt1041(x, y) {
+    const c = townRiverCenterY1041(x);
+    return TOWN_RIVER_1041.bridges.find((b) => Math.abs(x - b.x) <= b.half && Math.abs(y - c) <= 2.35) || null;
+  }
+  function townRiverAt1041(x, y) { return Math.abs(y - townRiverCenterY1041(x)) < TOWN_RIVER_1041.halfWidth && !townBridgeAt1041(x, y); }
+  function townSolidRadius1041(kind) {
+    return { stall: 1.05, workshop: 1.05, building: 1.1, lakeHouse: 1.1, krumlovHouse: 1.1, furnace: 0.8, lamp: 0.34, lantern: 0.34, crystalLamp: 0.34, goldPillar: 0.5, sakuraTree: 0.55, iceCrystal: 0.5 }[kind] || 0;
   }
   var FLOOR_THEMES = { "1": { name: "起始草原", fieldBgColor: "#12261c", tileMainColor: "#2e6e3e", tileSubColor: "#2a6339", wallColor: "#5a6a8a", dungeonMainColor: "#33333f", dungeonSubColor: "#2c2c38", weatherEffect: "none", weatherLabel: "無", landmark: "grassland", accent: "#7bc47f" }, "2": { name: "西部峽谷", fieldBgColor: "#2a1e14", tileMainColor: "#8a6a44", tileSubColor: "#7a5c38", wallColor: "#6e5238", dungeonMainColor: "#3a322a", dungeonSubColor: "#322a24", weatherEffect: "none", weatherLabel: "無", landmark: "canyon", accent: "#d8a86a" }, "3": { name: "迷霧森林", fieldBgColor: "#10241e", tileMainColor: "#24503e", tileSubColor: "#1e4434", wallColor: "#2e5a44", dungeonMainColor: "#26332c", dungeonSubColor: "#202b25", weatherEffect: "none", weatherLabel: "無", landmark: "forest", accent: "#5ac8a0" }, "4": { name: "水都羅維亞", fieldBgColor: "#0a1e3a", tileMainColor: "#14467e", tileSubColor: "#0f3a6e", wallColor: "#2a5a8a", dungeonMainColor: "#16383e", dungeonSubColor: "#122e34", weatherEffect: "none", weatherLabel: "無", landmark: "gondola", accent: "#4dc3ff", bridgeColor: "#b8bcc6", bridgeAlt: "#a4a8b4" }, "5": { name: "遺跡都市", fieldBgColor: "#1c1626", tileMainColor: "#4a4258", tileSubColor: "#3e3850", wallColor: "#5a506e", dungeonMainColor: "#1e1c26", dungeonSubColor: "#17151f", weatherEffect: "none", weatherLabel: "無", landmark: "flagAltar", accent: "#5a8aff" }, "6": { name: "機關之城", fieldBgColor: "#241a10", tileMainColor: "#6e5a34", tileSubColor: "#4a4238", wallColor: "#8a6a34", dungeonMainColor: "#5e4e2e", dungeonSubColor: "#3e3830", weatherEffect: "none", weatherLabel: "無", landmark: "gear", accent: "#ffd76a" }, "7": { name: "地下鬥技場", fieldBgColor: "#2e2010", tileMainColor: "#c8a05e", tileSubColor: "#b8904e", wallColor: "#7a4a34", dungeonMainColor: "#4e2c22", dungeonSubColor: "#40241c", weatherEffect: "sand", weatherLabel: "沙塵", landmark: "weaponRack", accent: "#e85a3a", maxParticles: 70 }, "8": { name: "冰雪凍原", fieldBgColor: "#16283e", tileMainColor: "#dcecf8", tileSubColor: "#a8cce8", wallColor: "#7ab0d8", dungeonMainColor: "#1e3a56", dungeonSubColor: "#182e46", weatherEffect: "snow", weatherLabel: "飄雪", landmark: "iceCrystal", accent: "#bfe8ff", maxParticles: 90, iceSlide: true }, "9": { name: "精靈戰爭聖壇", fieldBgColor: "#0e2418", tileMainColor: "#1e5a3e", tileSubColor: "#184c34", wallColor: "#3a2a56", dungeonMainColor: "#2a1e3e", dungeonSubColor: "#221834", weatherEffect: "none", weatherLabel: "無", landmark: "twinSwords", accent: "#ffd76a" }, "10": { name: "和風古都櫻花城", fieldBgColor: "#2a1620", tileMainColor: "#8a7a6a", tileSubColor: "#7a6a5c", wallColor: "#6e4a34", dungeonMainColor: "#5e4632", dungeonSubColor: "#4e3a2a", weatherEffect: "sakura", weatherLabel: "櫻花雨", landmark: "torii", accent: "#ffb8d8", maxParticles: 80, carpetColor: "#7a2434" } };
   Object.assign(FLOOR_THEMES, FLOOR_THEMES_F11_20);
@@ -3943,16 +3975,41 @@ document.addEventListener('touchend',function(e){
     bindShopButtons(() => openForge("upgrade", { who, slot }));
   }
   var touchCdBtns = {};
-  function updateTouchCd() {
+  function updateTouchCd() { /* 10-4：技能可用亮黃高亮、冷卻中灰色遮罩＋進度＋秒數（雙端同一套）；10-4-2 疾跑/閃避納入亮黃集合 */
     const map2 = { sonic: [S.player.skill1Cd || 0, weaponType().skill1.cd], skill2: [S.player.skill2Cd || 0, weaponType().skill2.cd], switch: [S.player.switchCd || 0, 10], ult: [S.player.ultCd || 0, leader().ult.cd], dodge: [Math.max(0, S.player.dodgeCd || 0), 0.9], sprint: [Math.max(0, S.player.sprintCd || 0), 3], atk: [Math.max(0, S.player.atkCd || 0), weaponType().atkCd] };
+    const skillKeys104 = { sonic: 1, skill2: 1, ult: 1, switch: 1, dodge: 1, sprint: 1 }; /* 10-4-2：疾跑 Shift／閃避 F 同步可用亮黃（冷卻灰遮罩＋秒數原已共用） */
     for (const k in map2) {
       const b = touchCdBtns[k];
       if (!b)
         continue;
-      const cd = map2[k][0], mx = map2[k][1];
-      b.style.background = cd > 0 ? "conic-gradient(rgba(0,60,100,.85) " + Math.min(1, cd / mx) * 360 + "deg, rgba(10,15,25,.8) 0deg)" : "rgba(10,15,25,.8)";
-      b.style.boxShadow = cd <= 0 ? "0 0 8px rgba(61,220,90,.8)" : "none";
-      b.title = cd > 0 ? cd.toFixed(1) + "s" : "就緒";
+      const cd = map2[k][0], mx = map2[k][1], ready = cd <= 0;
+      b.dataset.cdState = ready ? "ready" : "cooling";
+      b.classList.toggle("cdReady104", ready && !!skillKeys104[k]);
+      b.classList.toggle("cdCooling104", !ready);
+      if (ready) {
+        b.style.background = skillKeys104[k] ? "radial-gradient(circle at 50% 42%,rgba(255,240,120,.5),rgba(90,70,0,.88) 72%)" : "rgba(10,15,25,.8)";
+        b.style.boxShadow = "";
+      } else {
+        b.style.background = "conic-gradient(rgba(88,94,106,.94) " + Math.min(1, cd / mx) * 360 + "deg, rgba(26,30,40,.9) 0deg)";
+        b.style.boxShadow = "none";
+      }
+      let sec = b.querySelector(".cdSec104");
+      if (!ready) {
+        if (!sec) {
+          sec = document.createElement("span");
+          sec.className = "cdSec104";
+          b.appendChild(sec);
+        }
+        const txt = cd >= 10 ? String(Math.ceil(cd)) : cd.toFixed(1);
+        if (sec.textContent !== txt)
+          sec.textContent = txt;
+        sec.style.display = "flex";
+      } else if (sec)
+        sec.style.display = "none";
+      b.title = ready ? "就緒" : "冷卻中 " + cd.toFixed(1) + "s";
+      const _al104 = k + (ready ? " 可用" : " 冷卻中 " + cd.toFixed(1) + " 秒");
+      if (b.getAttribute("aria-label") !== _al104)
+        b.setAttribute("aria-label", _al104);
     }
   }
   var joy = document.getElementById("joy");
@@ -4733,16 +4790,54 @@ document.addEventListener('touchend',function(e){
         g.fillStyle = wall ? "#4a4a66" : S.player.scene === "TOWN" ? "#1d3461" : S.player.scene === "FIELD" ? (FLOOR_THEMES[S.player.floor] || {}).tileMainColor || "#1c4429" : S.player.scene === "BOSS" ? "#3a1c4d" : (FLOOR_THEMES[S.player.floor] || {}).dungeonMainColor || "#26324f";
         g.fillRect(ox + x * sc, oy + y * sc, Math.ceil(sc), Math.ceil(sc));
       }
+    if (S.player.scene === "TOWN") { /* 10-4-1：小地圖河道藍帶＋橋面＋橘屋點（任務黃光在後續 prop 層保留） */
+      g.save();
+      g.strokeStyle = "#2e9fd8";
+      g.lineWidth = Math.max(4, sc * 1.9);
+      g.lineCap = "round";
+      g.beginPath();
+      for (let _rx = 0;_rx <= 28; _rx += 1) {
+        const _px = ox + _rx * sc, _py = oy + townRiverCenterY1041(_rx) * sc;
+        if (_rx === 0) g.moveTo(_px, _py); else g.lineTo(_px, _py);
+      }
+      g.stroke();
+      g.fillStyle = "#d8c49a";
+      for (const _b of TOWN_RIVER_1041.bridges)
+        g.fillRect(ox + (_b.x - _b.half) * sc, oy + (townRiverCenterY1041(_b.x) - 2.2) * sc, _b.half * 2 * sc, 4.4 * sc);
+      g.fillStyle = "#e07f3a";
+      for (const _d of S.map.decor || [])
+        if (_d.kind === "krumlovHouse") { g.beginPath(); g.arc(ox + _d.x * sc, oy + _d.y * sc, 3, 0, 7); g.fill(); }
+      g.restore();
+    }
     const dot = (x, y, color, r) => {
       g.fillStyle = color;
       g.beginPath();
       g.arc(ox + x * sc, oy + y * sc, r, 0, 7);
       g.fill();
     };
+    for (const o of S.map.obstacles || []) { /* 10-4：不可穿越物件小地圖灰點、據點橘點 */
+      if (!seen(o.x, o.y))
+        continue;
+      if (o.campId != null)
+        dot(o.x, o.y, o.kind === "campfire" ? "#ff9a3d" : "#ffb86b", 4);
+      else
+        dot(o.x, o.y, "rgba(200,205,215,.75)", 2.6);
+    }
     for (const p of S.map.props) {
       if (!seen(p.x, p.y))
         continue;
       const _qm1038r = p.questMark === "!" || p.questMark === "★"; /* 10-3-8R 可接/可回報任務 NPC 黃光 */
+      if (p.kind === "lab") { /* 10-4：隨機迷宮入口紫光脈衝圈（與距離提示同步同一 prop） */
+        const _ph104 = Date.now() % 1400 / 1400;
+        g.save();
+        g.strokeStyle = "#c77dff";
+        g.lineWidth = 2.5;
+        g.globalAlpha = 0.95 - _ph104 * 0.7;
+        g.beginPath();
+        g.arc(ox + p.x * sc, oy + p.y * sc, 7 + _ph104 * 12, 0, 7);
+        g.stroke();
+        g.restore();
+      }
       if (S.guideActive && S.guideTargetKind && p.kind === S.guideTargetKind) {
         const _bl = Math.floor(Date.now() / 350) % 2 === 0;
         dot(p.x, p.y, _bl ? "#ff3b30" : "#ffd76a", _bl ? 10 : 7);
@@ -5285,7 +5380,7 @@ document.addEventListener('touchend',function(e){
       chatFilter.system = !chatFilter.system;
     });
     syncSwitchBox();
-    logMsg("system", "歡迎來到艾恩葛朗特。點左上頭像展開 SAO 系統選單（" + VERSION_INFO.label + "），右側直排是消耗品，左側「<」展開任務追蹤、左下💬展開世界／系統頻道；點左上角色卡可上收僅留血條，小地圖黃光閃爍處是可接／可回報的任務 NPC。");
+    logMsg("system", "歡迎來到艾恩葛朗特。點左上頭像展開 SAO 系統選單（" + VERSION_INFO.label + "），右側直排是消耗品，左側「<」展開任務追蹤、左下💬展開世界／系統頻道；點左上角色卡可上收僅留血條，小地圖黃光閃爍處是可接／可回報的任務 NPC。技能與疾跑（Shift）／閃避（F）亮黃代表可用、灰色遮罩顯示冷卻秒數；野外迷宮入口每次隨機生成（看小地圖紫光圈與左上距離提示），巨石/巨樹/遺跡/壞馬車不可穿越，怪物會在篝火/遺跡/壞馬車據點群聚。城鎮是庫倫諾夫河橋風格：道具店、武具店與石造鍛造工坊都是彩色山牆橘瓦屋，河道不可穿越，過西木橋、主石橋或東木橋到北岸找商店與鍛造；劇情與支線 NPC 在西側廣場，右下是傳送門與出城光柱；走到建築、巨樹等物件後方時物件會自動半透明。");
     document.addEventListener("pointerdown", (e) => {
       if (!S.saoMenuOpen)
         return;
@@ -6023,9 +6118,9 @@ document.addEventListener('touchend',function(e){
       for (const id in S.player.charStates)
         S.player.charStates[id].hpRatio = 1;
     }
-    floater(S.player, "✚ FULL HEAL", "#3ddc5a");
+    floater(S.player, "✚ FULL HEAL", FLOATER_1043.colors.heal, "heal"); /* 10-4-3：回血翠綠 */
     if (S.partner)
-      floater(S.partner, "✚ FULL HEAL", "#3ddc5a");
+      floater(S.partner, "✚ FULL HEAL", FLOATER_1043.colors.heal, "heal");
     spawnSkillVfx({ trailColor: "#3ddc5a", coreColor: "#bfffc9", hitstopSec: 0, shakeIntensity: 0 });
     if (SoundSynth.playHeal)
       SoundSynth.playHeal();
@@ -6195,8 +6290,7 @@ document.addEventListener('touchend',function(e){
       S.player.buffAllT = 8;
       floater(S.player, "全屬性 +15%（8秒）", "#b8a8ff");
     }
-    if (sk.buff === "heal")
-      S.player.hp = Math.min(maxHp(), S.player.hp + maxHp() * (signatureActive("SILICA_TAMER") ? 0.3 : 0.15));
+    if (sk.buff === "heal") { const _hb1043 = S.player.hp; S.player.hp = Math.min(maxHp(), S.player.hp + maxHp() * (signatureActive("SILICA_TAMER") ? 0.3 : 0.15)); healFloater1043(S.player, S.player.hp - _hb1043); } /* 10-4-3 */
     if (sk.buff === "flame") {
       S.player.buffAtkT = 6;
       for (const m of [...S.monsters])
@@ -6259,8 +6353,7 @@ document.addEventListener('touchend',function(e){
         hitAny = true;
         hitDummy(d, Math.round(playerAtk() * u.mult * (u.crit ? 1.5 : 1)), true);
       }
-    if (u.heal && hitAny)
-      S.player.hp = Math.min(maxHp(), S.player.hp + maxHp() * u.heal);
+    if (u.heal && hitAny) { const _hb1043 = S.player.hp; S.player.hp = Math.min(maxHp(), S.player.hp + maxHp() * u.heal); healFloater1043(S.player, S.player.hp - _hb1043); } /* 10-4-3 */
     save(true);
     return true;
   }
@@ -6362,7 +6455,13 @@ document.addEventListener('touchend',function(e){
       }
     } else if (d > 1.4) {
       const ox = S.partner.x, oy = S.partner.y;
-      if (!partnerPathStep(dt)) {
+      const _bank1041 = (e) => Math.sign(e.y - townRiverCenterY1041(e.x));
+      if (S.player.scene === "TOWN" && _bank1041(S.partner) !== _bank1041(S.player) && Math.abs(S.partner.y - townRiverCenterY1041(S.partner.x)) > 0.4) { /* 10-4-1：搭檔跨岸先走橋面路點，不涉水不卡岸 */
+        const _b1041 = TOWN_RIVER_1041.bridges.slice().sort((a, b) => Math.abs(a.x - S.partner.x) + Math.abs(a.x - S.player.x) - (Math.abs(b.x - S.partner.x) + Math.abs(b.x - S.player.x)))[0];
+        const _a1041 = Math.atan2(townRiverCenterY1041(_b1041.x) - S.partner.y, _b1041.x - S.partner.x);
+        S.partner.face = _a1041;
+        moveEntity(S.partner, Math.cos(_a1041) * 5.1 * dt, Math.sin(_a1041) * 5.1 * dt);
+      } else if (!partnerPathStep(dt)) {
         const a = Math.atan2(S.player.y - S.partner.y, S.player.x - S.partner.x);
         S.partner.face = a;
         moveEntity(S.partner, Math.cos(a) * 5.1 * dt, Math.sin(a) * 5.1 * dt);
@@ -6386,7 +6485,11 @@ document.addEventListener('touchend',function(e){
     if (S.player.scene !== "TOWN" && !(S.partner.iframes > 0)) {
       for (const m of S.monsters)
         if (m.hp > 0 && !m.isRabbit && dist(S.partner, m) < 1.1) {
-          S.partner.hp -= m.cfg.svda.str * 1.2 * dt;
+          const _cd1043 = m.cfg.svda.str * 1.2 * dt;
+          S.partner.hp -= _cd1043;
+          S.partner._hurtAcc1043 = (S.partner._hurtAcc1043 || 0) + _cd1043; /* 10-4-3：接觸持續傷害每0.6秒聚合一筆受擊跳字，不逐幀爆量 */
+          S.partner._hurtAccT1043 = (S.partner._hurtAccT1043 || 0) + dt;
+          if (S.partner._hurtAccT1043 >= 0.6) { hurtFloater1043(S.partner, S.partner._hurtAcc1043); S.partner._hurtAcc1043 = 0; S.partner._hurtAccT1043 = 0; }
           S.partner.flash = 0.1;
           if (S.partner.hp <= 0) {
             S.partner.hp = 0;
@@ -6420,7 +6523,9 @@ document.addEventListener('touchend',function(e){
       return;
     if (!S.partner || S.partner.down || S.partner.iframes > 0 || S.player.scene === "TOWN")
       return;
-    S.partner.hp -= Math.max(1, Math.round(dmg * 0.6));
+    const _pd1043 = Math.max(1, Math.round(dmg * 0.6));
+    S.partner.hp -= _pd1043;
+    hurtFloater1043(S.partner, _pd1043); /* 10-4-3：搭檔受擊鮮紅跳字（原無跳字） */
     S.partner.flash = 0.15;
     if (S.partner.hp <= 0) {
       S.partner.hp = 0;
@@ -6604,9 +6709,47 @@ document.addEventListener('touchend',function(e){
       logMsg("system", "升級全回復：隊長與搭檔 HP 100% 回滿、力竭解除");
     }
   }
-  function floater(e, text, color) {
-    const n = S.floaters.filter((f) => Math.abs(f.x - e.x) < 0.1 && Math.abs(f.y - e.y) < 0.1).length;
-    S.floaters.push({ x: e.x, y: e.y, z: 1.6 + n * 1.1, text, color: color || "#fff", t: 0 });
+  /* 10-4-3：三色跳字（玩家輸出亮白/技能金黃/暴擊亮金加大描邊、玩家與搭檔受擊鮮紅橘紅、回血翠綠）＋共用上限淘汰（全域24、單體6，低優先舊字先淘汰，連擊/圍毆不爆量堆疊） */
+  var FLOATER_1043 = { max: 24, perEntity: 6, life: 1.2,
+    colors: { out: "#ffffff", skill: "#ffd76a", crit: "#ffd21f", hurt: "#ff2e1f", heal: "#2ee66b" },
+    sizes: { out: 15, skill: 16, crit: 21, hurt: 18, heal: 16, misc: 14 },
+    prio: { crit: 5, hurt: 4, heal: 3, skill: 2, out: 2, misc: 1 } };
+  function floaterKind1043(color, kind) {
+    if (kind && FLOATER_1043.sizes[kind]) return kind;
+    var c = String(color || "").toLowerCase();
+    if (c === "#ff7b7b" || c === "#ff5c5c" || c === "#ff2e1f" || c === "#ff5a1f") return "hurt";
+    if (c === "#7be495" || c === "#3ddc5a" || c === "#2ee66b") return "heal";
+    return "misc";
+  }
+  function floaterEvict1043(list) { /* 淘汰最低優先、最舊的一筆（list 為 S.floaters 的子集參考） */
+    var worst = null;
+    for (const f of list) if (!worst || f.prio < worst.prio || (f.prio === worst.prio && f.t > worst.t)) worst = f;
+    if (worst) S.floaters.splice(S.floaters.indexOf(worst), 1);
+    return worst;
+  }
+  function floater(e, text, color, kind) {
+    if (!e || !S.floaters) return null;
+    kind = floaterKind1043(color, kind);
+    var same = S.floaters.filter((f) => f.ent === e);
+    while (same.length >= FLOATER_1043.perEntity) { floaterEvict1043(same); same = S.floaters.filter((f) => f.ent === e); }
+    while (S.floaters.length >= FLOATER_1043.max) floaterEvict1043(S.floaters);
+    var slot = same.length % 4; /* 同體錯位輪替，避免連擊/圍毆完全重疊 */
+    var f = { ent: e, x: e.x, y: e.y, z: 1.6 + slot * 0.55, ox: (slot % 2 ? 1 : -1) * (6 + slot * 5) + (Math.random() * 10 - 5),
+      text: String(text), color: FLOATER_1043.colors[kind] || color || "#fff", kind: kind,
+      size: FLOATER_1043.sizes[kind] || 14, prio: FLOATER_1043.prio[kind] || 1, t: 0, life: FLOATER_1043.life };
+    S.floaters.push(f);
+    return f;
+  }
+  function outFloater1043(e, amt, crit, isSkill) { /* 玩家輸出：普攻亮白、技能金黃、暴擊亮金加大字 */
+    return floater(e, (crit ? "暴擊 -" : "-") + amt, crit ? FLOATER_1043.colors.crit : isSkill ? FLOATER_1043.colors.skill : FLOATER_1043.colors.out, crit ? "crit" : isSkill ? "skill" : "out");
+  }
+  function hurtFloater1043(e, amt, label) { /* 怪物傷害（玩家/搭檔受擊）：鮮紅 */
+    if (!(amt > 0)) return null;
+    return floater(e, (label || "") + "-" + Math.max(1, Math.round(amt)), FLOATER_1043.colors.hurt, "hurt");
+  }
+  function healFloater1043(e, amt, prefix) { /* 回血/恢復：翠綠 */
+    if (!(amt > 0)) return null;
+    return floater(e, (prefix || "✚ +") + Math.round(amt) + " HP", FLOATER_1043.colors.heal, "heal");
   }
   function makeMonster(cfg, x, y) {
     return { cfg, x, y, home: { x, y }, hp: cfg.stats.maxHp, state: "roam", t: Math.random() * 2, tx: x, ty: y, cd: 0, cds: {}, windup: null, face: 0, z: 0, flash: 0, stunT: 0, enraged: false, charge: null };
@@ -6675,22 +6818,205 @@ document.addEventListener('touchend',function(e){
   function mazeConnected(m) {
     return bfsReachable(m.grid, m.start.x, m.start.y, m.chest.x, m.chest.y) && bfsReachable(m.grid, m.start.x, m.start.y, m.bossDoor.x, m.bossDoor.y);
   }
-  function spawnFieldMonsters() {
+  /* ===== 10-4 野外佈局：不可穿越物件／據點群聚／隨機迷宮入口 =====
+     每次進入野外重新生成：迷宮入口隨機挑合法位置（距出生點 >=24 格、
+     避開回城陣/石柱/地標/劇情 NPC/阻擋物，F4 水都只落在橋面）；
+     8 個據點（篝火x3/遺跡x3/壞馬車x2）＋巨石x5/巨樹x5 共 18 個
+     不可穿越物件；生成後以 BFS 連通性驗證（出生點可達入口與每個
+     據點），不過就整組重擲，杜絕入口/據點被圍死卡死。42x42 不變。 */
+  var FIELD_OBSTACLE_104 = {
+    boulder: { r: 0.85, label: "巨石" },
+    giantTree: { r: 0.72, label: "巨樹" },
+    ruins: { r: 1, label: "遺跡" },
+    brokenCart: { r: 0.92, label: "壞馬車" },
+    campfire: { r: 0.46, label: "篝火營地" }
+  };
+  function _fieldReserved104(floor) {
+    const pts = [{ x: 2, y: 2, r: 3.4 }, { x: 3, y: 3, r: 3.4 }, { x: 3.6, y: 1.6, r: 1.4 }];
+    for (const q of SCENE_CONFIG.field.pillars)
+      pts.push({ x: q.x, y: q.y, r: 1.7 });
+    const lm = LANDMARK_LAYOUT[floor];
+    if (lm && lm.scene === "FIELD")
+      pts.push({ x: lm.x, y: lm.y, r: (lm.collisionR || 0.8) + 1.3 });
+    if (floor === 3)
+      pts.push({ x: 35, y: 24.5, r: 2.2 });
+    if (floor === 8)
+      pts.push({ x: 21, y: 21, r: 2.2 });
+    return pts;
+  }
+  function _fieldWater104(floor, x, y, lab) { /* F4 水都：橋面＋出生台＋入口前庭以外皆水域（與 sceneZoneAt 同口徑） */
+    if (floor !== 4)
+      return false;
+    if (Math.hypot(x - 2, y - 2) <= 2.6)
+      return false;
+    if (lab && Math.hypot(x - lab.x, y - lab.y) <= 3.6)
+      return false;
+    return !(Math.abs(x - 21) <= 1.3 || Math.abs(y - 21) <= 1.3 || Math.abs(y - 3) <= 1.3 || Math.abs(y - 39) <= 1.3 || Math.abs(x - 39) <= 1.3);
+  }
+  function _sampleFieldPoint104(floor) {
+    if (floor === 4) { /* 水都只沿橋面取樣，偏橋緣留出通路 */
+      const segs = [["v", 21], ["h", 21], ["h", 3], ["h", 39], ["v", 39]];
+      const sg = segs[Math.floor(Math.random() * segs.length)];
+      const t = 3 + Math.random() * 36, off = (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.35);
+      return sg[0] === "v" ? { x: sg[1] + off, y: t } : { x: t, y: sg[1] + off };
+    }
+    return { x: 3.2 + Math.random() * 35.6, y: 3.2 + Math.random() * 35.6 };
+  }
+  function _fieldLayoutConnected104(floor, lab, obstacles, camps) {
+    const lm = LANDMARK_LAYOUT[floor];
+    const blocked = (cx, cy) => {
+      const x = cx + 0.5, y = cy + 0.5;
+      if (_fieldWater104(floor, x, y, lab))
+        return true;
+      for (const o of obstacles)
+        if (Math.hypot(x - o.x, y - o.y) < o.r + 0.32)
+          return true;
+      for (const q of SCENE_CONFIG.field.pillars)
+        if (Math.hypot(x - q.x, y - q.y) < 1.07)
+          return true;
+      if (lm && lm.scene === "FIELD" && Math.hypot(x - lm.x, y - lm.y) < (lm.collisionR || 0.8) + 0.32)
+        return true;
+      return false;
+    };
+    const seen = new Set(["3,3"]), q = [[3, 3]];
+    while (q.length) {
+      const [cx, cy] = q.shift();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy, k = nx + "," + ny;
+        if (nx < 0 || ny < 0 || nx >= 42 || ny >= 42 || seen.has(k) || blocked(nx, ny))
+          continue;
+        seen.add(k);
+        q.push([nx, ny]);
+      }
+    }
+    const reachNear = (pt, r) => {
+      for (let cy = 0;cy < 42; cy++)
+        for (let cx = 0;cx < 42; cx++)
+          if (seen.has(cx + "," + cy) && Math.hypot(cx + 0.5 - pt.x, cy + 0.5 - pt.y) <= r)
+            return true;
+      return false;
+    };
+    if (!reachNear(lab, 1.8))
+      return false;
+    for (const c of camps)
+      if (!reachNear(c, 3.4))
+        return false;
+    return true;
+  }
+  function genFieldLayout104(floor) {
+    floor = +floor || 1;
+    const reserved = _fieldReserved104(floor);
+    const campKinds = ["campfire", "ruins", "brokenCart", "campfire", "ruins", "campfire", "brokenCart", "ruins"];
+    const pureKinds = ["boulder", "giantTree", "boulder", "giantTree", "boulder", "giantTree", "boulder", "giantTree", "boulder", "giantTree"];
+    for (let attempt = 0;attempt < 90; attempt++) {
+      const relax = attempt >= 45 ? 0.82 : 1;
+      let lab = null;
+      for (let k = 0;k < 320 && !lab; k++) {
+        const p = floor === 4 ? _sampleFieldPoint104(4) : { x: 4.5 + Math.random() * 33, y: 4.5 + Math.random() * 33 };
+        if (Math.hypot(p.x - 3, p.y - 3) < 24 * relax)
+          continue;
+        if (reserved.some((r) => Math.hypot(p.x - r.x, p.y - r.y) < r.r + 1.2))
+          continue;
+        if (_fieldWater104(floor, p.x, p.y, null))
+          continue;
+        lab = { x: +p.x.toFixed(2), y: +p.y.toFixed(2) };
+      }
+      if (!lab)
+        continue;
+      const obstacles = [], camps = [];
+      const place = (kind, isCamp) => {
+        const base = FIELD_OBSTACLE_104[kind];
+        const r = floor === 4 ? Math.min(base.r, 0.58) : base.r;
+        for (let k = 0;k < 280; k++) {
+          const p = _sampleFieldPoint104(floor);
+          if (p.x < 2.6 || p.y < 2.6 || p.x > 39.4 || p.y > 39.4)
+            continue;
+          if (Math.hypot(p.x - 3, p.y - 3) < (isCamp ? 9 : 5.5) * relax)
+            continue;
+          if (Math.hypot(p.x - lab.x, p.y - lab.y) < (isCamp ? 5 : 3.2) * relax)
+            continue;
+          if (reserved.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < q.r + r * 0.6))
+            continue;
+          if (_fieldWater104(floor, p.x, p.y, lab))
+            continue;
+          if (obstacles.some((o) => Math.hypot(p.x - o.x, p.y - o.y) < (isCamp && o.campId != null ? 8 * relax : Math.max(3.1 * relax, (o.r + r) * 1.7))))
+            continue;
+          const ob = { x: +p.x.toFixed(2), y: +p.y.toFixed(2), kind, r, label: base.label, campId: isCamp ? camps.length : null };
+          obstacles.push(ob);
+          if (isCamp)
+            camps.push({ id: camps.length, x: ob.x, y: ob.y, kind, label: base.label + "據點" });
+          return true;
+        }
+        return false;
+      };
+      let ok = true;
+      for (const kind of campKinds)
+        if (!place(kind, true)) { ok = false; break; }
+      if (ok)
+        for (const kind of pureKinds)
+          if (!place(kind, false)) { ok = false; break; }
+      if (!ok)
+        continue;
+      if (!_fieldLayoutConnected104(floor, lab, obstacles, camps))
+        continue;
+      return { lab, obstacles, camps, attempts: attempt + 1, fallback: false };
+    }
+    /* 保底佈局：90 次重擲仍失敗時使用（固定分散、避開出生點與中央地標，F4 沿橋面） */
+    const fbCamps = floor === 4 ? [[21.7, 10, "campfire"], [10, 21.7, "ruins"], [32, 20.3, "brokenCart"], [20.3, 32, "campfire"], [38.3, 12, "ruins"], [12, 38.3, "campfire"], [30, 38.3, "brokenCart"], [38.3, 30, "ruins"]] : [[12, 8, "campfire"], [30, 10, "ruins"], [10, 24, "brokenCart"], [25, 19, "campfire"], [34, 28, "ruins"], [16, 34, "campfire"], [28, 36, "brokenCart"], [36, 16, "ruins"]];
+    const fbPure = floor === 4 ? [[20.3, 15, "boulder"], [15, 20.3, "giantTree"], [26, 21.7, "boulder"], [21.7, 27, "giantTree"], [38.3, 21, "boulder"]] : [[18, 12, "boulder"], [8, 16, "giantTree"], [32, 20, "boulder"], [20, 28, "giantTree"], [12, 31, "boulder"]];
+    const obstacles = [], camps = [];
+    for (const [x, y, kind] of fbCamps) {
+      const ob = { x, y, kind, r: floor === 4 ? Math.min(FIELD_OBSTACLE_104[kind].r, 0.58) : FIELD_OBSTACLE_104[kind].r, label: FIELD_OBSTACLE_104[kind].label, campId: camps.length };
+      obstacles.push(ob);
+      camps.push({ id: camps.length, x, y, kind, label: FIELD_OBSTACLE_104[kind].label + "據點" });
+    }
+    for (const [x, y, kind] of fbPure)
+      obstacles.push({ x, y, kind, r: floor === 4 ? Math.min(FIELD_OBSTACLE_104[kind].r, 0.58) : FIELD_OBSTACLE_104[kind].r, label: FIELD_OBSTACLE_104[kind].label, campId: null });
+    return { lab: { x: 38, y: 38 }, obstacles, camps, attempts: 90, fallback: true };
+  }
+  function spawnFieldMonsters() { /* 10-4：以據點為中心群聚刷新（8 據點 x 3 隻，總數/組成不變） */
     S.monsters = [];
     const pool = Object.values(MONSTER_CONFIG).filter((m) => m.floor === S.player.floor && (m.zone === "FIELD" || m.zone === "BOTH"));
     if (!pool.length)
       return;
+    const camps = S.map.camps && S.map.camps.length ? S.map.camps : null;
+    const lab = S.map.labEntrance104 || { x: 38, y: 38 };
     for (let i = 0;i < 24; i++) {
       const cfg = pool[i % pool.length];
-      let x = 21, y = 21, ok = false;
-      for (let k = 0;k < 240; k++) {
-        x = 3.5 + Math.random() * 35;
-        y = 3.5 + Math.random() * 35;
-        if (Math.hypot(x - 3, y - 3) < 6 || Math.hypot(x - 38, y - 38) < 3.5)
-          continue;
-        if (walkable(x, y)) {
-          ok = true;
-          break;
+      let x = 21, y = 21, ok = false, camp = null;
+      if (camps) {
+        camp = camps[i % camps.length];
+        const slot = Math.floor(i / camps.length), perCamp = Math.ceil(24 / camps.length);
+        for (let k = 0;k < 180 && !ok; k++) {
+          const ang = slot / perCamp * Math.PI * 2 + camp.id * 0.7 + (Math.random() * 2 - 1) * 0.75;
+          const rad = 1.7 + Math.random() * 1.7;
+          x = camp.x + Math.cos(ang) * rad;
+          y = camp.y + Math.sin(ang) * rad;
+          if (Math.hypot(x - 3, y - 3) < 6 || Math.hypot(x - lab.x, y - lab.y) < 3)
+            continue;
+          if (S.monsters.some((m) => Math.hypot(m.x - x, m.y - y) < 0.85))
+            continue;
+          if (walkable(x, y))
+            ok = true;
+        }
+        for (let k = 0;k < 180 && !ok; k++) { /* 據點周邊擴大半徑找合法點（F4 橋面等窄地形） */
+          const ang = Math.random() * Math.PI * 2, rad = 1.4 + Math.random() * 3.4;
+          x = camp.x + Math.cos(ang) * rad;
+          y = camp.y + Math.sin(ang) * rad;
+          if (Math.hypot(x - 3, y - 3) >= 6 && walkable(x, y))
+            ok = true;
+        }
+      }
+      if (!ok) {
+        for (let k = 0;k < 240; k++) {
+          x = 3.5 + Math.random() * 35;
+          y = 3.5 + Math.random() * 35;
+          if (Math.hypot(x - 3, y - 3) < 6 || Math.hypot(x - lab.x, y - lab.y) < 3.5)
+            continue;
+          if (walkable(x, y)) {
+            ok = true;
+            break;
+          }
         }
       }
       if (!ok) {
@@ -6701,7 +7027,13 @@ document.addEventListener('touchend',function(e){
           y = 21;
         }
       }
-      S.monsters.push(makeMonster(cfg, x, y));
+      const m = makeMonster(cfg, x, y); /* home=出生點，仇恨/脫戰 leash 沿用既有 AI */
+      if (camp) {
+        m.campId = camp.id;
+        m.campKind = camp.kind;
+        m.campLabel = camp.label;
+      }
+      S.monsters.push(m);
     }
   }
   function revealFog() {
@@ -6720,18 +7052,23 @@ document.addEventListener('touchend',function(e){
   }
   function townDecor(floor) {
     const T = SCENE_CONFIG.town, th = townThemeForFloor(floor || S.player && S.player.floor || 1), f = +floor || S.player && S.player.floor || 1;
+    /* 10-4-1 庫倫諾夫彩色山牆／橘瓦屋：上方一排填補留白＋北岸河畔一排＋南岸兩棟，
+       避開攤位/NPC/橋面引道，保留北岸沿河步道與 NPC 互動空間 */
+    const houses1041 = [{ x: 3, y: 2.2 }, { x: 11, y: 2.2 }, { x: 19, y: 2.2 }, { x: 26, y: 2.2 }, { x: 4.6, y: 7 }, { x: 9.8, y: 7.6 }, { x: 12.6, y: 7.4 }, { x: 18.4, y: 6.2 }, { x: 20.9, y: 5.9 }, { x: 2.3, y: 12.8 }, { x: 25.9, y: 13.8 }].map((h, i) => ({ ...h, kind: "krumlovHouse", palette: i % 6, gable: i % 3 }));
     const out = [
       ...T.stalls.map((s) => ({ ...s })),
       { ...T.furnace },
-      ...T.buildings.map((b) => ({ x: b.x, y: b.y, kind: th.buildingKind })),
+      ...T.buildings.map((b, i) => ({ x: b.x, y: b.y, kind: "krumlovHouse", palette: (i + 1) % 6, gable: i % 3 })), /* 10-4-2：城鎮建築全面庫倫諾夫化，不再產生 building/lakeHouse 灰屋 */
+      ...houses1041,
+      { x: 15.8, y: 12.35, kind: "arch1041", label: "河橋拱門" },
       ...T.lamps.map((l) => ({ x: l.x, y: l.y, kind: th.lampKind })),
       ...T.flowerbeds.map((fl) => ({ x: fl.x, y: fl.y, kind: "flowerbed" }))
     ];
     if (f >= 6 && f <= 10) {
-      out.push({ x: 11, y: 8, kind: "gearFloor" }, { x: 21, y: 8, kind: "gearFloor" }, { x: 16, y: 24.5, kind: "gearFloor" }, { x: 5, y: 16, kind: "sakuraTree" }, { x: 27, y: 16, kind: "sakuraTree" }, { x: 9, y: 25, kind: "sakuraTree" }, { x: 23, y: 25, kind: "sakuraTree" });
+      out.push({ x: 11, y: 13.8, kind: "gearFloor" }, { x: 20, y: 13.8, kind: "gearFloor" }, { x: 16, y: 24.5, kind: "gearFloor" }, { x: 5, y: 16, kind: "sakuraTree" }, { x: 27, y: 16, kind: "sakuraTree" }, { x: 9, y: 25, kind: "sakuraTree" }, { x: 23, y: 25, kind: "sakuraTree" });
     }
     if (f >= 11 && f <= 15) {
-      out.push({ x: 11, y: 8, kind: "iceCrystal" }, { x: 21, y: 8, kind: "iceCrystal" }, { x: 6, y: 17, kind: "iceCrystal" }, { x: 26, y: 17, kind: "iceCrystal" });
+      out.push({ x: 11, y: 8, kind: "iceCrystal" }, { x: 19.5, y: 13.2, kind: "iceCrystal" }, { x: 6, y: 17, kind: "iceCrystal" }, { x: 26, y: 17, kind: "iceCrystal" });
     }
     if (f >= 16) {
       out.push({ x: 11.5, y: 14, kind: "goldPillar" }, { x: 20.5, y: 14, kind: "goldPillar" }, { x: 11.5, y: 21, kind: "goldPillar" }, { x: 20.5, y: 21, kind: "goldPillar" });
@@ -6826,9 +7163,7 @@ document.addEventListener('touchend',function(e){
     d.hits = (d.hits || 0) + 1;
     d.lastDamage = real;
     d.totalDamage = (d.totalDamage || 0) + real;
-    if (crit)
-      floater(d, "暴擊!", "#ffd76a");
-    floater(d, "-" + real, isSkill ? "#7bc4ff" : "#fff");
+    outFloater1043(d, real, crit, isSkill); /* 10-4-3：輸出三色（白/金/暴擊亮金） */
     return real;
   }
   function dummiesInArc(range, angle) {
@@ -6854,7 +7189,7 @@ document.addEventListener('touchend',function(e){
       S.player.slowT = Math.max(S.player.slowT || 0, T.slowSec);
       S.player.iframes = Math.max(S.player.iframes || 0, 0.35);
       S.shake = Math.max(S.shake, 0.25);
-      floater(S.player, "地刺 -" + dmg, "#ff7b7b");
+      hurtFloater1043(S.player, dmg, "地刺 "); /* 10-4-3：受擊鮮紅跳字 */
       hits++;
       if (S.player.hp <= 0)
         onPlayerDeath();
@@ -6894,8 +7229,10 @@ document.addEventListener('touchend',function(e){
       S.player.poison = 0;
       const T = SCENE_CONFIG.town;
       S.map = { w: T.map.w, h: T.map.h, walls: null, pillars: [], decor: townDecor(S.player.floor), traps: [], landmarks: [landmarkForFloor(S.player.floor, "TOWN")], props: [landmarkForFloor(S.player.floor, "TOWN"), ...T.dummies.map((d) => ({ x: d.x, y: d.y, label: "訓練木樁", kind: "dummy", hp: Infinity, wobbleT: 0, hits: 0, totalDamage: 0 })), ...NPC_CONFIG.TOWN_NPCS.filter((n) => (!n.requiresBossClear || S.player.bossCleared && S.player.bossCleared[n.requiresBossClear]) && (n.kind !== "argo" || S.player.floor >= 2)).map((n) => ({ x: n.gridPos.x, y: n.gridPos.y, label: n.name + "（E）", kind: n.kind, color: n.indicatorColor, resident: n.kind === "argo" })), { x: T.exit.x, y: T.exit.y, label: "出城光柱 → 野外（E）", kind: "exit" }] };
+      /* 10-4-1：城鎮物件統一碰撞（建築/山牆屋/攤位/熔爐/路燈/拱門雙柱不可穿越，拱門中央可通行） */
+      S.map.townSolids1041 = [...(S.map.decor || []).filter((d) => townSolidRadius1041(d.kind) > 0).map((d) => ({ x: d.x, y: d.y, r: townSolidRadius1041(d.kind), kind: d.kind })), { x: 14.85, y: 12.35, r: 0.34, kind: "archPillar" }, { x: 16.75, y: 12.35, r: 0.34, kind: "archPillar" }];
       if (S.player.floor === 1)
-        S.map.props.push({ x: 23.5, y: 12.5, label: "攻略組情報官・情報代理（E）", kind: "argo", color: "#FFD76A", resident: true, proxy: true });
+        S.map.props.push({ x: 22.5, y: 13.8, label: "攻略組情報官・情報代理（E）" /* 10-4-2：同阿爾戈新分區 */, kind: "argo", color: "#FFD76A", resident: true, proxy: true });
       if (S.player.floor === 8) /* 10-3-1 成就專攻修復：解鎖後仍駐守，駐守劇情不永久錯過 */
         S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "馴獸使少女（E）", kind: "questSilica", color: "#e88ab0", resident: true, charId: "SILICA_TAMER" });
       if ([1, 3, 5, 9, 10].includes(S.player.floor))
@@ -6909,15 +7246,15 @@ document.addEventListener('touchend',function(e){
       if (S.player.floor === 7)
         S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "紅髮太刀使（E）", kind: "questKlein", color: "#ff8a65" });
       if ([9, 10].includes(S.player.floor))
-        S.map.props.push({ x: T.storySpots.story.x + 2.5, y: T.storySpots.story.y, label: "閃光細劍使（E）", kind: "questRapier", color: "#FF4081" });
+        S.map.props.push({ x: T.storySpots.story.x + 3, y: T.storySpots.story.y - 2.8, label: "閃光細劍使（E）" /* 10-4-2：西側廣場分區 */, kind: "questRapier", color: "#FF4081" });
       if (S.player.floor === 10)
         S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "重裝巨斧使（E）", kind: "questAxe6", color: "#e8c98a" });
       for (const _bs of CHARACTER_STORIES) {
         if (S.player.floor === _bs.floor && (S.player.bossCleared && S.player.bossCleared[_bs.floor]) && (S.player.unlockedChars || []).includes(_bs.charId))
-          S.map.props.push({ x: T.storySpots.story.x - 2.5, y: T.storySpots.story.y + 2, label: "\uD83D\uDC9E " + _bs.name + "（E）", kind: "bond_" + _bs.charId, color: "#ff7ab8", bondCharId: _bs.charId });
+          S.map.props.push({ x: T.storySpots.story.x - 3.2, y: T.storySpots.story.y - 3.4, label: "\uD83D\uDC9E " /* 10-4-2：羈絆 NPC 西側分區，不擠右下 */ + _bs.name + "（E）", kind: "bond_" + _bs.charId, color: "#ff7ab8", bondCharId: _bs.charId });
       }
       { let _sqi = 0; /* 10-3-3：同層多支線 NPC 固定錯開座標（不貼地圖邊緣），其後再做全域避讓 */
-        const _sqOff = [[2.5, 2], [2.5, -0.8], [-2.5, -0.8], [0, 3.4]];
+        const _sqOff = [[-2.8, -2.2], [2.8, -2.6], [-3, 1.8], [0, -4.2]]; /* 10-4-2：支線 NPC 西/中分區錯開，右下不留標籤 */
         for (const _sq of SIDE_QUESTS) {
           if (S.player.floor === _sq.floor && sideQuestAvailable(_sq)) {
             const _o = _sqOff[Math.min(_sqi++, _sqOff.length - 1)];
@@ -6938,10 +7275,10 @@ document.addEventListener('touchend',function(e){
         const _ring = [[1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4], [2.8, 0], [-2.8, 0], [0, 2.8], [0, -2.8], [2.8, 1.4], [-2.8, 1.4], [2.8, -1.4], [-2.8, -1.4]];
         for (const _p of _movable) {
           const _minD = (x, y) => Math.min(...S.map.props.filter((q) => q !== _p).map((q) => Math.hypot(q.x - x, q.y - y)));
-          if (_minD(_p.x, _p.y) >= 1.15) continue;
+          if (_minD(_p.x, _p.y) >= 1.15 && walkable(_p.x, _p.y)) continue; /* 10-4-1：NPC 不落河道/建築碰撞圈 */
           for (const [_dx, _dy] of _ring) {
             const _nx = clamp(_p.x + _dx, 1, T.map.w - 1), _ny = clamp(_p.y + _dy, 1, T.map.h - 1);
-            if (_minD(_nx, _ny) >= 1.15) { _p.x = _nx; _p.y = _ny; break; }
+            if (_minD(_nx, _ny) >= 1.15 && walkable(_nx, _ny)) { _p.x = _nx; _p.y = _ny; break; }
           }
         }
       }
@@ -6954,17 +7291,36 @@ document.addEventListener('touchend',function(e){
       }
     } else if (scene === "FIELD") {
       const _lm = landmarkForFloor(S.player.floor, "FIELD");
-      S.map = { w: 42, h: 42, walls: null, pillars: SCENE_CONFIG.field.pillars.map((p) => ({ ...p })), decor: fieldDecor(S.player.floor), traps: [], landmarks: _lm ? [_lm] : [], props: [{ x: 2, y: 2, label: "回城鎮傳送陣（E）", kind: "town" }, { x: 38, y: 38, label: "迷宮入口（E）", kind: "lab" }] };
+      const _layout104 = genFieldLayout104(S.player.floor); /* 10-4：隨機迷宮入口＋不可穿越物件＋據點群聚（每次生成重擲） */
+      const _decor104 = fieldDecor(S.player.floor).filter((d) => d.kind === "signpost" || Math.hypot(d.x - _layout104.lab.x, d.y - _layout104.lab.y) > 2.4 && !_layout104.obstacles.some((o) => Math.hypot(d.x - o.x, d.y - o.y) < o.r + 0.9));
+      const _sign104 = _decor104.find((d) => d.kind === "signpost");
+      if (_sign104) { /* 路標方向同步本次隨機入口 */
+        const _a104 = Math.atan2(_layout104.lab.y - _sign104.y, _layout104.lab.x - _sign104.x);
+        _sign104.label = "路標：迷宮 " + ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][Math.round((_a104 + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8];
+      }
+      S.map = { w: 42, h: 42, walls: null, pillars: SCENE_CONFIG.field.pillars.map((p) => ({ ...p })), decor: _decor104, traps: [], landmarks: _lm ? [_lm] : [], obstacles: _layout104.obstacles, camps: _layout104.camps, labEntrance104: _layout104.lab, fieldLayout104: _layout104, props: [{ x: 2, y: 2, label: "回城鎮傳送陣（E）", kind: "town" }, { x: _layout104.lab.x, y: _layout104.lab.y, label: "迷宮入口（E）", kind: "lab" }] };
+      S.lastLabEntrance = { floor: S.player.floor, x: _layout104.lab.x, y: _layout104.lab.y };
       if (S.player.floor === 3)
         S.map.props.push({ x: 35, y: 24.5, label: "孤軍奮戰的巨斧戰士（E）", kind: "storyAxe", color: "#FF9100" });
       if (S.player.floor === 8) /* 10-3-1 成就專攻修復：同上 */
         S.map.props.push({ x: 21, y: 21, label: "馴獸使少女（E）", kind: "questSilica", color: "#e88ab0" });
       S.player.x = 3;
       S.player.y = 3;
-      if (opts && opts.spawn === "labEntrance") {
-        const e = S.lastLabEntrance && S.lastLabEntrance.floor === S.player.floor ? S.lastLabEntrance : { x: 38, y: 38 };
-        S.player.x = clamp(e.x - 1.2, 0.6, 41.4);
-        S.player.y = clamp(e.y - 1.2, 0.6, 41.4);
+      if (opts && opts.spawn === "labEntrance") { /* 10-4：入口每次生成隨機，撤退石階返回本次入口旁合法點（不卡進阻擋物） */
+        let _placed104 = false;
+        for (const [_dx104, _dy104] of [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7], [0, -2.3], [0, 2.3], [-2.3, 0], [2.3, 0]]) {
+          const _nx104 = clamp(_layout104.lab.x + _dx104, 0.7, 41.3), _ny104 = clamp(_layout104.lab.y + _dy104, 0.7, 41.3);
+          if (walkable(_nx104, _ny104)) {
+            S.player.x = _nx104;
+            S.player.y = _ny104;
+            _placed104 = true;
+            break;
+          }
+        }
+        if (!_placed104) {
+          S.player.x = 3;
+          S.player.y = 3;
+        }
       }
       spawnFieldMonsters();
       maybeSpawnLost();
@@ -8100,6 +8456,7 @@ document.addEventListener('touchend',function(e){
       S.player.potionCd = 8;
       S.partner.down = false;
       S.partner.hp = Math.ceil(partnerMaxHp() * 0.5);
+      healFloater1043(S.partner, S.partner.hp, "復活 +"); /* 10-4-3 */
       S.player._partnerHp = S.partner.hp;
       S.player._partnerDown = false;
       S.bannerColor = "#7be495";
@@ -8117,7 +8474,7 @@ document.addEventListener('touchend',function(e){
     S.player.potionCd = 8;
     achEvent("potion", { id: pid });
     save(true);
-    floater(S.player, ITEM_CONFIG[pid].name + " +" + Math.ceil(S.player.hp - before) + " HP", "#7be495");
+    healFloater1043(S.player, Math.ceil(S.player.hp - before), ITEM_CONFIG[pid].name + " +"); /* 10-4-3：藥水回血翠綠 +HP */
     return true;
   }
   function useCrystal() {
@@ -8154,7 +8511,7 @@ document.addEventListener('touchend',function(e){
     if (S.player.hp > 0)
       save(true);
     S.shake = 0.25;
-    floater(S.player, "-" + real, "#ff7b7b");
+    hurtFloater1043(S.player, real); /* 10-4-3：玩家被怪物命中鮮紅 -HP 跳字（野外/迷宮/領主一致，城鎮無怪不觸發） */
     if (S.player.hp <= 0)
       onPlayerDeath();
   }
@@ -8508,8 +8865,7 @@ document.addEventListener('touchend',function(e){
       floater(m, "【極速居合】必暴2.5倍!", "#ffd76a");
     } else if (!noCrit && !m.isRabbit && Math.random() < critRate()) {
       critHit = true;
-      real = Math.round(real * (S.player.equip.WEAPON === "WPN_KNIGHT_RAPIER" ? 1.75 : 1.5));
-      floater(m, "暴擊!", "#ffd76a");
+      real = Math.round(real * (S.player.equip.WEAPON === "WPN_KNIGHT_RAPIER" ? 1.75 : 1.5)); /* 10-4-3：暴擊併入亮金大字跳字，不另堆一筆 */
     }
     if (m.cfg.passive && m.cfg.passive.ghostReduction && !isSonic)
       real = Math.max(1, Math.round(real * (1 - m.cfg.passive.ghostReduction)));
@@ -8524,7 +8880,7 @@ document.addEventListener('touchend',function(e){
       S.hitstopT = Math.max(S.hitstopT, isSonic && _vc2 ? _vc2.hitstopSec : 0.04);
       S.shake = Math.max(S.shake, isSonic && _vc2 ? Math.min(0.3, _vc2.shakeIntensity / 50) : 0.12);
     }
-    floater(m, "-" + real, isSonic ? "#7bc4ff" : "#fff");
+    outFloater1043(m, real, critHit, isSonic); /* 10-4-3：普攻亮白/技能金黃/暴擊亮金大字描邊 */
     if (!m.isBoss) {
       const a = Math.atan2(m.y - S.player.y, m.x - S.player.x);
       const k = kb == null ? Math.max(0.08, weaponType().knockback) : kb;
@@ -8579,7 +8935,11 @@ document.addEventListener('touchend',function(e){
     }
     if (m.burnT > 0) {
       m.burnT -= dt;
-      m.hp -= Math.max(1, Math.round(m.cfg.stats.maxHp * 0.02)) * dt * 3;
+      const _bd1043 = Math.max(1, Math.round(m.cfg.stats.maxHp * 0.02)) * dt * 3;
+      m.hp -= _bd1043;
+      m._burnAcc1043 = (m._burnAcc1043 || 0) + _bd1043; /* 10-4-3：灼燒每1秒聚合一筆金黃輸出跳字 */
+      m._burnAccT1043 = (m._burnAccT1043 || 0) + dt;
+      if (m._burnAccT1043 >= 1) { floater(m, "灼燒 -" + Math.max(1, Math.round(m._burnAcc1043)), FLOATER_1043.colors.skill, "skill"); m._burnAcc1043 = 0; m._burnAccT1043 = 0; }
       if (m.hp <= 0) {
         killMonster(m);
         return;
@@ -8753,8 +9113,10 @@ document.addEventListener('touchend',function(e){
       } else if (d > (skills[0] ? Math.min(skills[0].triggerRange, 2) : 1.2)) {
         const { x: _ox, y: _oy } = m;
         moveEntity(m, Math.cos(m.face) * speed * dt, Math.sin(m.face) * speed * dt);
-        if (m.isBoss && Math.hypot(m.x - _ox, m.y - _oy) < speed * dt * 0.3)
-          moveEntity(m, -Math.sin(m.face) * speed * dt, Math.cos(m.face) * speed * dt);
+        if (Math.hypot(m.x - _ox, m.y - _oy) < speed * dt * 0.3) { /* 10-4：被巨石/巨樹等阻擋時側移繞行（原僅領主），不穿模不卡死 */
+          const _ad104 = m._avoidDir104 || (m._avoidDir104 = (m.home.x + m.home.y) % 2 < 1 ? 1 : -1);
+          moveEntity(m, -Math.sin(m.face) * _ad104 * speed * dt, Math.cos(m.face) * _ad104 * speed * dt);
+        }
       }
       if (!m.isBoss && dist(m, m.home) > m.cfg.aiRanges.leashRadius) {
         const ha = Math.atan2(m.home.y - m.y, m.home.x - m.x);
@@ -8766,8 +9128,12 @@ document.addEventListener('touchend',function(e){
       if (m.t <= 0) {
         m.t = 1 + Math.random() * 2;
         const r = m.cfg.aiRanges ? m.cfg.aiRanges.roamRadius : 2;
-        m.tx = m.home.x + (Math.random() * 2 - 1) * r;
-        m.ty = m.home.y + (Math.random() * 2 - 1) * r;
+        for (let _rk104 = 0;_rk104 < 6; _rk104++) { /* 10-4：巡邏目標避開不可穿越物件/水域 */
+          m.tx = m.home.x + (Math.random() * 2 - 1) * r;
+          m.ty = m.home.y + (Math.random() * 2 - 1) * r;
+          if (walkable(m.tx, m.ty))
+            break;
+        }
       }
       const dd = Math.hypot(m.tx - m.x, m.ty - m.y);
       if (dd > 0.2) {
@@ -8988,22 +9354,30 @@ document.addEventListener('touchend',function(e){
       if (S._pinaRegenT >= 5) {
         S._pinaRegenT = 0;
         if (S.player.hp < maxHp()) {
-          const _h = Math.max(1, Math.round(maxHp() * 0.02));
+          const _h = Math.max(1, Math.round(maxHp() * 0.02)), _hb1043 = S.player.hp;
           S.player.hp = Math.min(maxHp(), S.player.hp + _h);
-          floater(S.player, "【畢娜的祝福】+" + _h, "#7be495");
+          healFloater1043(S.player, S.player.hp - _hb1043, "【畢娜的祝福】+"); /* 10-4-3：回血翠綠（實際回復量） */
         }
       }
     }
     argoSync();
     if (S.player.poison > 0 && !S.godMode && !S.player.dead && S.player.scene !== "TOWN") {
       S.player.poison -= dt;
-      S.player.hp = Math.max(0, S.player.hp - maxHp() * 0.04 * dt);
+      const _po1043 = maxHp() * 0.04 * dt;
+      S.player.hp = Math.max(0, S.player.hp - _po1043);
+      S._poisonAcc1043 = (S._poisonAcc1043 || 0) + _po1043; /* 10-4-3：中毒持續傷害每0.8秒聚合鮮紅跳字 */
+      S._poisonAccT1043 = (S._poisonAccT1043 || 0) + dt;
+      if (S._poisonAccT1043 >= 0.8) { hurtFloater1043(S.player, S._poisonAcc1043, "中毒 "); S._poisonAcc1043 = 0; S._poisonAccT1043 = 0; }
       if (S.player.hp <= 0)
         onPlayerDeath();
     }
     if (S.player.hot > 0) {
       S.player.hot -= dt;
+      const _hb1043 = S.player.hp;
       S.player.hp = Math.min(maxHp(), S.player.hp + maxHp() * 0.5 / 3 * dt);
+      S._hotAcc1043 = (S._hotAcc1043 || 0) + (S.player.hp - _hb1043); /* 10-4-3：持續回復每0.8秒聚合翠綠跳字 */
+      S._hotAccT1043 = (S._hotAccT1043 || 0) + dt;
+      if (S._hotAccT1043 >= 0.8) { healFloater1043(S.player, S._hotAcc1043); S._hotAcc1043 = 0; S._hotAccT1043 = 0; }
     }
     if (S.player.dead)
       return;
@@ -9634,7 +10008,7 @@ document.addEventListener('touchend',function(e){
   }
   function _autoObstacle(x, y, excludeKind) {
     for (const d of S.map.decor || []) {
-      const r = d.kind === "stall" || d.kind === "workshop" || d.kind === "building" || d.kind === "lakeHouse" ? 1.15 : d.kind === "furnace" || d.kind === "goldPillar" ? 0.85 : 0;
+      const r = d.kind === "stall" || d.kind === "workshop" || d.kind === "building" || d.kind === "lakeHouse" || d.kind === "krumlovHouse" ? 1.15 : d.kind === "furnace" || d.kind === "goldPillar" ? 0.85 : 0;
       if (r && Math.hypot(x - d.x, y - d.y) < r)
         return true;
     }
@@ -10752,16 +11126,27 @@ document.addEventListener('touchend',function(e){
       return false;
     if (isWaterCell(x, y))
       return false;
+    if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y)) /* 10-4-1：河道不可穿越（橋面除外） */
+      return false;
     if (S.map.walls) {
       const gx = Math.floor(x), gy = Math.floor(y);
       if (gy < 0 || gx < 0 || gy >= S.map.h || gx >= S.map.w || S.map.walls[gy][gx] === 1)
         return false;
     }
+    for (const p of S.map.townSolids1041 || []) /* 10-4-1：城鎮建築/攤位/路燈/拱門柱不可穿越 */
+      if (Math.hypot(x - p.x, y - p.y) < p.r)
+        return false;
     for (const p of S.map.pillars || [])
       if (Math.hypot(x - p.x, y - p.y) < 0.75)
         return false;
     for (const p of S.map.landmarks || [])
       if (Math.hypot(x - p.x, y - p.y) < (p.collisionR || 0.8))
+        return false;
+    for (const p of S.map.obstacles || []) /* 10-4：巨石/巨樹/遺跡/壞馬車/篝火不可穿越 */
+      if (Math.hypot(x - p.x, y - p.y) < p.r)
+        return false;
+    for (const p of S.map.props || []) /* 10-4：迷宮入口本體碰撞（E 互動距離 1.6 不受影響） */
+      if (p.kind === "lab" && Math.hypot(x - p.x, y - p.y) < 0.65)
         return false;
     return true;
   }
@@ -11436,6 +11821,8 @@ document.addEventListener('touchend',function(e){
   function isWall(x, y) {
     if (isWaterCell(x, y))
       return true;
+    if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y)) /* 10-4-1：河道擋移動（橋面除外） */
+      return true;
     if (x < 0.6 || y < 0.6 || x > S.map.w - 0.6 || y > S.map.h - 0.6)
       return true;
     if (S.map.walls) {
@@ -11446,6 +11833,7 @@ document.addEventListener('touchend',function(e){
     return false;
   }
   function moveEntity(e, dx, dy) {
+    const _solids104 = [...(S.map.pillars || []).map((p) => ({ x: p.x, y: p.y, r: 0.75 })), ...(S.map.obstacles || []), ...(S.map.landmarks || []).map((p) => ({ x: p.x, y: p.y, r: p.collisionR || 0.8 })), ...(S.map.props || []).filter((p) => p.kind === "lab").map((p) => ({ x: p.x, y: p.y, r: 0.65 })), ...(S.map.townSolids1041 || [])]; /* 10-4-1：城鎮物件推擠碰撞 */
     const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 0.08));
     const sx = dx / steps, sy = dy / steps;
     for (let i = 0;i < steps; i++) {
@@ -11455,14 +11843,14 @@ document.addEventListener('touchend',function(e){
         e.y += sy;
       e.x = clamp(e.x, 0.6, S.map.w - 0.6);
       e.y = clamp(e.y, 0.6, S.map.h - 0.6);
-      for (const p of S.map.pillars) {
-        const d = Math.hypot(e.x - p.x, e.y - p.y);
-        if (d < 0.75) {
+      for (const p of _solids104) { /* 10-4：石柱＋不可穿越物件＋地標＋迷宮入口統一推擠碰撞（玩家/怪物/搭檔皆然） */
+        const rr = p.r || 0.75, d = Math.hypot(e.x - p.x, e.y - p.y);
+        if (d < rr) {
           if (d < 0.001) {
-            e.x = p.x + 0.75;
+            e.x = p.x + rr;
           } else {
-            e.x = p.x + (e.x - p.x) / d * 0.75;
-            e.y = p.y + (e.y - p.y) / d * 0.75;
+            e.x = p.x + (e.x - p.x) / d * rr;
+            e.y = p.y + (e.y - p.y) / d * rr;
           }
         }
       }
@@ -12773,6 +13161,10 @@ document.addEventListener('touchend',function(e){
     const sc = S.player.scene, cx = x + 0.5, cy = y + 0.5, alt = (x + y) % 2 === 0, th = floorTheme(), f = S.player.floor;
     if (sc === "TOWN") {
       const T = SCENE_CONFIG.town, th2 = townThemeForFloor(f);
+      if (townBridgeAt1041(cx, cy))
+        return { zone: "townBridge1041", color: alt ? "#b8ab96" : "#a89a84" };
+      if (townRiverAt1041(cx, cy))
+        return { zone: "townRiver1041", color: alt ? "#1b6ea8" : "#155a8c" };
       if (Math.hypot(cx - T.plaza.cx, cy - T.plaza.cy) <= T.plaza.r)
         return { zone: "plaza", color: alt ? th2.plaza[0] : th2.plaza[1] };
       if (Math.abs(cx - 16) <= 1.2 || Math.abs(cy - 13) <= 1.2)
@@ -12785,7 +13177,8 @@ document.addEventListener('touchend',function(e){
     }
     if (sc === "FIELD") {
       const F = SCENE_CONFIG.field;
-      if (Math.hypot(cx - F.outpost.x, cy - F.outpost.y) <= F.outpost.r)
+      const _lab104 = S.map && S.map.labEntrance104; /* 10-4：入口前庭石板跟隨隨機入口位置 */
+      if (Math.hypot(cx - (_lab104 ? _lab104.x : F.outpost.x), cy - (_lab104 ? _lab104.y : F.outpost.y)) <= 3.6)
         return { zone: "outpost", color: alt ? F.outpost.color : F.outpost.alt };
       if (Math.hypot(cx - F.start.x, cy - F.start.y) <= F.start.r)
         return { zone: "fieldStart", color: alt ? F.start.color : F.start.alt };
@@ -12836,9 +13229,108 @@ document.addEventListener('touchend',function(e){
     ctx.fillText(text, cx, cy);
     ctx.textAlign = "left";
   }
+  /* ===== 10-4-1 遮擋半透明（雙平台同一套）=====
+     等角投影下物件深度 = x+y；玩家深度較小（在物件後方）且螢幕水平位置
+     與物件重疊時，物件目標 alpha 0.45 平滑趨近，離開遮擋區恢復 1。
+     僅影響繪製，碰撞（walkable/moveEntity）完全不變。 */
+  var OCCLUSION_1041 = { boulder: [54, 3.4], giantTree: [70, 4.4], ruins: [60, 4], brokenCart: [64, 3.4], campfire: [36, 2.8], stall: [60, 3.6], workshop: [66, 3.8], furnace: [36, 3.2], building: [60, 3.8], lakeHouse: [60, 3.8], krumlovHouse: [60, 3.8], lamp: [22, 3.4], lantern: [22, 3.4], crystalLamp: [24, 3.4], goldPillar: [26, 3.6], arch1041: [66, 3.6], sakuraTree: [56, 3.8], elfTree: [60, 4], iceCrystal: [30, 3.4], torii: [64, 3.8] };
+  function occlusionAlpha1041(d) {
+    const cfg = OCCLUSION_1041[d.kind];
+    if (!cfg || !S.player) { d._occA1041 = 1; d._occluding1041 = false; return 1; }
+    const depth = (d.x + d.y) - (S.player.x + S.player.y);
+    const dx = ((d.x - d.y) - (S.player.x - S.player.y)) * CONFIG.TILE_W / 2;
+    const occ = depth > 0.12 && depth < cfg[1] && Math.abs(dx) < cfg[0];
+    d._occluding1041 = occ;
+    const target = occ ? 0.45 : 1;
+    let cur = d._occA1041 == null ? 1 : d._occA1041;
+    cur += (target - cur) * 0.5;
+    if (Math.abs(target - cur) < 0.02) cur = target;
+    d._occA1041 = cur;
+    return cur;
+  }
+  /* 10-4-1：河道水面（平滑蜿蜒帶＋河岸＋波光）與雙橋橋面/欄杆，畫在地板之上、物件之下 */
+  function drawTownRiver1041() {
+    const tNow = S.time;
+    const edge = (off) => {
+      const pts = [];
+      for (let x = -0.5;x <= 28.5; x += 0.5) pts.push(scr(x, townRiverCenterY1041(x) + off));
+      return pts;
+    };
+    const strokePts = (pts, color, w) => {
+      ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+      ctx.stroke();
+    };
+    ctx.save();
+    strokePts(edge(-TOWN_RIVER_1041.halfWidth - 0.16), "#c9b18a", 7);
+    strokePts(edge(TOWN_RIVER_1041.halfWidth + 0.16), "#bfa87e", 7);
+    const north = edge(-TOWN_RIVER_1041.halfWidth), south = edge(TOWN_RIVER_1041.halfWidth).reverse();
+    const grad = ctx.createLinearGradient(0, scr(14, 7).y, 0, scr(14, 12.5).y);
+    grad.addColorStop(0, "#2a86c4"); grad.addColorStop(0.55, "#1b6ea8"); grad.addColorStop(1, "#124e7e");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    north.concat(south).forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.closePath(); ctx.fill();
+    const inN = edge(-0.42), inS = edge(0.42).reverse();
+    ctx.fillStyle = "rgba(120,210,255,.30)";
+    ctx.beginPath();
+    inN.concat(inS).forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(205,242,255,.55)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (let i = 0;i < 34; i++) {
+      const x = (i * 1.73 + tNow * 0.55) % 28.5 - 0.25;
+      const y = townRiverCenterY1041(x) + Math.sin(i * 2.3) * 0.45;
+      const a = scr(x, y), b = scr(x + 0.55, y + 0.07);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (const br of TOWN_RIVER_1041.bridges) {
+      const cyC = townRiverCenterY1041(br.x), stone = br.kind === "stone";
+      const corners = [[br.x - br.half, cyC - 2.35], [br.x + br.half, cyC - 2.35], [br.x + br.half, cyC + 2.35], [br.x - br.half, cyC + 2.35]].map((q) => scr(q[0], q[1]));
+      ctx.fillStyle = "rgba(0,0,0,.30)";
+      ctx.beginPath();
+      corners.forEach((q, i) => i ? ctx.lineTo(q.x, q.y + 7) : ctx.moveTo(q.x, q.y + 7));
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = stone ? "#b3a58e" : "#8a6a44";
+      ctx.beginPath();
+      corners.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = stone ? "#7a6c58" : "#5e4632"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = stone ? "rgba(90,78,60,.55)" : "rgba(60,42,26,.6)"; ctx.lineWidth = 1.6;
+      for (let yy = cyC - 2.1;yy <= cyC + 2.11; yy += 0.52) {
+        const a = scr(br.x - br.half, yy), b = scr(br.x + br.half, yy);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (const side of [-1, 1]) {
+        const rx = br.x + side * br.half;
+        const a = scr(rx, cyC - 2.35), b = scr(rx, cyC + 2.35);
+        ctx.strokeStyle = stone ? "#8a7a62" : "#6e5238"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(a.x, a.y - 17); ctx.lineTo(b.x, b.y - 17); ctx.stroke();
+        ctx.lineWidth = 3;
+        for (let yy = cyC - 2.35;yy <= cyC + 2.36; yy += 0.78) {
+          const q = scr(rx, yy);
+          ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y - 17); ctx.stroke();
+        }
+        for (const yy of [cyC - 2.35, cyC + 2.35]) {
+          const q = scr(rx, yy);
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.shadowBlur = 14; ctx.shadowColor = "#ffd98a";
+          ctx.fillStyle = "#ffd98a";
+          ctx.beginPath(); ctx.arc(q.x, q.y - 24, 4.5, 0, 7); ctx.fill();
+          ctx.restore();
+        }
+      }
+      const lc = scr(br.x, cyC + 2.75);
+      drawLabel(br.label, lc.x, lc.y + 14, "#dff2ff", 12);
+    }
+    ctx.restore();
+  }
   function drawDecor(d) {
     const c = scr(d.x, d.y), { x: cx, y: cy } = c, t = S.time;
     ctx.save();
+    const _occ1041 = occlusionAlpha1041(d); /* 10-4-1：玩家在物件後方時半透明 */
+    ctx.globalAlpha = _occ1041;
     if (d.kind === "stall" || d.kind === "workshop") {
       const w = d.kind === "workshop" ? 104 : 88, h = d.kind === "workshop" ? 86 : 70;
       ctx.fillStyle = "rgba(0,0,0,.35)";
@@ -12884,6 +13376,17 @@ document.addEventListener('touchend',function(e){
       ctx.fill();
       ctx.fillStyle = "#3a3a44";
       ctx.fillRect(cx - 6, cy - 72, 12, 22);
+      /* 10-4-2：石造熔爐橘瓦棚，與庫倫諾夫山牆屋一致 */
+      ctx.fillStyle = "#c65a2e";
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, cy - 52); ctx.lineTo(cx, cy - 78); ctx.lineTo(cx + 34, cy - 52);
+      ctx.lineTo(cx + 26, cy - 46); ctx.lineTo(cx - 26, cy - 46);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(120,50,20,.55)"; ctx.lineWidth = 1.6;
+      for (let i = 0;i < 5; i++) {
+        const rx = cx - 26 + i * 13;
+        ctx.beginPath(); ctx.moveTo(rx, cy - 47); ctx.lineTo(cx + (rx - cx) * 0.3, cy - 72); ctx.stroke();
+      }
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.shadowBlur = 26 * fl;
@@ -13046,6 +13549,118 @@ document.addEventListener('touchend',function(e){
       ctx.arc(cx, cy - 102, 7, 0, 7);
       ctx.fill();
       ctx.restore();
+    } else if (d.kind === "krumlovHouse") { /* 10-4-1：庫倫諾夫彩色山牆／橘瓦歐式屋 */
+      const walls1041 = ["#e8a2a2", "#f2d38a", "#a8d8b8", "#9fc8e8", "#d8b8e8", "#f2b880"];
+      const roofs1041 = ["#c65a2e", "#d96f32", "#b84e28", "#e07f3a", "#c65a2e", "#d96f32"];
+      const wall = walls1041[d.palette || 0], roof = roofs1041[d.palette || 0], w = 88, h = 62;
+      ctx.fillStyle = "rgba(0,0,0,.35)";
+      ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, 14, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = wall;
+      ctx.fillRect(cx - w / 2, cy - h, w, h);
+      ctx.fillStyle = "rgba(0,0,0,.14)";
+      ctx.fillRect(cx + w / 2 - 16, cy - h, 16, h);
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.fillRect(cx - w / 2, cy - h, w, 5);
+      ctx.fillRect(cx - w / 2, cy - 8, w, 8);
+      /* 山牆：三角／階梯／巴洛克曲線三種輪替 */
+      ctx.fillStyle = wall;
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      if (d.gable === 1) {
+        ctx.moveTo(cx - 30, cy - h); ctx.lineTo(cx - 30, cy - h - 12); ctx.lineTo(cx - 18, cy - h - 12);
+        ctx.lineTo(cx - 18, cy - h - 24); ctx.lineTo(cx - 8, cy - h - 24); ctx.lineTo(cx - 8, cy - h - 36);
+        ctx.lineTo(cx + 8, cy - h - 36); ctx.lineTo(cx + 8, cy - h - 24); ctx.lineTo(cx + 18, cy - h - 24);
+        ctx.lineTo(cx + 18, cy - h - 12); ctx.lineTo(cx + 30, cy - h - 12); ctx.lineTo(cx + 30, cy - h);
+      } else if (d.gable === 2) {
+        ctx.moveTo(cx - 30, cy - h);
+        ctx.quadraticCurveTo(cx - 32, cy - h - 22, cx - 14, cy - h - 26);
+        ctx.quadraticCurveTo(cx - 8, cy - h - 40, cx, cy - h - 40);
+        ctx.quadraticCurveTo(cx + 8, cy - h - 40, cx + 14, cy - h - 26);
+        ctx.quadraticCurveTo(cx + 32, cy - h - 22, cx + 30, cy - h);
+      } else {
+        ctx.moveTo(cx - 30, cy - h); ctx.lineTo(cx, cy - h - 38); ctx.lineTo(cx + 30, cy - h);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#7ab8d8";
+      ctx.beginPath(); ctx.arc(cx, cy - h - 16, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      /* 橘瓦屋頂（兩坡＋瓦壟線） */
+      ctx.fillStyle = roof;
+      ctx.beginPath();
+      ctx.moveTo(cx - w / 2 - 9, cy - h + 2); ctx.lineTo(cx - 30, cy - h - 16);
+      ctx.lineTo(cx + 30, cy - h - 16); ctx.lineTo(cx + w / 2 + 9, cy - h + 2);
+      ctx.lineTo(cx + w / 2 - 4, cy - h + 10); ctx.lineTo(cx - w / 2 + 4, cy - h + 10);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(120,50,20,.55)"; ctx.lineWidth = 1.6;
+      for (let i = 0;i < 7; i++) {
+        const rx = cx - w / 2 + 4 + i * (w - 8) / 6;
+        ctx.beginPath(); ctx.moveTo(rx, cy - h + 9); ctx.lineTo(rx + (cx - rx) * 0.24, cy - h - 12); ctx.stroke();
+      }
+      if (S.player.floor >= 11 && S.player.floor <= 15) { /* 雪鎮屋頂積雪 */
+        ctx.fillStyle = "rgba(255,255,255,.85)";
+        ctx.beginPath();
+        ctx.moveTo(cx - 30, cy - h - 16); ctx.lineTo(cx + 30, cy - h - 16);
+        ctx.lineTo(cx + 22, cy - h - 8); ctx.lineTo(cx - 22, cy - h - 8);
+        ctx.closePath(); ctx.fill();
+      }
+      /* 窗（白框藍玻璃＋花箱）與拱門 */
+      for (const [wx, wy] of [[-28, -46], [16, -46], [-28, -24], [16, -24]]) {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(cx + wx - 2, cy + wy - 2, 16, 18);
+        ctx.fillStyle = "#7ab8d8";
+        ctx.fillRect(cx + wx, cy + wy, 12, 14);
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + wx + 6, cy + wy); ctx.lineTo(cx + wx + 6, cy + wy + 14);
+        ctx.moveTo(cx + wx, cy + wy + 7); ctx.lineTo(cx + wx + 12, cy + wy + 7);
+        ctx.stroke();
+        ctx.fillStyle = "#c22e3a";
+        for (let i = 0;i < 3; i++) { ctx.beginPath(); ctx.arc(cx + wx + 2 + i * 5, cy + wy + 17, 2.4, 0, 7); ctx.fill(); }
+      }
+      ctx.fillStyle = "#5e4632";
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 9, cy - 24);
+      ctx.quadraticCurveTo(cx, cy - 34, cx + 9, cy - 24);
+      ctx.lineTo(cx + 9, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffd76a";
+      ctx.beginPath(); ctx.arc(cx + 5, cy - 13, 2, 0, 7); ctx.fill();
+      if (d.label) drawLabel(d.label, cx, cy - h - 48, "#ffe9c4", 13); /* 10-4-2：道具店/武具店/石造鍛造工坊標籤 */
+    } else if (d.kind === "arch1041") { /* 10-4-1：主石橋南端橋頭拱門（雙柱碰撞、中央可通行） */
+      const lp = scr(d.x - 0.95, d.y), rp = scr(d.x + 0.95, d.y);
+      for (const q of [lp, rp]) {
+        ctx.fillStyle = "rgba(0,0,0,.35)";
+        ctx.beginPath(); ctx.ellipse(q.x, q.y, 20, 8, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = "#a89a84";
+        ctx.fillRect(q.x - 11, q.y - 92, 22, 92);
+        ctx.fillStyle = "#8a7a62";
+        ctx.fillRect(q.x + 3, q.y - 92, 8, 92);
+        ctx.fillStyle = "#c4b49a";
+        ctx.fillRect(q.x - 15, q.y - 100, 30, 10);
+        ctx.fillRect(q.x - 15, q.y - 10, 30, 10);
+        ctx.strokeStyle = "rgba(80,68,50,.6)"; ctx.lineWidth = 1.6;
+        for (let i = 1;i < 4; i++) {
+          ctx.beginPath(); ctx.moveTo(q.x - 11, q.y - 92 + i * 23); ctx.lineTo(q.x + 11, q.y - 92 + i * 23); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = "#b3a58e"; ctx.lineWidth = 15; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(lp.x, lp.y - 96);
+      ctx.quadraticCurveTo(cx, cy - 148, rp.x, rp.y - 96);
+      ctx.stroke();
+      ctx.strokeStyle = "#c65a2e"; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(lp.x, lp.y - 104);
+      ctx.quadraticCurveTo(cx, cy - 156, rp.x, rp.y - 104);
+      ctx.stroke();
+      ctx.fillStyle = "#8a7a62";
+      ctx.fillRect(cx - 6, cy - 140, 12, 18);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.shadowBlur = 16; ctx.shadowColor = "#ffd98a";
+      ctx.fillStyle = "#ffd98a";
+      ctx.beginPath(); ctx.arc(cx, cy - 112, 6, 0, 7); ctx.fill();
+      ctx.restore();
+      if (d.label) drawLabel(d.label, cx, cy - 166, "#ffe9c4", 13);
     } else if (d.kind === "signpost") {
       ctx.fillStyle = "#6e5238";
       ctx.fillRect(cx - 3, cy - 52, 6, 52);
@@ -13282,7 +13897,7 @@ document.addEventListener('touchend',function(e){
       ctx.arc(cx, cy - 40, 54, 0, 7);
       ctx.fill();
       ctx.restore();
-      ctx.globalAlpha = 0.78;
+      ctx.globalAlpha = _occ1041 * 0.78;
       ctx.fillStyle = "#a8dcf8";
       ctx.beginPath();
       ctx.moveTo(cx - 15, cy);
@@ -13291,7 +13906,7 @@ document.addEventListener('touchend',function(e){
       ctx.lineTo(cx + 15, cy);
       ctx.closePath();
       ctx.fill();
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = _occ1041 * 0.55;
       ctx.fillStyle = "#e8f8ff";
       ctx.beginPath();
       ctx.moveTo(cx - 5, cy);
@@ -13300,7 +13915,7 @@ document.addEventListener('touchend',function(e){
       ctx.lineTo(cx + 6, cy);
       ctx.closePath();
       ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = _occ1041;
       ctx.strokeStyle = "rgba(255,255,255,.85)";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -13397,12 +14012,12 @@ document.addEventListener('touchend',function(e){
       for (let i = 0;i < 14; i++) {
         const a = hash2(d.x * 7 + i, d.y * 3) * 6.28, r = 14 + hash2(i, d.x) * 38;
         ctx.fillStyle = cols[i % 4];
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = _occ1041 * 0.92;
         ctx.beginPath();
         ctx.arc(cx + Math.cos(a) * r, cy - 92 + Math.sin(a) * r * 0.45, 15 + hash2(i * 3, d.y) * 10, 0, 7);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = _occ1041;
     } else if (d.kind === "canyonTotem") {
       ctx.fillStyle = "rgba(0,0,0,.35)";
       ctx.beginPath();
@@ -13453,12 +14068,12 @@ document.addEventListener('touchend',function(e){
       for (let i = 0;i < 16; i++) {
         const a = hash2(d.x * 7 + i, d.y * 3) * 6.28, r = 16 + hash2(i, d.x) * 46;
         ctx.fillStyle = cols[i % 4];
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = _occ1041 * 0.92;
         ctx.beginPath();
         ctx.arc(cx + Math.cos(a) * r, cy - 128 + Math.sin(a) * r * 0.42, 17 + hash2(i * 3, d.y) * 11, 0, 7);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = _occ1041;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.shadowBlur = 18;
@@ -13570,40 +14185,372 @@ document.addEventListener('touchend',function(e){
     ctx.restore();
     drawLabel("訓練木樁", c.x, c.y - 70, "#ffe9c4", 12);
   }
-  function drawDungeonEntrance(p) {
-    const c = scr(p.x, p.y), { x: cx, y: cy } = c, fl = 0.8 + 0.2 * Math.sin(S.time * 2.8);
+  function drawObstacle104(d) { /* 10-4：巨石/巨樹/遺跡/壞馬車/篝火（不可穿越，碰撞半徑 d.r）；10-4-1 玩家在後方時半透明 */
+    const c = scr(d.x, d.y), { x: cx, y: cy } = c, t = S.time;
     ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,.4)";
+    const _occ1041 = occlusionAlpha1041(d);
+    ctx.globalAlpha = _occ1041;
+    ctx.fillStyle = "rgba(0,0,0,.35)";
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 46, 20, 0, 0, 7);
+    ctx.ellipse(cx, cy, 44, 15, 0, 0, 7);
     ctx.fill();
-    ctx.fillStyle = "#3c3c4c";
-    ctx.fillRect(cx - 40, cy - 64, 14, 64);
-    ctx.fillRect(cx + 26, cy - 64, 14, 64);
-    ctx.fillStyle = "#4c4c60";
-    ctx.fillRect(cx - 46, cy - 78, 92, 16);
-    ctx.fillStyle = "#14101f";
-    ctx.fillRect(cx - 26, cy - 62, 52, 62);
-    for (let i = 0;i < 4; i++) {
-      ctx.fillStyle = i % 2 ? "#2c2440" : "#241c36";
-      ctx.fillRect(cx - 24 + i * 2, cy - 14 - i * 12, 48 - i * 4, 9);
+    if (d.kind === "boulder") {
+      const rock = (ox, oy, w, h, col) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(cx + ox - w / 2, cy + oy);
+        ctx.lineTo(cx + ox - w * 0.32, cy + oy - h * 0.72);
+        ctx.lineTo(cx + ox - w * 0.05, cy + oy - h);
+        ctx.lineTo(cx + ox + w * 0.34, cy + oy - h * 0.8);
+        ctx.lineTo(cx + ox + w / 2, cy + oy - h * 0.3);
+        ctx.lineTo(cx + ox + w * 0.4, cy + oy);
+        ctx.closePath();
+        ctx.fill();
+      };
+      rock(-24, 2, 52, 44, "#5d6472");
+      rock(22, 3, 48, 36, "#6b7280");
+      rock(0, 0, 72, 76, "#7a8194");
+      ctx.fillStyle = "rgba(255,255,255,.28)";
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy - 76);
+      ctx.lineTo(cx + 24, cy - 61);
+      ctx.lineTo(cx + 6, cy - 30);
+      ctx.lineTo(cx - 14, cy - 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(20,24,34,.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, cy - 58);
+      ctx.lineTo(cx - 4, cy - 34);
+      ctx.lineTo(cx - 12, cy - 12);
+      ctx.moveTo(cx + 16, cy - 46);
+      ctx.lineTo(cx + 8, cy - 22);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(90,160,90,.8)";
+      for (let i = 0;i < 5; i++) {
+        ctx.beginPath();
+        ctx.ellipse(cx - 24 + i * 12, cy - 8 - (i % 2) * 7, 7, 3.4, 0.3, 0, 7);
+        ctx.fill();
+      }
+    } else if (d.kind === "giantTree") {
+      ctx.strokeStyle = "#4a3428";
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(cx - 7, cy - 52, cx - 3, cy - 96);
+      ctx.stroke();
+      ctx.lineWidth = 10;
+      for (const [dx, dy] of [[-48, -128], [42, -134], [2, -150]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx - 3, cy - 88);
+        ctx.quadraticCurveTo(cx + dx / 2, cy - 112, cx + dx, cy + dy);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(30,20,14,.6)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, cy - 6);
+      ctx.quadraticCurveTo(cx - 10, cy - 46, cx - 7, cy - 84);
+      ctx.stroke();
+      const cols = ["#2e6e3e", "#3d8a4e", "#57a85e", "#7bc47f"];
+      for (let i = 0;i < 17; i++) {
+        const a = hash2(d.x * 7 + i, d.y * 3) * 6.28, r = 16 + hash2(i, d.x) * 50;
+        ctx.fillStyle = cols[i % 4];
+        ctx.globalAlpha = _occ1041 * 0.94;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy - 132 + Math.sin(a) * r * 0.42, 18 + hash2(i * 3, d.y) * 12, 0, 7);
+        ctx.fill();
+      }
+      ctx.globalAlpha = _occ1041;
+    } else if (d.kind === "ruins") {
+      for (const [ox, h, tilt] of [[-34, 86, -0.04], [34, 64, 0.07]]) {
+        ctx.save();
+        ctx.translate(cx + ox, cy);
+        ctx.rotate(tilt);
+        ctx.fillStyle = "#6e6284";
+        ctx.fillRect(-13, -h, 26, h);
+        ctx.fillStyle = "#574e6e";
+        ctx.fillRect(4, -h, 9, h);
+        ctx.fillStyle = "#7d7296";
+        ctx.fillRect(-17, -h - 9, 34, 10);
+        ctx.fillRect(-17, -9, 34, 9);
+        ctx.strokeStyle = "rgba(0,0,0,.4)";
+        ctx.lineWidth = 2;
+        for (let i = 1;i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(-13, -h * i / 4);
+          ctx.lineTo(13, -h * i / 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(cx, cy - 96);
+      ctx.rotate(-0.06);
+      ctx.fillStyle = "#7d7296";
+      ctx.fillRect(-52, -11, 104, 20);
+      ctx.fillStyle = "#574e6e";
+      ctx.fillRect(-52, 3, 104, 6);
+      ctx.restore();
+      ctx.fillStyle = "#5a506e";
+      ctx.fillRect(cx - 44, cy - 16, 88, 16);
+      ctx.fillStyle = "#6e6284";
+      for (let i = 0;i < 6; i++) {
+        ctx.beginPath();
+        ctx.ellipse(cx - 38 + i * 15, cy - 3 - (i % 2) * 5, 8, 4.4, 0.2, 0, 7);
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = "#8a6eff";
+      ctx.fillStyle = "rgba(168,140,255," + (0.55 + 0.3 * Math.sin(t * 2.4 + d.x)) + ")";
+      ctx.beginPath();
+      ctx.arc(cx, cy - 58, 5, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    } else if (d.kind === "brokenCart") {
+      ctx.save();
+      ctx.translate(cx, cy - 16);
+      ctx.rotate(-0.09);
+      ctx.fillStyle = "#6e5238";
+      ctx.fillRect(-52, -34, 104, 34);
+      ctx.fillStyle = "#8a6a44";
+      for (let i = 0;i < 4; i++)
+        ctx.fillRect(-52, -34 + i * 9, 104, 4);
+      ctx.fillStyle = "#5e4632";
+      ctx.fillRect(-52, -52, 9, 52);
+      ctx.fillRect(43, -44, 9, 44);
+      ctx.fillStyle = "rgba(216,200,168,.9)";
+      ctx.beginPath();
+      ctx.moveTo(-52, -52);
+      ctx.quadraticCurveTo(-16, -74, 24, -58);
+      ctx.lineTo(43, -44);
+      ctx.quadraticCurveTo(0, -54, -43, -44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#4a3826";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(48, -8);
+      ctx.lineTo(84, 10);
+      ctx.stroke();
+      ctx.restore();
+      for (const [ox, oy, r] of [[-34, -6, 19], [36, -2, 15]]) {
+        ctx.strokeStyle = "#4a3826";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(cx + ox, cy + oy, r, 0, 7);
+        ctx.stroke();
+        ctx.lineWidth = 3;
+        for (let i = 0;i < 4; i++) {
+          const a = i * Math.PI / 4 + 0.4;
+          ctx.beginPath();
+          ctx.moveTo(cx + ox - Math.cos(a) * r, cy + oy - Math.sin(a) * r);
+          ctx.lineTo(cx + ox + Math.cos(a) * r, cy + oy + Math.sin(a) * r);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#8a6a44";
+        ctx.beginPath();
+        ctx.arc(cx + ox, cy + oy, 4.5, 0, 7);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#7a5c38";
+      ctx.fillRect(cx + 44, cy - 24, 24, 24);
+      ctx.strokeStyle = "#4a3826";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx + 44, cy - 24, 24, 24);
+      ctx.beginPath();
+      ctx.moveTo(cx + 44, cy - 24);
+      ctx.lineTo(cx + 68, cy);
+      ctx.moveTo(cx + 68, cy - 24);
+      ctx.lineTo(cx + 44, cy);
+      ctx.stroke();
+    } else if (d.kind === "campfire") {
+      const fl = 0.8 + 0.2 * Math.sin(t * 11 + d.x * 3);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(cx, cy - 22, 2, cx, cy - 22, 66);
+      g.addColorStop(0, "rgba(255,150,50," + 0.5 * fl + ")");
+      g.addColorStop(1, "rgba(255,150,50,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 22, 66, 0, 7);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#7a7a86";
+      for (let i = 0;i < 9; i++) {
+        const a = i / 9 * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(cx + Math.cos(a) * 27, cy + Math.sin(a) * 11, 7, 4.6, a, 0, 7);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "#4a3428";
+      ctx.lineWidth = 7;
+      for (const a of [0.5, 2.2, 4.1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx - Math.cos(a) * 17, cy - 2 - Math.sin(a) * 5);
+        ctx.lineTo(cx + Math.cos(a) * 17, cy - 8 + Math.sin(a) * 5);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ff8a2e";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 26, 13, 24 * fl, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = "#ffd76a";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 20, 7, 14 * fl, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.4)";
+      ctx.beginPath();
+      ctx.ellipse(cx + 8 + Math.sin(t * 2.2 + d.x) * 5, cy - 58 - (t * 9 + d.x * 7) % 22, 8, 5, 0, 0, 7);
+      ctx.fill();
     }
+    if (d.campId != null && S.player && Math.hypot(S.player.x - d.x, S.player.y - d.y) < 7.5)
+      drawLabel(d.label + "據點", cx, cy - (d.kind === "campfire" ? 84 : 122), "#ffe9c4", 12);
+    ctx.restore();
+  }
+  function drawDungeonEntrance(p) { /* 10-4：放大華麗化（符文圈/雙火盆/光柱/浮游粒子），位置為本次隨機生成點 */
+    const c = scr(p.x, p.y), { x: cx, y: cy } = c, fl = 0.8 + 0.2 * Math.sin(S.time * 2.8), t = S.time;
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    const g = ctx.createRadialGradient(cx, cy - 30, 2, cx, cy - 30, 58);
-    g.addColorStop(0, "rgba(168,110,255," + 0.4 * fl + ")");
-    g.addColorStop(1, "rgba(168,110,255,0)");
-    ctx.fillStyle = g;
+    ctx.fillStyle = "rgba(0,0,0,.42)";
     ctx.beginPath();
-    ctx.arc(cx, cy - 30, 58, 0, 7);
+    ctx.ellipse(cx, cy, 84, 32, 0, 0, 7);
     ctx.fill();
-    ctx.strokeStyle = "rgba(199,141,255,.9)";
+    ctx.save(); /* 地面符文圈 */
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(168,110,255,.75)";
     ctx.lineWidth = 2.5;
     ctx.shadowBlur = 14;
     ctx.shadowColor = "#a86eff";
-    ctx.strokeRect(cx - 26, cy - 62, 52, 62);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 2, 76, 29, 0, 0, 7);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(0,229,255,.55)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 2, 60, 22, 0, 0, 7);
+    ctx.stroke();
+    for (let i = 0;i < 12; i++) {
+      const a = t * 0.5 + i / 12 * Math.PI * 2;
+      const rx = cx + Math.cos(a) * 68, ry = cy - 2 + Math.sin(a) * 26;
+      ctx.fillStyle = i % 2 ? "rgba(199,141,255,.95)" : "rgba(140,240,255,.95)";
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(a + Math.PI / 2);
+      ctx.fillRect(-1.6, -5, 3.2, 10);
+      ctx.restore();
+    }
     ctx.restore();
-    drawLabel(p.label, cx, cy - 92, "#e2ccff", 13);
+    for (let i = 0;i < 3; i++) { /* 石階 */
+      ctx.fillStyle = ["#4c4c60", "#43435a", "#3a3a4e"][i];
+      ctx.fillRect(cx - 52 + i * 7, cy - 6 - i * 9, 104 - i * 14, 9);
+    }
+    ctx.fillStyle = "#14101f"; /* 門洞 */
+    ctx.fillRect(cx - 40, cy - 118, 80, 96);
+    const pg = ctx.createRadialGradient(cx, cy - 66, 4, cx, cy - 66, 72);
+    pg.addColorStop(0, "rgba(150,90,255," + 0.5 * fl + ")");
+    pg.addColorStop(0.55, "rgba(90,50,180,.32)");
+    pg.addColorStop(1, "rgba(10,6,24,0)");
+    ctx.fillStyle = pg;
+    ctx.fillRect(cx - 40, cy - 118, 80, 96);
+    for (let i = 0;i < 5; i++) { /* 門內下行階影 */
+      ctx.fillStyle = i % 2 ? "rgba(60,44,96,.85)" : "rgba(42,32,72,.85)";
+      ctx.fillRect(cx - 36 + i * 3, cy - 34 - i * 15, 72 - i * 6, 10);
+    }
+    for (const side of [-1, 1]) { /* 雙柱＋柱頭＋符文 */
+      ctx.fillStyle = "#3c3c4c";
+      ctx.fillRect(cx + side * 58 - 15, cy - 128, 30, 128);
+      ctx.fillStyle = "#4c4c60";
+      ctx.fillRect(cx + side * 58 - 15, cy - 128, 11, 128);
+      ctx.fillStyle = "#55556e";
+      ctx.fillRect(cx + side * 58 - 21, cy - 142, 42, 16);
+      ctx.fillRect(cx + side * 58 - 21, cy - 14, 42, 14);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.shadowBlur = 12;
+      for (let i = 0;i < 4; i++) {
+        const ry = cy - 112 + i * 27, on = Math.sin(t * 3 + i * 1.4 + side) > -0.2;
+        ctx.shadowColor = i % 2 ? "#00E5FF" : "#c77dff";
+        ctx.fillStyle = on ? i % 2 ? "rgba(140,240,255,.95)" : "rgba(199,141,255,.95)" : "rgba(120,110,160,.4)";
+        ctx.fillRect(cx + side * 58 - 2, ry, 4, 15);
+        ctx.fillRect(cx + side * 58 - 7, ry + 4, 14, 3);
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = "#4c4c60"; /* 門楣＋三角楣 */
+    ctx.fillRect(cx - 82, cy - 152, 164, 22);
+    ctx.fillStyle = "#3c3c4c";
+    ctx.beginPath();
+    ctx.moveTo(cx - 72, cy - 152);
+    ctx.lineTo(cx, cy - 186);
+    ctx.lineTo(cx + 72, cy - 152);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(199,141,255,.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 72, cy - 152);
+    ctx.lineTo(cx, cy - 186);
+    ctx.lineTo(cx + 72, cy - 152);
+    ctx.stroke();
+    ctx.save(); /* 楣心水晶＋光柱 */
+    ctx.globalCompositeOperation = "lighter";
+    const beam = ctx.createLinearGradient(cx, cy - 300, cx, cy - 160);
+    beam.addColorStop(0, "rgba(168,110,255,0)");
+    beam.addColorStop(1, "rgba(168,110,255," + 0.34 * fl + ")");
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(cx - 13, cy - 164);
+    ctx.lineTo(cx - 30, cy - 300);
+    ctx.lineTo(cx + 30, cy - 300);
+    ctx.lineTo(cx + 13, cy - 164);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 24;
+    ctx.shadowColor = "#c77dff";
+    ctx.fillStyle = "#e2ccff";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 182);
+    ctx.lineTo(cx + 13, cy - 162);
+    ctx.lineTo(cx, cy - 142);
+    ctx.lineTo(cx - 13, cy - 162);
+    ctx.closePath();
+    ctx.fill();
+    for (let i = 0;i < 14; i++) { /* 浮游粒子 */
+      const px = cx + (hash2(i, 7) - 0.5) * 150, py = cy - 14 - (t * (14 + i % 5 * 4) + i * 37) % 170;
+      ctx.fillStyle = i % 2 ? "rgba(199,141,255,.8)" : "rgba(140,240,255,.8)";
+      ctx.beginPath();
+      ctx.arc(px + Math.sin(t * 2 + i) * 6, py, 2.2, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+    for (const side of [-1, 1]) { /* 雙火盆 */
+      const bx = cx + side * 92, bfl = 0.8 + 0.2 * Math.sin(t * 12 + side * 2);
+      ctx.fillStyle = "#3a3a4e";
+      ctx.fillRect(bx - 4, cy - 42, 8, 42);
+      ctx.beginPath();
+      ctx.moveTo(bx - 17, cy - 42);
+      ctx.lineTo(bx + 17, cy - 42);
+      ctx.lineTo(bx + 10, cy - 58);
+      ctx.lineTo(bx - 10, cy - 58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = "#a86eff";
+      ctx.fillStyle = "rgba(168,110,255,.9)";
+      ctx.beginPath();
+      ctx.ellipse(bx, cy - 72, 10, 18 * bfl, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = "rgba(226,204,255,.95)";
+      ctx.beginPath();
+      ctx.ellipse(bx, cy - 66, 5, 10 * bfl, 0, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    drawLabel(p.label, cx, cy - 200, "#e2ccff", 15);
     ctx.restore();
   }
   function drawReturnCircle(p) {
@@ -13875,6 +14822,7 @@ document.addEventListener('touchend',function(e){
           }
         }
     }
+    if (S.player.scene === "TOWN") drawTownRiver1041(); /* 10-4-1：河道/橋面在地板之上、物件之下 */
     const drawables = [];
     for (const d of S.groundDrops)
       if (d.scene === S.player.scene && d.floor === S.player.floor)
@@ -13886,6 +14834,8 @@ document.addEventListener('touchend',function(e){
       drawables.push({ x: p.x, y: p.y, d: p.x + p.y, fn: () => drawPillar(p) });
     for (const d of S.map.decor || [])
       drawables.push({ x: d.x, y: d.y, d: d.x + d.y - 0.05, fn: () => drawDecor(d) });
+    for (const o of S.map.obstacles || []) /* 10-4：不可穿越物件 */
+      drawables.push({ x: o.x, y: o.y, d: o.x + o.y, fn: () => drawObstacle104(o) });
     for (const tr of S.map.traps || [])
       drawables.push({ x: tr.x, y: tr.y, d: tr.x + tr.y - 0.2, fn: () => {
         const c0 = scr(tr.x, tr.y), ph = trapPhaseAt(tr, S.time);
@@ -14163,14 +15113,23 @@ document.addEventListener('touchend',function(e){
       ctx.fillStyle = "#0f0";
       ctx.fillRect(ms.x + S.W / 2 + S.cam.x - 3, ms.y + S.H / 2 + S.cam.y - 3, 6, 6);
     }
-    for (const f of S.floaters) {
+    for (const f of S.floaters) { /* 10-4-3：三色跳字描邊/字級/尾段淡出，雙端同一套 canvas 繪製 */
       if (!shouldDrawObject(f.x, f.y))
         continue;
       const s = worldToScreen(f.x, f.y);
-      ctx.fillStyle = f.color;
-      ctx.font = "bold 14px sans-serif";
+      const _life1043 = f.life || 1.2;
+      ctx.save();
+      ctx.globalAlpha = f.t > _life1043 - 0.35 ? Math.max(0, (_life1043 - f.t) / 0.35) : 1;
+      ctx.font = "bold " + (f.size || 14) + "px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(f.text, s.x + S.W / 2 + S.cam.x, s.y + S.H / 2 + S.cam.y - 50 - f.t * 30 - (f.z || 1.6) * 14);
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = f.kind === "hurt" ? "rgba(60,0,0,.9)" : f.kind === "crit" ? "rgba(80,50,0,.9)" : "rgba(0,0,0,.78)";
+      ctx.lineWidth = f.kind === "crit" ? 4.5 : 3.2;
+      const _fx1043 = s.x + S.W / 2 + S.cam.x + (f.ox || 0), _fy1043 = s.y + S.H / 2 + S.cam.y - 50 - f.t * 34 - (f.z || 1.6) * 14;
+      ctx.strokeText(f.text, _fx1043, _fy1043);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, _fx1043, _fy1043);
+      ctx.restore();
     }
     drawSkillVfx();
     {
@@ -14232,7 +15191,7 @@ document.addEventListener('touchend',function(e){
       const dd = Math.round(dist(S.player, lab));
       const ang = Math.atan2(lab.y - S.player.y, lab.x - S.player.x);
       const dirs = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
-      ctx.fillText("迷宮入口 " + dirs[Math.round((ang + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8] + " " + dd + " 格", 16, 196);
+      ctx.fillText("🧭 迷宮入口 " + dirs[Math.round((ang + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8] + " " + dd + " 格", 16, 196); /* 10-4：方向/距離同步隨機入口 prop */
     }
     ctx.restore();
     const _bosses = S.monsters.filter((m) => m.isBoss && m.hp > 0).slice(0, 2);
@@ -14584,7 +15543,7 @@ document.addEventListener('touchend',function(e){
         endBattle();
       for (const f of S.floaters)
         f.t += dt;
-      S.floaters = S.floaters.filter((f) => f.t < 1.2);
+      S.floaters = S.floaters.filter((f) => f.t < (f.life || 1.2)); /* 10-4-3 */
     }
     draw();
   }
@@ -14695,6 +15654,12 @@ document.addEventListener('touchend',function(e){
         return S.map;
       },
       enterScene,
+      floater,
+      FLOATER_1043,
+      outFloater1043,
+      hurtFloater1043,
+      healFloater1043,
+      damagePartner,
       damagePlayer,
       onPlayerDeath,
       buyItem,
@@ -14756,6 +15721,17 @@ document.addEventListener('touchend',function(e){
       moveEntity,
       trySwitch,
       spawnRabbit,
+      genFieldLayout104,
+      FIELD_OBSTACLE_104,
+      occlusionAlpha1041,
+      OCCLUSION_1041,
+      TOWN_RIVER_1041,
+      townRiverCenterY1041,
+      townRiverAt1041,
+      townBridgeAt1041,
+      drawTownRiver1041,
+      spawnFieldMonsters,
+      updateTouchCd,
       tryUpgrade,
       ensureSprintButton,
       respawnTown,
@@ -15016,7 +15992,7 @@ document.addEventListener('touchend',function(e){
 })();
 </script>
 
-<!-- 10-3-8R 最小增量回正驗收（頭像卡上收/小地圖黃光/雙端DV/CRC32三條/手機幀時）；下含 10-3-7 介面收斂雙態rect驗收；下含 10-3-6 CRC32+手機分層驗收（雙端DV36/36+rand50+30人回歸）；下含 10-3-5 守穩驗收（雙端DV30/30+rand50+專攻100/100+30人回歸）；下含 10-3-1 專攻全破＋30人統計歷史 -->
+<!-- 10-4 技能冷卻對比/不可穿越物件/華麗隨機迷宮入口/怪物群聚驗收（雙端DV40/40+CRC32三條+HUD零交集）；下含 10-3-8R 最小增量回正驗收（頭像卡上收/小地圖黃光/雙端DV/CRC32三條/手機幀時）；下含 10-3-7 介面收斂雙態rect驗收；下含 10-3-6 CRC32+手機分層驗收（雙端DV36/36+rand50+30人回歸）；下含 10-3-5 守穩驗收（雙端DV30/30+rand50+專攻100/100+30人回歸）；下含 10-3-1 專攻全破＋30人統計歷史 -->
 <style>
 #r20btn{position:fixed;left:12px;bottom:176px;z-index:65;background:rgba(10,15,25,.88);border:1.5px solid #ffd76a;color:#ffe9a8;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
 #r20panel{position:fixed;inset:0;z-index:70;background:rgba(4,6,14,.94);display:none;overflow:auto;padding:18px;box-sizing:border-box;color:#e8ecf8;font-family:system-ui,sans-serif}
@@ -15038,6 +16014,36 @@ document.addEventListener('touchend',function(e){
 </style>
 <button id="r20btn" hidden aria-hidden="true" tabindex="-1">📊 專攻全破＋30人統計</button>
 <div id="r20panel"><button id="r20close">✕ 關閉</button>
+<h2>10-4-3：20+10 玩家真引擎實跑（20 桌面 1280×800＋10 手機 402×874）</h2>
+<h3>✅ 全破 22/30（桌面 14/20、手機 8/10）・pageerror 0・數值不改</h3>
+<p>10 種個性×（2 桌面＋1 手機），種子 2026123100＋序號×7919，Chromium 真引擎驅動 window.__game（hitMonster/damagePlayer/buyItem/usePotion/trySwitch/forgeUpgradeSlot/salvageEquip/sellItem/gmCompleteQuest/openSideQuest），每擊壓縮 3 次普攻、首領反擊低頻高傷、主線逐章結算、失敗補 grind 再挑戰（最多 3 次）。全破組平均 Lv184.2、平均結餘 4,422,962 Col；成就全體平均 49.0/100、全破組 59.9/100（未做羈絆/故事線/紀念章/寶箱，口徑同 10-3-5/10-3-6）。未全破 8 人：速通1/速通2/混沌1/混沌2/手機混沌/手機節儉卡 F5、節儉1/節儉2 卡 F3（低 grind／單人無 Switch／不購買打法本身過不了，非 bug）。奇蹟復活全體平均 1.2 次/人、死亡 3.2 次/人；藥水買 68.2／用 32.5 罐/人。F10 首領最大單擊 22 人抵達，260–659。完整三維度六欄玩家表＋F1–F20 樓層表（各層破關 LV/Col/穿戴稀有度/首領最大單擊/破關血量/掉落/藥水比/復活比/成就個數）見 REPORT_30_PLAYERS_10_4_3.md。</p>
+<h3>10 種個性事後檢查表</h3>
+<div class="r20prow r20head"><div>個性</div><div>全破</div><div>成就平均</div><div>平均等級</div></div>
+<div class="r20prow"><div>速通</div><div>1/3</div><div>29.0</div><div>Lv48</div></div><div class="r20prow"><div>穩健</div><div>3/3</div><div>62.0</div><div>Lv183</div></div><div class="r20prow"><div>農裝</div><div>3/3</div><div>61.3</div><div>Lv220</div></div><div class="r20prow"><div>劇情黨</div><div>3/3</div><div>55.7</div><div>Lv173</div></div><div class="r20prow"><div>混沌</div><div>0/3</div><div>21.7</div><div>Lv22</div></div><div class="r20prow"><div>新手</div><div>3/3</div><div>56.0</div><div>Lv186</div></div><div class="r20prow"><div>課金感</div><div>3/3</div><div>64.3</div><div>Lv160</div></div><div class="r20prow"><div>節儉</div><div>0/3</div><div>16.7</div><div>Lv14</div></div><div class="r20prow"><div>冒險</div><div>3/3</div><div>61.3</div><div>Lv191</div></div><div class="r20prow"><div>完美主義</div><div>3/3</div><div>62.3</div><div>Lv201</div></div>
+<h3>GitHub 雙玩家七點查核（10-4-3）</h3>
+<p>仍存在 2 點：①FLOOR 水印與通知橫幅重疊（桌面水印 y144–201 vs 橫幅帶 y120–184、手機 y157–194 vs y135–199，雙端截圖疊字、帶內名牌被壓）；③桌面仍顯示虛擬搖桿/觸控鈕（#touch display:block 覆蓋 hover:fine 隱藏規則；手機 402 右側欄右緣 390、無溢位）。部分存在 3 點：②迷宮入口標籤清楚、四向 1 格內 E 皆可進，但範圍僅 1.6 格無靠近提示；⑥無 visibilitychange 處理，背景分頁 rAF 停不扣血、可見未聚焦視窗仍會被打（存檔衝突保護已有）；⑦匯出/匯入野外功能已鎖（跳 🔒 橫幅），但選單視覺鎖定字樣未套。已不存在/未重現 2 點：⑤出口標籤已改「撤退石階（按 E 返回野外）」；④LINK 轉場全屏遮罩未見 Lv1 HUD 露出（DOM 仍預設 Lv1，僅被蓋住）。本輪僅查核記錄，未修。</p>
+<h2>10-4-3：受擊跳字＋三色傷害/回血區分驗收</h2>
+<h3>✅ 跳字系統 DV 23/23＋CRC32 6/6＋audit 雙端 pass（pageerror 0、手機無水平溢位）</h3>
+<p>玩家受擊：damagePlayer 命中在玩家頭上 spawn 鮮紅 #ff2e1f 18px「-HP」跳字（深紅描邊），搭檔受擊（原無跳字）補齊、接觸持續傷害每 0.6 秒聚合、地刺與中毒（每 0.8 秒聚合）同為鮮紅；城鎮無怪不觸發、野外/迷宮/領主同一套 canvas 路徑，雙端一致。</p>
+<p>三色區分：玩家輸出普攻亮白 #ffffff 15px、技能金黃 #ffd76a 16px（原技能藍字移除）、暴擊亮金 #ffd21f 21px「暴擊 -N」加粗描邊併入數字不另堆字；怪物傷害鮮紅與輸出明顯不同；回血翠綠 #2ee66b（藥水實際回復量、FULL HEAL、畢娜的祝福、切換/奧義回血、持續回復每 0.8 秒聚合、搭檔藥水復活），灼燒每 1 秒聚合金黃輸出字。舊呼叫以顏色推斷 hurt/heal 並覆寫為三色。</p>
+<p>效能守門：共用浮字上限全域 24 筆、單體 6 筆，淘汰最低優先最舊（暴擊&gt;受擊&gt;回血&gt;技能/普攻&gt;其他），同體錯位輪替不完全重疊；DV 實測圍毆 30 筆同體壓至 6、連擊 40 筆壓至 6 且暴擊保留、全域灌 60 筆壓至 24 且受擊/暴擊不被雜字擠掉。守穩：42×42 野外、#itemBar 手機直排（probe 實測 x330 四格直排）、R/T 零交集、HUD 零交集、無水平溢位；CRC32 三條全過（向量 123456789→cbf43926、合法往返、竄改拒收、舊信封/裸 player 相容標示無 CRC）。詳見 DV_CHECKLIST_10_4_3.md。</p>
+<h2>10-4-2：城鎮全庫倫諾夫化／河道動線／疾跑閃避冷卻／GM 面板避讓驗收</h2>
+<h3>✅ 雙端 probe 真點擊＋腳本 DV 18/18＋幾何斷言（pageerror 0）</h3>
+<p>全庫倫諾夫化：道具/武具/鍛造木攤位與右下灰屋全數移除，改彩色山牆橘瓦屋（道具店/武具店/石造鍛造工坊標籤保留）、打鐵熔爐加橘瓦石棚，townDecor 不再產生 stall/workshop/building/lakeHouse，全部不可穿越（townSolids1041 碰撞不變）。</p>
+<p>河道動線與 NPC 分區：新增東木橋，三橋（西木橋/主石橋/東木橋）串聯兩岸，河與建築不可穿越、橋面可通行（幾何斷言非橋面河心全擋、三橋全通）；劇情/支線/羈絆 NPC 移西側廣場、阿爾戈移中東南岸，右下僅留傳送門、轉移門管理員與出城光柱，標籤不重疊。</p>
+<p>疾跑/閃避冷卻：Shift 與 F 可用亮黃、冷卻灰色遮罩＋秒數與技能列一致（桌機截圖閃避轉灰 0.3 秒、疾跑亮黃；手機雙鈕亮黃）。GM 面板：桌機小地圖左側並排展開完整可見、手機小地圖下方，雙端零交集不溢位。守穩：42×42、#itemBar 直排、R/T 零交集、CRC32 三條全過（竄改拒收/合法往返/舊格式相容標示，向量 cbf43926）。詳見 DV_CHECKLIST_10_4_2.md。</p>
+<h2>10-4-1：雙端遮擋半透明／庫倫諾夫河橋城鎮驗收</h2>
+<h3>✅ 雙端 DV 46/46＋46/46（桌面 1280×800／手機 402×874 觸控模擬，真引擎，pageerror 0）</h3>
+<p>遮擋半透明：以等角深度差＋螢幕水平重疊判定玩家在物件後方，目標 alpha 0.45 平滑趨近、離開恢復 1.000。雙端實測野外巨樹/巨石/壞馬車/遺跡與城鎮攤位/庫倫諾夫山牆屋/路燈/橋頭拱門後方 alpha 皆 0.450，走到攤位前方恢復 1.000；半透明狀態衝撞巨石仍被擋在碰撞圈外（dist=0.85=r），碰撞不因半透明放行。</p>
+<p>庫倫諾夫河橋城鎮：蜿蜒河道（中心線 9.7+sin、半寬 0.95）橫貫城鎮上方不可穿越，非橋面涉水被擋在南岸（y=11.69、河心 10.69）；主石橋（x15.8）與西木橋（x5.8）橋面可通行，實走穿拱門過主橋至北岸（15.8,7.13）。彩色山牆橘瓦屋 11 棟（上方 4＋北岸河畔 5＋南岸 2）填補上方留白，建築/攤位/路燈/拱門柱統一碰撞不可穿越、拱門中央可通行。道具/武具/鍛造在北岸，A* 自動尋路經橋可達（鍛造路徑逐段不涉河），武具商互動面板正常，搭檔跨岸走橋面路點；小地圖河道藍帶＋橋面＋橘屋點，任務 NPC 黃光保留（黃/藍像素實測）。</p>
+<p>真遊玩家實跑（桌面＋手機各一名）：創角進城鎮→涉水被河擋→過橋北岸→四種城鎮物件遮擋半透明→武具商互動→出城到野外（42×42、18 阻擋物、24 怪）→四種野外物件遮擋半透明→普攻命中野豬→迷宮入口進迷宮→迷宮移動，全程 pageerror 0。守穩：#itemBar 直排、R/T 交集 0、HUD 兩兩交集 0、無水平溢位；CRC32 三條雙端全過（竄改拒收、合法往返、舊信封/裸 player 相容標示無 CRC；向量 123456789→cbf43926）。詳見 DV_CHECKLIST_10_4_1.md。</p>
+<h2>10-4：技能冷卻對比／不可穿越物件／華麗隨機迷宮入口／怪物群聚驗收</h2>
+<h3>✅ 雙端 DV 40/40＋40/40（桌面 1280×800／手機 402×874 觸控模擬，真引擎，pageerror 0）</h3>
+<p>技能冷卻：K/R/T/Q 可用＝亮黃外框（computed rgb(255,230,0)）＋光暈脈衝，冷卻中＝灰色遮罩（grayscale）＋conic 進度＋中央秒數（skill2 3.2s 一位小數、ult 25 整數秒），真施放 trySonic 後立即轉灰（cd 2.40s），冷卻結束秒數隱藏回亮黃；截圖確認 K/T 亮黃與 R/Q 灰遮罩秒數（3.4/5.2）對比清楚。</p>
+<p>不可穿越物件：每場野外 18 個（巨石5/巨樹5/遺跡3/壞馬車2/篝火3），walkable 中心全 false，玩家四方向衝撞全數不可穿越，怪物/搭檔同樣不可穿越；刷怪出生全 walkable、距出生點 &gt;=5.5 格；怪物追擊被巨石擋住側移繞行（8 秒模擬不進碰撞圈、繞至玩家側 1.92 格）。</p>
+<p>隨機迷宮入口：40 次生成（F1–F20 抽樣含 F4 水都橋面/F8）入口位置 40/40 全相異、保底佈局 0 次，距出生點 &gt;=18、避阻擋物/據點，A* 由出生點至入口 40/40 有路徑（BFS 連通驗證不卡死）；入口旁 E 進迷宮、撤退石階返回新入口旁（2.40 格、walkable）實測通過。入口放大華麗化（符文圈/雙柱符文/三角楣水晶/光柱/雙紫火盆/粒子），小地圖紫光脈衝圈、路標方向、左上距離提示同步。</p>
+<p>怪物群聚：8 據點（篝火3/遺跡3/壞馬車2）各 3 隻共 24 隻，距據點平均約 2.5 格/最大約 3.4 格，組成不變（F1 史萊姆12/野豬12）；超出 leash 回拉＋回血（hp 55→59），仇恨/脫戰緩衝不變。</p>
+<p>守穩：野外 42×42、#itemBar 直排（手機 [342,375 48×204]）、R/T 交集 0、HUD 兩兩交集 0、無水平溢位；CRC32 三條雙端全過（竄改拒收原檔不動、合法往返、舊信封/裸 player 相容標示無 CRC；向量 123456789→cbf43926）。詳見 DV_CHECKLIST_10_4.md。</p>
 <h2>10-3-8R：基於 10-3-7 最小增量回正驗收（頭像卡上收＋小地圖任務黃光）</h2>
 <h3>✅ 雙端 DV 26/26＋26/26＋26/26（桌面 1280×800／手機 402×874／390×844，真引擎＋真點擊）</h3>
 <p>排除項守門：野外維持 42×42（刷怪 24）、無 fieldScale 座標遷移、無 AI 視距節流、無渲染裁剪改動；名冊 9、成就 100、樓層上限 20（無 F21）、藥水 200/1200/2500/4000 不變，pageerror 0。</p>
