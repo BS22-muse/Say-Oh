@@ -1,4 +1,6 @@
-/* 10-2-3 regression fixes: original cascade restored */
+/* 10-5-4 css/fixes.css（承接 10-5-3R） — 由 10-5-3 託管單檔 style 區段拆出，cascade 順序不變 */
+/* css/fixes.css (10-2-2) */
+/* 10-2-2 regression fixes: original cascade restored */
 
 #panel{background:rgba(10,15,25,.8)!important;border:1px solid #00E5FF!important;backdrop-filter:blur(8px);background:#121a33;border:1px solid #4a5f9e;border-radius:14px;padding:20px 24px;max-width:520px;width:92vw;max-height:88vh;overflow:auto}
 
@@ -32,7 +34,7 @@
 
 
 /* 補丁十二：LINK START 開局／編隊卡片／全場景小地圖／存檔鎖定／輪盤貼邊擴張 */
-#onboard{position:fixed;inset:0;z-index:30;background-color:#0a1830;background-image:radial-gradient(circle, rgba(5,12,28,0.18) 0%, rgba(2,6,15,0.48) 100%),url('./assets/ui/bg_linkstart.webp');background-position:center;background-size:cover;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
+#onboard{position:fixed;inset:0;z-index:30;background-color:#0a1830;background-image:radial-gradient(circle, rgba(5,12,28,0.18) 0%, rgba(2,6,15,0.48) 100%),url('../assets/ui/bg_linkstart.webp');background-position:center;background-size:cover;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
 
 #onboard[hidden]{display:none}
 
@@ -66,7 +68,7 @@
 
   #chatLog{right:172px!important}
 
-  
+  /* 10-3：已刪除無條件 flex-direction:row 裸規則，藥水列方向由文末權威樣式（桌機/手機直排、矮橫屏 media 內橫排）單一控制 */
 
   #itemBar button{width:38px!important;height:38px!important;font-size:9px!important;line-height:1.15!important}
 
@@ -141,7 +143,7 @@
 @media(max-width:560px){#saoMenu{width:min(232px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}#saoMenu button{min-height:40px;padding:8px 10px;font-size:13.5px}.equipCols{grid-template-columns:1fr 1fr;gap:7px}.equipCol{padding:8px}#panel button.equipSlot{font-size:12px;padding:7px 8px}}
 
 
-/* ===== 9-2-1（10-2-3）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
+/* ===== 9-2-1（10-2-2）：金三角按鈕修復。9-1-2 怪處根因：#panel button{width:100%;display:block;
    padding:8px 12px;margin:6px 0}
  特異性 (1,0,1) 壓過 .vnTriBtn (0,1,0)，48px 熱區被拉成橫跨整個
    對話框、三角偏離右下且晃動基準偏一邊；另 .vnChatBtns 全域 padding-right:52px 使最後一句/分支
@@ -172,7 +174,7 @@
 @keyframes vnTriBob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){.vnTriShape{animation:none}}
 
-/* 10-2-3 補完：鍛造雙人六槽面板（最後載入，不動既有 cascade；面板內捲動不與底部頻道/輪盤重疊） */
+/* 10-2-2 補完：鍛造雙人六槽面板（最後載入，不動既有 cascade；面板內捲動不與底部頻道/輪盤重疊） */
 #panel:has(.forgePanel){max-height:calc(100dvh - 24px);box-sizing:border-box}
 .forgeWhoRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #panel .forgeWhoRow button{margin:6px 0;text-align:center}
@@ -185,3 +187,369 @@
 #panel button#doUpgrade:disabled{opacity:.45;filter:grayscale(.8);cursor:not-allowed}
 @media(max-width:560px){.forgeSlots{grid-template-columns:1fr 1fr;gap:6px}#panel button.forgeSlot{font-size:12px;padding:7px 8px}.forgeWhoRow{gap:6px}}
 @media(max-height:500px) and (orientation:landscape){.forgeSlots{grid-template-columns:1fr 1fr 1fr}#panel:has(.forgePanel){max-height:calc(100dvh - 12px);padding:12px 16px}#panel button.forgeSlot{min-height:40px}}
+
+/* hosting: version badge + final cascade restore (10-2-2 regression items 2-4).
+   fixes.css loads last among source css. 10-3 removed the unconditional
+   #itemBar flex-direction:row bare rules from the hud/fixes sections;
+   this block is the single authoritative #itemBar/#chatLog layout:
+   desktop + phone portrait = vertical column, short landscape = row
+   (inside its media query only). */
+#verBadge102{position:fixed;top:max(env(safe-area-inset-top,0px),6px);left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;color:#dff6ff;background:rgba(6,24,44,.55);border:1px solid rgba(0,229,255,.55);border-radius:999px;padding:2px 10px;white-space:nowrap}
+#confirmToast102{position:fixed;left:50%;bottom:calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:10000;max-width:min(92vw,420px);background:rgba(20,8,8,.94);color:#ffe9e9;border:1.5px solid #ff8a8a;border-radius:12px;padding:12px 16px;font:600 14px/1.5 system-ui,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#itemBar{flex-direction:column!important;right:20px!important;left:auto!important;bottom:285px!important;top:auto!important;transform:none!important;gap:8px!important}
+#itemBar button{width:54px!important;height:54px!important;font-size:11px!important;line-height:1.25!important}
+#itemBar button .cnt{font-size:13px!important}
+#chatLog{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(15px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;width:min(480px,92vw)!important;height:105px!important;padding:6px 86px 6px 40px!important}
+#chatLog .chatTitle{display:block!important}
+#chatLog.collapsed{height:34px!important}
+#chatLines{font-size:12px!important}
+@media(max-width:760px){#chatLog{width:min(480px,calc(100vw - 250px))!important;height:88px!important}}
+@media(min-width:561px) and (max-width:900px){#chatLog{width:calc(100vw - 330px)!important}}
+@media(max-height:700px) and (min-width:561px){#itemBar{bottom:285px!important;gap:5px!important}#itemBar button{width:46px!important;height:46px!important;font-size:10px!important}}
+@media(max-width:560px){
+ #chatLog{width:calc(100vw - 24px)!important;height:76px!important;bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;padding-right:80px!important}
+ #itemBar{right:12px!important;bottom:calc(295px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:4px!important}
+ #itemBar button{width:48px!important;height:48px!important}
+ #touch{padding-bottom:calc(54px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #itemBar{flex-direction:row!important;right:275px!important;bottom:14px!important;gap:4px!important}
+ #itemBar button{width:38px!important;height:38px!important;font-size:9px!important}
+ #chatLog{left:96px!important;right:447px!important;transform:none!important;width:auto!important;bottom:10px!important;height:54px!important;padding:5px 44px 5px 32px!important}
+ #chatLog .chatTitle{display:none!important}
+}
+@media(max-width:768px) and (orientation:portrait){
+ .vnBottom{height:auto!important;min-height:96px;overflow:visible}
+}
+@media(min-width:769px){
+ #panel:has(.vnStage){top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-width:94vw;max-height:88vh}
+ .vnTop{min-height:218px;padding:4px 6% 0;gap:16px}
+ .vnPortrait{height:190px;max-width:38vw}
+ .vnBottom{height:auto;min-height:96px;padding:12px 16px;overflow:visible}
+ .vnLine{font-size:16px;line-height:1.75}
+}
+
+/* 10-3-1 對話框：齒輪 3/6/9 行 + 城鎮點放大右側全高（權威樣式之後，單一控制） */
+#chatLines{line-height:1.45!important}
+#chatLog[data-rows="3"]:not(.collapsed):not(.dockedRight){height:calc(32px + 17.4px*3)!important}
+#chatLog[data-rows="6"]:not(.collapsed):not(.dockedRight){height:calc(32px + 17.4px*6)!important}
+#chatLog[data-rows="9"]:not(.collapsed):not(.dockedRight){height:calc(32px + 17.4px*9)!important}
+#chatLog.townClickable{pointer-events:auto!important;cursor:pointer}
+#chatLog.dockedRight{left:auto!important;right:0!important;top:0!important;bottom:0!important;transform:none!important;width:min(380px,92vw)!important;height:100dvh!important;max-height:none!important;border-radius:14px 0 0 14px!important;padding:40px 16px calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) 16px!important;pointer-events:auto!important;cursor:default;z-index:8!important}
+#chatLog.dockedRight .chatTitle{display:block!important;font-size:14px!important;cursor:pointer;padding-right:40px}
+#chatLog.dockedRight #chatLines{font-size:13.5px!important}
+#chatLog.dockedRight #chatGear{left:16px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#chatLog.dockedRight #chatEnterBtn{right:16px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#chatLog.dockedRight #switchBox{left:16px;bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#chatDockHint{color:#ffd76a;font-size:11px;font-weight:600}
+#chatDockBtn{position:absolute;right:8px;top:6px;width:30px;height:30px;border-radius:50%;background:rgba(10,15,25,.6);border:1px solid rgba(0,229,255,.65);color:#dff6ff;font-size:15px;line-height:1;cursor:pointer;pointer-events:auto;touch-action:manipulation;padding:0;z-index:3}
+#chatLog.dockedRight #chatDockBtn{right:12px;top:10px}
+#switchBox .sbRows{display:flex;gap:6px}
+#switchBox .sbRowBtn{flex:1;background:rgba(0,60,90,.45);border:1px solid rgba(0,229,255,.55);color:#dff6ff;border-radius:8px;padding:7px 0;font-size:13px;cursor:pointer;touch-action:manipulation;min-height:36px}
+#switchBox .sbRowBtn[aria-pressed="true"]{background:#00a8c8;color:#fff;font-weight:800;border-color:#8fd8ff}
+@media(max-width:560px){#chatLog.dockedRight{width:min(340px,92vw)!important}}
+/* 10-3-4 版面鎖定：#itemBar 桌機/手機直立雙端直排（矮橫屏 media 內橫排為唯一例外）；
+   R(skill2)/T(ult) 幾何鎖定，兩鈕矩形交集恆為 0（x 間隙 6px、y 間隙 2px，縮放不改變相對位置） */
+#itemBar{flex-direction:column!important}
+@media(max-height:520px) and (orientation:landscape){#itemBar{flex-direction:row!important}}
+#combat button[data-act=skill2]{width:48px!important;height:48px!important;right:142px!important;bottom:98px!important;left:auto!important;top:auto!important}
+#combat button[data-act=ult]{width:48px!important;height:48px!important;right:88px!important;bottom:148px!important;left:auto!important;top:auto!important}
+/* ===== 10-3-6 手機 UI 互蓋/置中排查與 z-index 分層鎖定（權威層，載入最後）=====
+   盤點結論（402×874）：刻意置中者僅故事/VN Modal、確認 Modal、開局/警告全屏、
+   地名浮水印與版本徽章（水平置中）；其餘 HUD 皆錨邊。已修正兇手：
+   (1) #verBadge102 z-index:9999 壓過 HUD 與面板標題 → 降 HUD 層 19；
+   (2) #confirmToast102 無 pointer-events 設定、bottom:120px 落在戰鬥鈕/chat 上擋點擊
+       → Toast 層 90＋pointer-events:none＋改錨頂部安全區下方；
+   (3) #panel width:92vw 未含 padding 24px×2（無 box-sizing）→ 402px 寬溢出至 ~418px
+       兩側被切、看似偏移 → box-sizing:border-box＋max-width/min() 邊界；
+   (4) #overlay/#guideBox/#locWatermark/#saoMenu 無 dvh/安全區邊界 → 補齊；
+   (5) logout 確認以 JS inline style 置中 z:10001 → CSS !important 收回確認層 80。
+   分層：畫布/場景 0 < HUD 固定列 10–19（touch/combat/itemBar/hud/quest/chat/miniMap）
+   < 抽屜選單 30（saoMenu/guide）< 面板 Modal 40（overlay/panel）< 全屏警告 50
+   < 啟動畫面 60 < 統計面板 65–71 < 確認 Modal 80 < Toast 90（pointer-events:none）。
+   #itemBar 直排與 R/T 零交集幾何不變（見 10-3-4 鎖定）。 */
+#game{z-index:0}
+#touch{z-index:10!important}
+#miniMap{z-index:11!important;pointer-events:none!important}
+#combat{z-index:12!important;pointer-events:none!important}
+#combat button{pointer-events:auto!important}
+#itemBar{z-index:13!important}
+#hudTL,#questPanel{z-index:14!important}
+#chatLog{z-index:15!important}
+#chatLog.dockedRight{z-index:16!important}
+#locWatermark{z-index:17!important;pointer-events:none!important;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;text-align:center}
+#verBadge102{z-index:19!important;pointer-events:none!important}
+#saoMenu{z-index:30!important;max-height:calc(100dvh - 180px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;box-sizing:border-box}
+#guideBox{z-index:31!important;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
+#guideSkip{z-index:32!important}
+#overlay{z-index:40!important;padding:12px;box-sizing:border-box}
+#panel{box-sizing:border-box!important;width:min(520px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto}
+#panel.storyCenter,#panel:has(.storyModal){width:min(520px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important}
+#panel:has(.vnStage){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important}
+#introWarn{z-index:50!important;box-sizing:border-box}
+#onboard{z-index:45!important;box-sizing:border-box;overflow-y:auto}
+#bs-splash-screen{z-index:60!important}
+#logoutConfirm102{z-index:80!important;box-sizing:border-box!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px);overflow-y:auto}
+#r20btn{z-index:18!important}
+#r20panel{z-index:70!important}
+#r20close{z-index:71!important}
+#confirmToast102{z-index:90!important;pointer-events:none!important;top:calc(max(env(safe-area-inset-top,0px),6px) + 36px)!important;bottom:auto!important;box-sizing:border-box}
+@media(max-width:560px){
+ #verBadge102{left:auto!important;right:12px!important;transform:none!important}
+ #guideBox{bottom:calc(318px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+ #saoMenu{width:min(232px,calc(100vw - 24px))!important}
+ #panel{padding:16px!important}
+ #locWatermark{font-size:13px!important;letter-spacing:.08em!important;padding:8px 12px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+}
+/* ===== 10-3-7 手機介面收斂與雙平台定位（權威層，載入最後）=====
+   任務欄：預設收合為左緣「<」鈕（#questToggle），展開卡片在其右側，
+   不遮角色卡（hudTL 下方）與小地圖（寬度上限留右側間隙）。
+   對話窗：預設收合為單一💬鈕（#chatFab，左下搖桿上方安全區），
+   展開沿用既有頻道面板幾何（桌機置中下緣／手機左下上抬），
+   城鎮 dockedRight 全高保留；收合時面板 display:none 不擋操作。
+   小地圖：雙平台固定右上角安全區，版號徽章在其上方錯開不互蓋；
+   #itemBar 直排、right 內縮不切邊（幾何沿用 10-3-4 鎖定）。
+   手機直立：搖桿 bottom 54+安全區、戰鬥輪盤整體上抬、左下統計
+   懸浮鈕移除（改入系統選單），右下群靠緊且 R/T 零交集不變。 */
+#questToggle{position:fixed;left:0;top:104px;z-index:15;width:34px;height:52px;padding:0;border-radius:0 10px 10px 0;background:rgba(10,15,25,.88);border:1.5px solid #00E5FF;border-left:none;color:#dff6ff;font-size:20px;font-weight:800;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(6px)}
+#questToggle[aria-expanded="true"]{color:#ffd76a;border-color:#ffd76a}
+#questPanel{left:42px!important;top:104px!important;max-width:min(340px,calc(100vw - 190px))!important;max-height:calc(100dvh - 130px);overflow-y:auto;box-sizing:border-box}
+#questPanel.questHidden{display:none!important}
+#chatFab{position:fixed;left:12px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:15;width:48px;height:48px;padding:0;border-radius:50%;background:rgba(10,15,25,.88);border:1.5px solid #00E5FF;color:#dff6ff;font-size:21px;line-height:1;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(6px);box-shadow:0 0 12px rgba(0,229,255,.45)}
+#chatFab[aria-expanded="true"]{border-color:#ffd76a;box-shadow:0 0 12px rgba(255,215,106,.6)}
+#chatFabDot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#ff3b30;border:2px solid #0b1020;display:none;box-shadow:0 0 8px rgba(255,59,48,.9)}
+#chatLog.chatHidden{display:none!important}
+#miniMap{top:calc(max(env(safe-area-inset-top,0px),6px) + 30px)!important;right:12px!important;left:auto!important;width:120px!important;height:120px!important;box-sizing:border-box}
+#r20btn{display:none!important}
+@media(max-width:900px){#miniMap{width:96px!important;height:96px!important}#questPanel{max-width:min(300px,calc(100vw - 170px))!important}}
+@media(max-width:560px) and (orientation:portrait){
+ #verBadge102{top:max(env(safe-area-inset-top,0px),6px)!important;right:12px!important;left:auto!important;transform:none!important}
+ #miniMap{top:calc(max(env(safe-area-inset-top,0px),6px) + 30px)!important;right:12px!important;width:84px!important;height:84px!important}
+ #hudTL{left:12px!important;top:12px!important;max-width:calc(100vw - 132px)!important;box-sizing:border-box}
+ #hudName{font-size:12.5px!important}
+ #hudSub{font-size:11px!important}
+ #questToggle{top:100px;width:32px;height:48px}
+ #questPanel{left:40px!important;top:100px!important;max-width:min(240px,calc(100vw - 150px))!important;font-size:11px!important}
+ #itemBar{flex-direction:column!important;right:12px!important;bottom:calc(295px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:4px!important}
+ #joy{left:14px!important;bottom:calc(54px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;width:80px!important;height:80px!important}
+ #chatFab{left:12px;bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #combat{right:8px!important;bottom:calc(46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;transform:scale(.85);transform-origin:bottom right}
+ #chatLog:not(.dockedRight){left:12px!important;right:auto!important;transform:none!important;width:calc(100vw - 96px)!important;max-width:calc(100vw - 96px)!important;bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #miniMap{top:calc(max(env(safe-area-inset-top,0px),6px) + 28px)!important;right:12px!important;width:72px!important;height:72px!important}
+ #questToggle{top:92px;height:44px}
+ #questPanel{top:92px!important;max-height:calc(100dvh - 104px)!important}
+ #chatFab{left:12px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:44px;height:44px}
+}
+/* ===== 10-3-8R 頭像卡上收＋HP 內縮（權威層，載入最後）=====
+   HP 條 max-width:100% 夾回卡片內框（手機卡寬被壓縮時不再穿框），
+   clip-path 尖角裁切保留、overflow:hidden 防 hpFill 溢出。
+   上收（.hudCollapsed）僅留血條：隱藏頭像鈕/名稱/EXP/副資訊，
+   卡片高度縮至血條，左側「<」任務鈕（top:100/104px）零交集。 */
+#hudTL{cursor:pointer;touch-action:manipulation;padding-top:6px;padding-bottom:6px}
+#hudMain{overflow:hidden}
+#hudName{text-overflow:ellipsis}
+#hpBarWrap{max-width:100%;box-sizing:border-box;overflow:hidden}
+#hpFill{max-width:100%}
+#expBarWrap{max-width:100%;box-sizing:border-box}
+#hudFold{flex:0 0 auto;align-self:flex-start;font-size:11px;line-height:1;color:#8fd8ff}
+#hudTL.hudCollapsed{padding:6px 10px 6px 8px;gap:6px}
+#hudTL.hudCollapsed #avatarBtn,#hudTL.hudCollapsed #hudName,#hudTL.hudCollapsed #expBarWrap,#hudTL.hudCollapsed #hudSub{display:none!important}
+#hudTL.hudCollapsed #hpBarWrap{margin-top:0;width:min(220px,52vw)}
+#hudTL.hudCollapsed #hudFold{align-self:center}
+@media(prefers-reduced-motion:reduce){#hpFill{transition:none}}
+/* ===== 10-4 技能冷卻視覺（權威層，載入最後）=====
+   可用＝亮黃外框＋黃光暈（.cdReady104）；冷卻中＝灰色遮罩＋灰框
+   ＋中央冷卻秒數（.cdCooling104 / .cdSec104，conic 進度由
+   updateTouchCd 寫入）。雙端同一套，幾何不變、R/T 零交集不變。 */
+#combat button.cdReady104,#touch button.cdReady104{border:2.5px solid #ffe600!important;color:#fff7ae!important;box-shadow:0 0 18px 4px rgba(255,230,0,.9),inset 0 0 12px rgba(255,230,0,.55)!important;animation:cdReadyPulse104 1.1s ease-in-out infinite alternate}
+#combat button.cdCooling104,#touch button.cdCooling104{border:2px solid #6b7280!important;color:#9ca3af!important;box-shadow:none!important;filter:grayscale(.9) brightness(.72)}
+#combat button .cdSec104,#touch button .cdSec104{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:15px;font-weight:900;color:#f3f4f6;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:2}
+@keyframes cdReadyPulse104{from{box-shadow:0 0 12px 2px rgba(255,230,0,.75),inset 0 0 10px rgba(255,230,0,.45)}to{box-shadow:0 0 22px 6px rgba(255,230,0,1),inset 0 0 14px rgba(255,230,0,.7)}}
+@media(prefers-reduced-motion:reduce){#combat button.cdReady104,#touch button.cdReady104{animation:none}}
+/* ===== 10-4-2 GM 面板避讓（權威層，載入最後）=====
+   桌機：#dv 移至右上小地圖左側並排（小地圖 right:12/寬120，
+   面板 right:144 留 12px 間隙、top 與小地圖齊平），完全脫離
+   小地圖覆蓋區；手機直立：面板移至小地圖下方（小地圖底約
+   120px，面板 top:130）。雙端皆限高內捲、不溢位。 */
+#dv{top:calc(max(env(safe-area-inset-top,0px),6px) + 30px)!important;right:144px!important;left:auto!important;width:230px;max-width:min(230px,calc(100vw - 168px));box-sizing:border-box;max-height:calc(100dvh - 52px);overflow-y:auto;z-index:14}
+@media(max-width:900px){#dv{right:120px!important;max-width:min(230px,calc(100vw - 144px))}}
+@media(max-width:560px) and (orientation:portrait){#dv{top:calc(max(env(safe-area-inset-top,0px),6px) + 124px)!important;right:12px!important;width:min(230px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 150px)}}
+@media(max-height:520px) and (orientation:landscape){#dv{top:calc(max(env(safe-area-inset-top,0px),6px) + 28px)!important;right:96px!important;max-width:min(230px,calc(100vw - 120px));max-height:calc(100dvh - 44px)}}
+/* ===== 10-4-4 UI 重疊/入口判定/雙端輸入/LINK START/分頁與存檔一致（權威層，載入最後）=====
+   (1) FLOOR 水印移至通知橫幅帶（canvas y=20%H-40..20%H+24）下方安全區
+       top:calc(20% + 40px)，與橫幅零交集；名牌在橫幅/水印顯示期間於該帶淡出，
+       迷宮入口/出口標籤改繪於橫幅之上的頂層（見 drawTopLabels1044）。
+   (3) 桌面（hover:hover 且 pointer:fine）預設隱藏虛擬搖桿 #touch 與觸控輪盤
+       #combat，不佔四角；系統選單「觸控按鈕」可切換顯示（body.showTouch1044），
+       觸控指標首次按下自動顯示，新手導覽期間暫時顯示以便高亮。
+       手機直立右側欄收斂：#itemBar 按鈕 48->44px、gap 3、right 10；
+       #combat scale .85->.80、right 6（R/T 相對幾何不變、交集恆 0）。
+   (4) LINK START 閘門 body.linkGate1044：讀檔狀態決定前 HUD 全隱藏
+       （display:none，揭示時一次出現），杜絕先閃 Lv1 初始 HUD；
+       revealHud1044 先以存檔值刷新 HUD 再解除閘門。 */
+#locWatermark{top:calc(20% + 40px)!important;transition:opacity .6s ease,top .3s ease}
+@media(hover:hover) and (pointer:fine){
+ body:not(.showTouch1044):not(.guideOn1044) #touch{display:none!important}
+ body:not(.showTouch1044):not(.guideOn1044) #combat{display:none!important}
+}
+@media(max-width:560px) and (orientation:portrait){
+ #itemBar{right:10px!important;gap:3px!important}
+ #itemBar button{width:44px!important;height:44px!important}
+ #combat{right:6px!important;transform:scale(.80)}
+}
+body.linkGate1044 #hudTL,body.linkGate1044 #questToggle,body.linkGate1044 #questPanel,body.linkGate1044 #itemBar,body.linkGate1044 #combat,body.linkGate1044 #touch,body.linkGate1044 #miniMap,body.linkGate1044 #chatFab,body.linkGate1044 #chatLog,body.linkGate1044 #verBadge102,body.linkGate1044 #dv,body.linkGate1044 #saoMenu{display:none!important}
+/* ===== 10-4-5 鍵盤控制器快捷切換（權威層，載入最後）=====
+   左下聊天鈕上移一格（+56px），鍵盤鈕 #kbdFab 接聊天鈕原位、正下方
+   間距 8px；與聊天紅點（聊天鈕右上）、左側「<」任務鈕（top 區）、
+   底部安全區、搖桿（手機直立 joy 頂 134px、鍵盤鈕底 142px）零交集。
+   body.hideTouch1045 全裝置隱藏搖桿/觸控輪盤（導覽期間暫顯）；
+   body.showTouch1044 桌面顯示（10-4-4 規則）。偏好記 localStorage。 */
+#kbdFab{position:fixed;left:12px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:15;width:48px;height:48px;padding:0;border-radius:50%;background:rgba(10,15,25,.88);border:1.5px solid #00E5FF;color:#dff6ff;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(6px);box-shadow:0 0 12px rgba(0,229,255,.45);display:flex;align-items:center;justify-content:center}
+#kbdFab svg{width:26px;height:26px;fill:none;stroke:#dff6ff;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+#kbdFab[aria-pressed="true"]{border-color:#ffd76a;box-shadow:0 0 12px rgba(255,215,106,.6)}
+#kbdFab[aria-pressed="true"] svg{stroke:#ffd76a}
+#chatFab{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.hideTouch1045:not(.guideOn1044) #touch{display:none!important}
+body.hideTouch1045:not(.guideOn1044) #combat{display:none!important}
+body.linkGate1044 #kbdFab{display:none!important}
+@media(max-width:560px) and (orientation:portrait){
+ #chatFab{bottom:calc(198px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #kbdFab{bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #chatLog:not(.dockedRight){bottom:calc(294px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #chatFab{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #kbdFab{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:44px;height:44px}
+}
+
+/* ===== 10-5 對話 A/B 半身槽＋獨立紅色商店視窗 =====
+   A槽左NPC半身／B槽右隊長或雙人半身，640x768(5/6)比例容器鎖定；
+   小圖置中不無上限放大；缺圖fallback：A專屬→小圖→名稱徽章、B收合單人/雙缺純文字。 */
+.vnSlot105{flex:0 1 auto;min-width:0}
+.vnFigure105{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.vnBustBox105{position:relative;aspect-ratio:5/6;height:min(300px,44vh);display:flex;align-items:center;justify-content:center}
+.vnSlotB105.vnDual105{display:flex;flex-direction:row;align-items:flex-end;justify-content:center}
+.vnSlotB105.vnDual105 .vnFigure105+.vnFigure105{margin-left:-34px}
+.vnBustImg105{width:100%;height:100%;object-fit:contain;object-position:bottom center;opacity:0;transition:transform .18s ease,filter .18s ease,opacity .18s ease;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7))}
+.vnSmallImg105{max-width:78%;max-height:78%;width:auto;height:auto;object-fit:contain;opacity:0;transition:transform .18s ease,filter .18s ease,opacity .18s ease;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7))}
+.vnBustImg105.vnImgOk105,.vnSmallImg105.vnImgOk105{opacity:1}
+.vnFigure105.vnActive .vnBustImg105.vnImgOk105,.vnFigure105.vnActive .vnSmallImg105.vnImgOk105{transform:scale(1);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 18px rgba(255,215,106,.5))} /* 10-5-3 焦點僅光暈 */
+.vnFigure105.vnDim .vnBustImg105.vnImgOk105,.vnFigure105.vnDim .vnSmallImg105.vnImgOk105{transform:scale(1);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7))} /* 10-5-3 B槽不壓暗 */
+.vnFigure105 .dlgNameBadge{max-width:170px;text-align:center;overflow-wrap:anywhere}
+.vnFigure105.vnDim .dlgNameBadge{opacity:1}
+.vnNameOnly105{display:none;align-items:center;justify-content:center;text-align:center;width:82%;min-height:64px;padding:10px 12px;box-sizing:border-box;border:2px solid rgba(255,215,106,.75);border-radius:14px;background:rgba(8,18,36,.85);color:#ffe9a8;font-weight:bold;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.vnSlotA105 .vnFigureGone105 .vnNameOnly105{display:flex}
+.vnSlotB105 .vnFigureGone105{display:none}
+.vnTextFallback105{display:none;max-width:260px;text-align:center;color:#ffe9a8;font-weight:bold;line-height:1.6;padding:12px 14px;border:1.5px solid rgba(255,215,106,.6);border-radius:12px;background:rgba(8,18,36,.8);overflow-wrap:anywhere}
+.vnSlotB105.vnTextOnly105 .vnTextFallback105{display:block}
+.vnHubBtns105{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.vnHubBtns105 .vnHubBtn{flex:1 1 150px;width:auto;min-height:52px}
+#shopWindow105{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(24,4,8,.48);padding:14px;box-sizing:border-box}
+#shopWindow105[hidden]{display:none!important}
+.shopWin105Card{position:relative;width:min(560px,94vw);max-height:min(86dvh,760px);overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,rgba(78,13,22,.97),rgba(38,6,12,.97));border:2px solid #ff4d4d;border-radius:16px;box-shadow:0 0 34px rgba(255,59,48,.55),0 18px 50px rgba(0,0,0,.6);padding:18px 20px;box-sizing:border-box;color:#ffecec}
+.shopWin105Body h2{margin:0 36px 10px 0;color:#ffd7d4}
+.shopWin105Body button{min-height:44px;display:block;width:100%;text-align:left;background:#5a1620;color:#ffecec;border:1px solid #a83a44;border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px;box-sizing:border-box}
+.shopWin105Body button:hover{background:#74202c}
+.shopWin105Body button.shopSel{border-color:#ffd76a;box-shadow:0 0 12px rgba(255,215,106,.65)}
+.shopWin105Body .npcHead{border-color:rgba(255,120,120,.7);background:rgba(40,6,12,.72)}
+.shopWin105Close{position:absolute;top:8px;right:8px;z-index:2;width:40px;height:40px;min-height:40px;border-radius:50%;border:1.5px solid #ff8a8a;background:#7a1410;color:#ffe8e8;font-size:17px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+@media(max-width:560px){
+ .vnTop{gap:8px;padding:2px 1% 0;min-height:0}
+ .vnBustBox105{height:min(150px,36vw)}
+ .vnSlotB105.vnDual105 .vnFigure105+.vnFigure105{margin-left:-22px}
+ .vnFigure105 .dlgNameBadge{max-width:118px;font-size:11px}
+ .vnHubBtns105 .vnHubBtn{flex:1 1 42%;min-height:48px;font-size:15px}
+ #shopWindow105{align-items:flex-end;padding:10px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .shopWin105Card{width:96vw;max-height:80dvh;padding:14px}
+}
+@media(max-height:520px) and (orientation:landscape){.vnBustBox105{height:148px}}
+@media(prefers-reduced-motion:reduce){.vnBustImg105,.vnSmallImg105{transition:none}}
+
+/* 10-5-3R：託管單檔尾端權威 style（統計面板＋10-4~10-5-3 權威層）併入 fixes.css 末尾，cascade 順序與單檔一致 */
+#r20btn{position:fixed;left:12px;bottom:176px;z-index:65;background:rgba(10,15,25,.88);border:1.5px solid #ffd76a;color:#ffe9a8;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+#r20panel{position:fixed;inset:0;z-index:70;background:rgba(4,6,14,.94);display:none;overflow:auto;padding:18px;box-sizing:border-box;color:#e8ecf8;font-family:system-ui,sans-serif}
+#r20panel.open{display:block}
+#r20panel h2{margin:0 40px 8px 0;font-size:19px;color:#ffe9a8}
+#r20panel h3{margin:18px 0 6px;font-size:16px;color:#8fd8ff}
+#r20panel p{font-size:13px;line-height:1.65;color:#cfe0ff}
+#r20panel,#r20panel div,#r20panel p,#r20panel h2,#r20panel h3{min-width:0;overflow-wrap:anywhere}
+#r20close{position:fixed;top:14px;right:14px;z-index:71;background:#5e1420;color:#fff;border:1px solid #ff5c5c;border-radius:9px;padding:9px 16px;font-size:14px;cursor:pointer}
+.r20row{display:grid;grid-template-columns:.8fr 1.2fr 1.05fr 1.3fr 1fr 1.05fr 1.1fr 1.15fr;gap:6px;padding:7px 0;border-bottom:1px solid rgba(0,229,255,.25);font-size:12.5px;line-height:1.55}
+.r20frow{display:grid;grid-template-columns:.55fr .85fr .85fr 1fr 1.55fr 1.3fr 1.45fr .8fr;gap:6px;padding:7px 0;border-bottom:1px solid rgba(255,215,106,.25);font-size:12.5px;line-height:1.55}
+.r20qrow{display:grid;grid-template-columns:.5fr .5fr 1.6fr 1.1fr 1.3fr .6fr 1.4fr;gap:6px;padding:7px 0;border-bottom:1px solid rgba(184,168,255,.3);font-size:12.5px;line-height:1.55}
+.r20prow{display:grid;grid-template-columns:.6fr 1.1fr 1fr 1fr 1.1fr 1.2fr;gap:6px;padding:7px 0;border-bottom:1px solid rgba(123,233,255,.25);font-size:12.5px;line-height:1.55}
+.r20head{color:#8fd8ff;font-weight:bold}
+.r20avg{background:rgba(255,215,106,.12);color:#ffe9a8}
+#questPanel{top:110px}
+@media(max-width:760px){#r20btn{bottom:118px;top:auto}.r20row{grid-template-columns:1fr 1fr;font-size:12px}.r20row>div:first-child{grid-column:1/-1}.r20head{display:none}.r20frow{grid-template-columns:1fr 1fr}.r20qrow{grid-template-columns:1fr 1fr}.r20prow{grid-template-columns:1fr 1fr}}
+@media(max-width:480px) and (orientation:portrait){#chatLog{width:calc(100vw - 96px)!important;max-width:calc(100vw - 96px)!important;left:12px!important;transform:none!important}#touch{padding-bottom:max(54px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))!important}#r20btn{top:auto!important;bottom:118px!important;height:auto!important}#questPanel{top:108px!important}#hudTL{max-width:calc(100vw - 180px)!important}}
+
+/* ===== 10-5-1 對話半身圖保底＋消除水平捲軸＋觸控鍵盤預設顯示 =====
+   根因：半身/小圖預設 opacity:0、只靠 inline onload 加 .vnImgOk105 顯形，
+   載入競態/快取未觸發 onload 時整塊留黑；bust 容器僅 height+aspect-ratio
+   無明確寬度，flex 收縮時寬度不穩；#panel button.vnHubBtn{width:230px}
+   特異度壓過 .vnHubBtns105 的 flex 換行規則，撐出底部水平捲軸。 */
+html,body{overflow-x:hidden}
+#panel:has(.vnStage){overflow-x:hidden!important;overflow-y:auto}
+.vnStage,.vnTop,.vnBottom{max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.vnTop{width:100%;gap:8px;padding-left:2px;padding-right:2px}
+.vnSlot105{flex:1 1 0;min-width:0;max-width:100%}
+.vnTop:has(.vnDual105) .vnSlotA105{flex:0 1 36%}
+.vnTop:has(.vnDual105) .vnSlotB105{flex:1 1 62%}
+.vnSlotB105.vnDual105 .vnFigure105{flex:1 1 0;min-width:0}
+.vnFigure105{max-width:100%}
+.vnBustBox105{width:min(250px,100%);height:auto;aspect-ratio:5/6;max-height:min(300px,44vh);margin-inline:auto;overflow:hidden}
+.vnBustImg105,.vnSmallImg105{opacity:1;position:relative;z-index:1}
+.vnFigure105.vnDim .vnBustImg105,.vnFigure105.vnDim .vnSmallImg105{transform:scale(1);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7))} /* 10-5-3 */
+.vnFigure105.vnActive .vnBustImg105,.vnFigure105.vnActive .vnSmallImg105{transform:scale(1);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 18px rgba(255,215,106,.5))} /* 10-5-3 */
+.vnNameOnly105{position:absolute;inset:16% 6%;z-index:0;width:auto;min-height:0}
+.vnFigure105:not(:has(.vnImgOk105)) .vnNameOnly105{display:flex}
+.vnSlotA105 .vnFigureGone105 .vnNameOnly105{display:flex}
+.vnHubBtns105{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;box-sizing:border-box}
+#panel .vnHubBtns105 .vnHubBtn{width:100%!important;max-width:100%;min-width:0;margin:0;padding:8px 6px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+.vnChatBtns{max-width:100%;box-sizing:border-box}
+.vnChatBtns button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.shopWin105Card{overflow-x:hidden}
+.shopWin105Body button{overflow-wrap:anywhere}
+/* 觸控鍵盤預設顯示（反轉 10-4-4 桌機 pointer:fine 預設隱藏）；
+   手動隱藏走 body.hideTouch1045、對話/商店暫收合走 body.dlgTouchHide1051，
+   LINK START 閘門期間仍全隱藏。 */
+body:not(.hideTouch1045):not(.dlgTouchHide1051):not(.linkGate1044) #touch{display:block!important}
+body:not(.hideTouch1045):not(.dlgTouchHide1051):not(.linkGate1044) #combat{display:block!important}
+body.dlgTouchHide1051 #touch{display:none!important}
+body.dlgTouchHide1051 #combat{display:none!important}
+@media(max-width:560px){
+ .vnBustBox105{width:min(168px,100%);max-height:min(210px,38vh)}
+ .vnTop:has(.vnDual105) .vnSlotB105.vnDual105 .vnFigure105+.vnFigure105{margin-left:-18px}
+ #panel .vnHubBtns105 .vnHubBtn{min-height:48px;font-size:14px}
+}
+
+/* ===== 10-5-2 立繪框內零疊字零殘影 =====
+   根因：10-5-1 .vnNameOnly105 絕對定位 inset 墊在透明半身圖（z-index:1）後方，
+   圖載入後名稱仍透出胸口（桐人/亞絲娜疊字、希爾薇框側殘影）。
+   修復：框內只留純立繪層（背景框→A/B 立繪），名稱移至框外下方膠囊；
+   缺圖 fallback 隱藏立繪框、只留下方膠囊，禁破圖、禁整塊留黑。 */
+.vnNameOnly105{display:none!important}
+.vnBustBox105{overflow:hidden;isolation:isolate}
+.vnFigure105 .dlgNameBadge{position:static;display:inline-block;margin-top:2px;max-width:100%;box-sizing:border-box}
+.vnSlotA105 .vnFigureGone105 .vnBustBox105{display:none}
+.vnFigure105.vnActive .vnBustImg105,.vnFigure105.vnActive .vnSmallImg105{transform:scale(1);transform-origin:bottom center}
+.vnFigure105.vnDim .vnBustImg105,.vnFigure105.vnDim .vnSmallImg105{transform:scale(1);transform-origin:bottom center}
+.dlgPortrait{display:block;margin:0 auto}
+.dlgPortraitWrap .dlgNameBadge{margin-top:6px}
+
+/* ===== 10-5-3 B槽暗色修復：A/B槽皆100%亮度，焦點僅外框光暈 =====
+   移除非焦點 brightness/opacity/saturate 壓暗與發言者提亮；
+   .vnActive 以金色外框光暈＋scale 微差區分焦點，名稱膠囊不淡出。 */
+.vnFigure105.vnDim .vnBustImg105,.vnFigure105.vnDim .vnSmallImg105,.vnDim .vnPortrait{opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7))}
+.vnFigure105.vnActive .vnBustImg105,.vnFigure105.vnActive .vnSmallImg105,.vnActive .vnPortrait{opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 18px rgba(255,215,106,.5))}
+.vnFigure105.vnDim .dlgNameBadge,.vnDim .dlgNameBadge{opacity:1}
+.vnFigure105 .vnBustBox105{border-radius:14px}
+.vnFigure105.vnActive .vnBustBox105{box-shadow:0 0 0 2px rgba(255,215,106,.85),0 0 18px rgba(255,215,106,.45)}
+
+/* ===== 10-5-4 GitHub Pages bust 空白修復（權威層）=====
+   防新 index 配舊 css 混版快取時 .vnBustImg105{opacity:0} 壓過顯形；
+   A/B 槽半身與小圖一律 opacity:1，顯隱只由 fallback 分段重試決定。 */
+.vnBustImg105,.vnSmallImg105,.dlgPortrait{opacity:1!important}

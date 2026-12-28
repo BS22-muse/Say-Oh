@@ -1,8 +1,10 @@
-/* 10-2-3 vn.css */
+/* 10-5-3R css/vn.css — 由 10-5-3 託管單檔 style 區段拆出，cascade 順序不變 */
+/* css/vn.css (10-2-2) */
+/* 10-2-2 vn.css */
 
 
 /* 補丁十二：LINK START 開局／編隊卡片／全場景小地圖／存檔鎖定／輪盤貼邊擴張 */
-#onboard{position:fixed;inset:0;z-index:30;background-color:#0a1830;background-image:radial-gradient(circle, rgba(5,12,28,0.18) 0%, rgba(2,6,15,0.48) 100%),url('./assets/ui/bg_linkstart.webp');background-position:center;background-size:cover;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
+#onboard{position:fixed;inset:0;z-index:30;background-color:#0a1830;background-image:radial-gradient(circle, rgba(5,12,28,0.18) 0%, rgba(2,6,15,0.48) 100%),url('../assets/ui/bg_linkstart.webp');background-position:center;background-size:cover;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#dff6ff;text-align:center;padding:20px;box-sizing:border-box}
 
 #linkStartBtn{width:190px;height:190px;border-radius:50%;border:3px solid #00E5FF;background:radial-gradient(circle,rgba(0,90,140,.55) 0 42%,rgba(0,20,50,.9) 68%,#000 72%);color:#fff;font-size:25px;font-weight:bold;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 34px rgba(0,229,255,.95),inset 0 0 34px rgba(0,229,255,.75);animation:linkPulse 1.6s ease-in-out infinite alternate;touch-action:manipulation}
 
@@ -48,11 +50,11 @@
 
 .vnPortrait{height:190px;max-width:38vw;object-fit:contain;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7));transition:transform .18s ease,filter .18s ease,opacity .18s ease}
 
-.vnActive .vnPortrait{transform:scale(1.06);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 18px rgba(255,215,106,.45)) brightness(1.08)}
+.vnActive .vnPortrait{transform:scale(1);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 18px rgba(255,215,106,.45))} /* 10-5-3 焦點僅光暈不提亮 */
 
-.vnDim .vnPortrait{transform:scale(.96);opacity:.55;filter:var(--charTint,brightness(1)) brightness(.62) saturate(.8)}
+.vnDim .vnPortrait{transform:scale(1);opacity:1;filter:var(--charTint,brightness(1)) drop-shadow(0 8px 16px rgba(0,0,0,.7))} /* 10-5-3 非焦點不壓暗 */
 
-.vnDim .dlgNameBadge{opacity:.65}
+.vnDim .dlgNameBadge{opacity:1}
 
 .vnRight{align-items:center}
 

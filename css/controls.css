@@ -1,4 +1,6 @@
-/* 10-2-3 controls.css */
+/* 10-5-3R css/controls.css — 由 10-5-3 託管單檔 style 區段拆出，cascade 順序不變 */
+/* css/controls.css (10-2-2) */
+/* 10-2-2 controls.css */
 @media(hover:hover) and (pointer:fine){#touch{display:none!important}}
 @media(max-width:479px){#touch{padding:0 6px 40px!important}#joy{width:84px!important;height:84px!important}#joyKnob{left:20px!important;top:20px!important}#touch button{background:rgba(10,15,25,.8);border:1.5px solid #00E5FF;color:#dff6ff;backdrop-filter:blur(6px);width:44px!important;height:44px!important;font-size:11px!important}#touch>div:last-child{max-width:78vw!important;gap:4px!important}.secondary{display:none!important}#menuBtn{display:block!important;width:44px!important;height:44px!important}#touch{padding:0 6px 8px!important}}
 #touch{box-sizing:border-box}
@@ -120,7 +122,7 @@
 
 #combat button[data-act=skill2]{width:48px!important;height:48px!important;right:142px!important;bottom:98px!important}
 
-#combat button[data-act=ult]{width:48px!important;height:48px!important;right:95px!important;bottom:145px!important}
+#combat button[data-act=ult]{width:48px!important;height:48px!important;right:88px!important;bottom:148px!important} /* 10-2-5: R(skill2)/T(ult) 2x1px overlap fix */
 
 #combat button[data-act=switch]{width:48px!important;height:48px!important;right:28px!important;bottom:163px!important}
 
