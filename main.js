@@ -4,10 +4,10 @@
 // 故 main 以 engine 優先 import，使求值順序為 story→gameplay→ui→data→engine→main
 //（engine 頂層讀 CONFIG/ASSET_CONFIG 前 data_core 已求值）。勿任意調換 import 順序。
 
-import { PERF107, setPerfFlag107, HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, CULL_MARGIN_PX, DROP_PARTICLE_MAX, LandmarkAssets, NPC_TEMPLATE_1046, OCCLUSION_1041, S, SpriteAssets, TILE_DRAW, TileAssets, bossSpriteConfig, bossSpriteFloor, buildSaveData, canonicalSaveString, charSpriteConfig, charSpriteKey, crc32Hex, dist, downloadSaveBackup, draw, drawFloorTile, drawGroundDrop, drawHero, drawLabel, labelOnScreen1017, drawLandmark, drawMonsterArt, drawPillar, drawSpriteBaseline, drawTownRiver1041, drawRadialTown1065, drawFieldTerrain1065, dropStyleOf, exportSaveData, floorTheme, fogActive, importSaveData, inCullView, initEngine, isExploredTile, joyVec, labelBandAlpha1044, landmarkBehindAlpha, landmarkDrawSize, load, moveEntity, npcDrawRect, npcSpriteFor, occlusionAlpha1041, parseSaveBackup, peekSave, save, saveConflictCheck, saveCrc32, sceneZoneAt, screenToWorld, shouldDrawObject, snapshotKnownSaveAt, spriteDrawRect, spriteFlip, trapPhaseAt, updateWeatherParticles, walkable, weatherCap, weatherKind, worldToScreen } from './engine_core.js?v=10-6-6';
-import { FIELD_OBSTACLE_104, FLOATER_1043, activeSignatures, addItem, alchemy, argoAcceptQuest, argoIntelText, argoPanelHeadHtml, argoStageProgress, argoStages, argoSync, argoUnlocked, bossDropText, buyArgoIntel, buyItem, cancelAutoPath, claimQuestReward, currentQuest, currentStep, damagePartner, damagePlayer, dummiesInArc, dungeonDecor, dungeonTraps, ensureArgoState, ensureQuestState, ensureSideState, ensureTutorialQ0, enterScene, equipOfChar, equipPower, fieldDecor, findPathAStar, floater, forgeUpgradeSlot, gainExp, genFieldLayout104, genMaze, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, healFloater1043, healFullParty, hitDummy, hitMonster, hurtFloater1043, interact, isQuestTargetMonster, isUpgradeEquip, itemDesc, killMonster, landmarkForFloor, makeMonster, maxHp, mazeConnected, newPlayer, onPlayerDeath, openArgoIntel, openFunctionalNpc, openSideQuest, outFloater1043, partnerMaxHp, pickPotionId, pickupNearestDrop, playerAtk, questGuideTarget, questInteract, questMonsterTargetIds, questOnKill, questStepText, questSteps, questTarget, respawnTown, revealFog, rollBossDrops, salvageEquip, sellItem, sideQuestAvailable, signatureActive, skipTutorialQ0, spawnFieldMonsters, spawnRabbit, startAutoPath, syncPartner, startTutorialQ0, syncQuestProgress, toggleGodMode, townDecor, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, tutorialInteract, tutorialOnBuy, tutorialOnEquip, tutorialOnUpgrade, tutorialQ0Step, tutorialQ0Text, unlockChar, updateMonster, updatePlayer, updateQuestMarkers, updateTraps, updateVfx, useCrystal, usePotion, usePowerPotion, weaponMaxUpgradeLv } from './gameplay_core.js?v=10-6-6';
-import { activateGM, applyEquipChange, applyTouchUi1045, charAvatarHtml, heroProcHtml106, toggleHeroArt106, refreshHeroArtDom106, syncHeroArtMenu106, showBossClear1064, hasBetterEquip1064, anyBetterEquip1064, syncEquipUpgradeDots1064, setMiniMapMode1062, cycleMiniMap1062, getMiniMapMode1062, barName1062, ITEM_BAR_KEY_1063, getItemBarSlots1063, setItemBarSlot1063, resetItemBar1063, applyItemBar1063, openShortcut1063, chatDocked, chatFilter, chatRows, clearSaveToLinkStart, closeChatInput, closePanel, closeSaoMenu, closeShopWindow105, continueGame, createCharacter, dialoguePortraitHtml, dismissIntroWarning, drawMiniMap, ensureSprintButton, finishGuide, hudCollapsed, initUi, logMsg, nearInteractable, nextGuideStep, openBag, openChatInput, openEquip, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openRename, openSquad, openStoryModal, openVersion, partnerPortrait105, questExpanded, questText, requestFloor, resolveDialoguePortrait, returnToLinkStart, revealHud1044, sendChatMessage, setChatDocked, setChatExpanded, setChatRows, setHudCollapsed, setQuestExpanded, shopWindowOpen105, showIntroWarning, showLinkStart, skipGuide, startKayabaGuide, sylviWink105, syncChatDock, syncDlgTouch1051, syncJoyKnob, syncSaoMenuLocks, toggleChatDock, toggleHudCollapsed, toggleQuestExpanded, toggleSaoMenu, toggleSaoMenuGroup, toggleTouchUi1045, touchVisible1045, updatePatch6UI, updateTouchCd, vnImgSweep1051, vnSpeaker105 } from './ui_core.js?v=10-6-6';
-import { ACH_DEFS_103, ASSET_CONFIG, BALANCE_1026, BIOME_1045, BOSS_CONFIG, BOSS_DROPS, CAPE_COLORS, CHARACTER_ROSTER, PARTNER_REPLACEMENT_1055, migratePartnerIds1055, CONFIG, DIALOGUE_PORTRAITS, FLOOR_CONFIG, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_OPENING_LINES, LANDMARK_LAYOUT, MAIN_QUESTS, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, TOWN_RIVER_1041, TOWN_SCALE_1066, townScale1066, townConfig1066, townRiverBridges1066, TOWN_THEMES, TUTORIAL_Q0, VERSION_INFO, VFX_CONFIG, achCheck, achEvent, achNightClearAt, achRegistryCheck103, beginBattle, biomeForFloor1045, biomeGroup1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, colMultiplierFor, downgradeGuaranteedItem, endBattle, equipmentDropChance, equipmentOwnedCount, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, isDuplicateOrLowGold, miracleBattleState, openAchievements, questRewardCol, questSets1033, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, rollRarity, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065, uniqueGuaranteedItem, upgradeKey } from './data/index.js?v=10-6-6';
+import { PERF107, setPerfFlag107, HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, CULL_MARGIN_PX, DROP_PARTICLE_MAX, LandmarkAssets, NPC_TEMPLATE_1046, OCCLUSION_1041, S, SpriteAssets, TILE_DRAW, TileAssets, bossSpriteConfig, bossSpriteFloor, buildSaveData, canonicalSaveString, charSpriteConfig, charSpriteKey, crc32Hex, dist, downloadSaveBackup, draw, drawFloorTile, drawGroundDrop, drawHero, drawLabel, labelOnScreen1017, drawLandmark, drawMonsterArt, drawPillar, drawSpriteBaseline, drawTownRiver1041, drawRadialTown1065, drawFieldTerrain1065, dropStyleOf, exportSaveData, floorTheme, fogActive, importSaveData, inCullView, initEngine, isExploredTile, joyVec, labelBandAlpha1044, landmarkBehindAlpha, landmarkDrawSize, load, moveEntity, npcDrawRect, npcSpriteFor, occlusionAlpha1041, parseSaveBackup, peekSave, save, saveConflictCheck, saveCrc32, sceneZoneAt, screenToWorld, shouldDrawObject, snapshotKnownSaveAt, spriteDrawRect, spriteFlip, trapPhaseAt, updateWeatherParticles, walkable, weatherCap, weatherKind, worldToScreen } from './engine_core.js?v=10-6-7';
+import { FIELD_OBSTACLE_104, FLOATER_1043, activeSignatures, addItem, alchemy, argoAcceptQuest, argoIntelText, argoPanelHeadHtml, argoStageProgress, argoStages, argoSync, argoUnlocked, bossDropText, buyArgoIntel, buyItem, cancelAutoPath, claimQuestReward, currentQuest, currentStep, damagePartner, damagePlayer, dummiesInArc, dungeonDecor, dungeonTraps, ensureArgoState, ensureQuestState, ensureSideState, ensureTutorialQ0, enterScene, equipOfChar, equipPower, fieldDecor, findPathAStar, floater, forgeUpgradeSlot, gainExp, genFieldLayout104, genMaze, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, healFloater1043, healFullParty, hitDummy, hitMonster, hurtFloater1043, interact, isQuestTargetMonster, isUpgradeEquip, itemDesc, killMonster, landmarkForFloor, makeMonster, maxHp, mazeConnected, newPlayer, onPlayerDeath, openArgoIntel, openFunctionalNpc, openSideQuest, outFloater1043, partnerMaxHp, pickPotionId, pickupNearestDrop, playerAtk, questGuideTarget, questInteract, questMonsterTargetIds, questOnKill, questStepText, questSteps, questTarget, respawnTown, revealFog, rollBossDrops, salvageEquip, sellItem, sideQuestAvailable, signatureActive, skipTutorialQ0, spawnFieldMonsters, spawnRabbit, startAutoPath, syncPartner, startTutorialQ0, syncQuestProgress, toggleGodMode, townDecor, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, tutorialInteract, tutorialOnBuy, tutorialOnEquip, tutorialOnUpgrade, tutorialQ0Step, tutorialQ0Text, unlockChar, updateMonster, updatePlayer, updateQuestMarkers, updateTraps, updateVfx, useCrystal, usePotion, usePowerPotion, weaponMaxUpgradeLv } from './gameplay_core.js?v=10-6-7';
+import { bindInfo1067, activateGM, applyEquipChange, applyTouchUi1045, charAvatarHtml, heroProcHtml106, toggleHeroArt106, refreshHeroArtDom106, syncHeroArtMenu106, showBossClear1064, hasBetterEquip1064, anyBetterEquip1064, syncEquipUpgradeDots1064, setMiniMapMode1062, cycleMiniMap1062, getMiniMapMode1062, barName1062, ITEM_BAR_KEY_1063, getItemBarSlots1063, setItemBarSlot1063, resetItemBar1063, applyItemBar1063, openShortcut1063, chatDocked, chatFilter, chatRows, clearSaveToLinkStart, closeChatInput, closePanel, closeSaoMenu, closeShopWindow105, continueGame, createCharacter, dialoguePortraitHtml, dismissIntroWarning, drawMiniMap, ensureSprintButton, finishGuide, hudCollapsed, initUi, logMsg, nearInteractable, nextGuideStep, openBag, openChatInput, openEquip, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openRename, openSquad, openStoryModal, openVersion, partnerPortrait105, questExpanded, questText, requestFloor, resolveDialoguePortrait, returnToLinkStart, revealHud1044, sendChatMessage, setChatDocked, setChatExpanded, setChatRows, setHudCollapsed, setQuestExpanded, shopWindowOpen105, showIntroWarning, showLinkStart, skipGuide, startKayabaGuide, sylviWink105, syncChatDock, syncDlgTouch1051, syncJoyKnob, syncSaoMenuLocks, toggleChatDock, toggleHudCollapsed, toggleQuestExpanded, toggleSaoMenu, toggleSaoMenuGroup, toggleTouchUi1045, touchVisible1045, updatePatch6UI, updateTouchCd, vnImgSweep1051, vnSpeaker105 } from './ui_core.js?v=10-6-7';
+import { ACH_DEFS_103, ASSET_CONFIG, BALANCE_1026, BIOME_1045, BOSS_CONFIG, BOSS_DROPS, CAPE_COLORS, CHARACTER_ROSTER, PARTNER_REPLACEMENT_1055, migratePartnerIds1055, CONFIG, DIALOGUE_PORTRAITS, FLOOR_CONFIG, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_OPENING_LINES, LANDMARK_LAYOUT, MAIN_QUESTS, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, TOWN_RIVER_1041, TOWN_SCALE_1066, townScale1066, townConfig1066, townRiverBridges1066, TOWN_THEMES, TUTORIAL_Q0, VERSION_INFO, VFX_CONFIG, achCheck, achEvent, achNightClearAt, achRegistryCheck103, beginBattle, biomeForFloor1045, biomeGroup1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, colMultiplierFor, downgradeGuaranteedItem, endBattle, equipmentDropChance, equipmentOwnedCount, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, isDuplicateOrLowGold, miracleBattleState, openAchievements, questRewardCol, questSets1033, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, rollRarity, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065, uniqueGuaranteedItem, upgradeKey } from './data/index.js?v=10-6-7';
 
 /* ===== 10-5-8 效能與自動存檔偏好（獨立 key，不動存檔本體/CRC32） ===== */
 var PERF_SETTINGS_KEY_108 = "sao_perf_settings_108";
@@ -197,7 +197,7 @@ function initMain() {
     draw,
     drawLabel,
     labelOnScreen1017,
-    updatePatch6UI,
+    updatePatch6UI, bindInfo1067,
     syncPartner,
     perf107: PERF107,
     setPerfFlag107,
@@ -621,10 +621,17 @@ initMain();
 
 // 10-5-3R：託管 shim 併入（__saoConfirm 雙擊確認／觸控守衛／返回 LINK 二次確認／統計面板切換），行為與託管單檔一致。
 /* hosting: in-page confirmation (no native dialog in sandboxed iframe); second tap within 8s confirms */
+/* 10-6-7 Information 模板：白標題條＋灰內容＋白按鈕列、藍膠囊左右跟跑、Enter 確認。
+   雙擊安全語意保留：原按鈕第一擊只開模板（預設選取消），模板內按「確認」＝第二擊確認，
+   以重觸發原按鈕（2 秒內點擊紀錄）或 __hostConfirmOnce 完成原流程；直接再點一次原按鈕亦可確認（舊行為）。 */
 (function(){
-  var pending=null, timer=null;
+  var pending=null, timer=null, lastBtn=null, lastBtnT=0;
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(b&&!b.closest('#confirmToast102,#logoutConfirm102')){lastBtn=b;lastBtnT=Date.now();}
+  },true);
   window.__saoConfirm=function(msg){
-    if(window.__hostConfirmOnce){window.__hostConfirmOnce=false;hide();return true;}
+    if(window.__hostConfirmOnce){window.__hostConfirmOnce=false;hide();pending=null;return true;}
     var now=Date.now();
     if(pending&&pending.msg===msg&&now-pending.t<8000){pending=null;hide();return true;}
     pending={msg:msg,t:now};show(msg);
@@ -633,9 +640,27 @@ initMain();
   };
   function show(msg){
     hide();
-    var d=document.createElement('div');d.id='confirmToast102';d.setAttribute('role','alert');
-    d.textContent=msg+'（再點一次同一按鈕確認）';
+    var d=document.createElement('div');d.id='confirmToast102';d.className='saoInfo1067 saoInfoDialog1067';
+    d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Information');
+    var t=document.createElement('div');t.className='saoInfoTitle1067';t.textContent='Information';d.appendChild(t);
+    var body=document.createElement('div');body.className='saoInfoBody1067';
+    var p=document.createElement('p');p.textContent=msg;body.appendChild(p);
+    var hint=document.createElement('p');hint.className='saoInfoHint1067';
+    hint.textContent='左右方向鍵選擇選項，Enter 確認；或再點一次原按鈕確認。';body.appendChild(hint);
+    d.appendChild(body);
+    var row=document.createElement('div');row.className='saoInfoBtnRow1067';
+    var cancel=document.createElement('button');cancel.id='saoConfirmCancel1067';cancel.textContent='取消';
+    cancel.onclick=function(){pending=null;clearTimeout(timer);hide();};
+    var ok=document.createElement('button');ok.id='saoConfirmOk1067';ok.textContent='確認';
+    ok.onclick=function(){
+      var replay=(lastBtn&&lastBtn.isConnected&&Date.now()-lastBtnT<8000)?lastBtn:null;
+      hide();clearTimeout(timer);
+      if(replay){window.__hostConfirmOnce=true;replay.click();}
+      else{window.__hostConfirmOnce=true;pending=null;}
+    };
+    row.appendChild(cancel);row.appendChild(ok);d.appendChild(row);
     document.body.appendChild(d);
+    if(window.__game&&window.__game.bindInfo1067)window.__game.bindInfo1067(d,[cancel,ok],0);
   }
   function hide(){var d=document.getElementById('confirmToast102');if(d)d.remove();}
 })();
@@ -646,26 +671,34 @@ document.addEventListener('touchend',function(e){
 },true);
 
 /* hosting: in-page secondary confirmation for 其他 -> 返回 LINK (native confirm is blocked in the sandbox, and the menu closes on first tap) */
+/* 10-6-7 Information 模板：白標題條＋灰內容＋白按鈕列、藍膠囊左右跟跑、Enter 確認（預設選取消） */
 (function(){
   var btn=document.querySelector('[data-menu="logout"]');
   if(!btn)return;
   btn.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
     var old=document.getElementById('logoutConfirm102');if(old)old.remove();
-    var d=document.createElement('div');d.id='logoutConfirm102';d.setAttribute('role','alertdialog');
-    d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10001;width:min(92vw,420px);background:rgba(10,15,25,.96);color:#e8ecf8;border:1.5px solid #00E5FF;border-radius:14px;padding:20px 22px;font:600 15px/1.6 system-ui,sans-serif;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.6)';
-    var t=document.createElement('div');t.textContent='確定要登出並返回 LINK START 畫面嗎？（未儲存的迷宮進度將會遺失）';d.appendChild(t);
-    var row=document.createElement('div');row.style.cssText='display:flex;gap:10px;margin-top:16px';
-    var ok=document.createElement('button');ok.textContent='確認返回 LINK';
-    ok.style.cssText='flex:1;min-height:48px;border-radius:10px;border:1.5px solid #ffd76a;background:linear-gradient(180deg,#ffe9a8,#ffc93c);color:#3a2600;font:700 15px system-ui,sans-serif;cursor:pointer';
-    var cancel=document.createElement('button');cancel.textContent='取消';
-    cancel.style.cssText='flex:1;min-height:48px;border-radius:10px;border:1.5px solid #4a5f9e;background:#1c2a52;color:#e8ecf8;font:700 15px system-ui,sans-serif;cursor:pointer';
-    ok.onclick=function(){d.remove();window.__hostConfirmOnce=true;if(window.__game&&window.__game.returnToLinkStart)window.__game.returnToLinkStart();};
+    var d=document.createElement('div');d.id='logoutConfirm102';d.className='saoInfo1067 saoInfoDialog1067';
+    d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Information');
+    var t=document.createElement('div');t.className='saoInfoTitle1067';t.textContent='Information';d.appendChild(t);
+    var body=document.createElement('div');body.className='saoInfoBody1067';
+    var p=document.createElement('p');p.textContent='確定要登出並返回 LINK START 畫面嗎？（未儲存的迷宮進度將會遺失）';body.appendChild(p);
+    var hint=document.createElement('p');hint.className='saoInfoHint1067';
+    hint.textContent='左右方向鍵選擇選項，藍色會跟著跑；Enter 確認。';body.appendChild(hint);
+    d.appendChild(body);
+    var row=document.createElement('div');row.className='saoInfoBtnRow1067';
+    var cancel=document.createElement('button');cancel.id='logoutCancel1067';cancel.textContent='取消';
     cancel.onclick=function(){d.remove();};
-    row.appendChild(ok);row.appendChild(cancel);d.appendChild(row);
+    var ok=document.createElement('button');ok.id='logoutOk1067';ok.textContent='確認返回 LINK';
+    ok.onclick=function(){d.remove();window.__hostConfirmOnce=true;if(window.__game&&window.__game.returnToLinkStart)window.__game.returnToLinkStart();};
+    row.appendChild(cancel);row.appendChild(ok);d.appendChild(row);
     document.body.appendChild(d);
+    if(window.__game&&window.__game.bindInfo1067)window.__game.bindInfo1067(d,[cancel,ok],0);
   },true);
 })();
+
+/* 10-6-7 選單圖示字形包內層（灰階去彩色只套字形，黃/白底保留） */
+document.querySelectorAll('.menuIco1065').forEach(function(el){if(!el.querySelector('.menuIcoGlyph1067'))el.innerHTML='<span class="menuIcoGlyph1067">'+el.innerHTML+'</span>';});
 
 (function(){var b=document.getElementById('r20btn'),p=document.getElementById('r20panel'),c=document.getElementById('r20close');
 b.addEventListener('click',function(){p.classList.add('open');});

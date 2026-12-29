@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-3R）
 // ui_core.js — 介面系統（根目錄）：LINK START、頭像選單、編隊、商店鐵匠、VN 對話 A/B 槽、觸控鍵盤（由 10-5-3 託管單檔 bundle ui_core 區段拆出，數值不改）。
 
-import { ASSET_CONFIG, BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CHARACTER_STORIES, CHARACTER_STORY_LINES, CHAT_CONFIG, CONFIG, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, EQUIP_SLOTS, EQUIP_SLOT_NAMES, FLOOR_CONFIG, FLOOR_STORY_THEMES, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, LOOT_TABLES, MAIN_QUESTS, MEDAL_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, STORY_SCRIPTS, TOWN_RIVER_1041, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, forgeTierFor, getUpgradeLv, isDuplicateOrLowGold, openAchievements, questRewardCol, rarityOfItem, salvageYieldText, sellPriceFor, townRiverCenterY1041, townScale1066, townRiverBridges1066, RADIAL_TOWN_1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldShapeBlocked1065 } from './data/index.js?v=10-6-6';
-import { S, SoundSynth, canvas, charSpriteConfig, heroArtEnabled106, isHeroArtId106, setHeroArt106, clamp, clearAllSaves, dist, downloadSaveBackup, fogActive, hasLOS, hpColor, importSaveData, joyVec, keys, line, load, mouse, mulberry, parseSaveBackup, peekSave, sanitizeSaveText, save, unlockAudio, walkable, worldToScreen } from './engine_core.js?v=10-6-6';
-import { TEAM_LOCK_TEXT, activeSignatures, addItem, alchemy, argoUnlocked, bossDropText, buyItem, cancelAutoPath, currentQuest, damagePlayer, ensureCharStates, ensureQuestState, ensureSideState, ensureTeamState, enterScene, equipOfChar, equipPower, exchangeMedal, forgeEquipOf, forgeMaxLv, forgeUpgradeSlot, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, interact, isUpgradeEquip, itemDesc, leader, makeMonster, maxHp, medalStatus, newPlayer, openStoryLine, partnerMaxHp, playerAtk, playerDef, questMonsterTargetIds, questStepText, revealFog, salvageEquip, sellItem, sideQuestAvailable, skipTutorialQ0, spawnRabbit, startAutoPath, startTutorialQ0, storyLineAvailable, storyLineLockReason, syncCharState, syncPartner, toggleGodMode, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tutorialOnEquip, tutorialQ0Text, updateQuestMarkers, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType } from './gameplay_core.js?v=10-6-6';
+import { ASSET_CONFIG, BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CHARACTER_STORIES, CHARACTER_STORY_LINES, CHAT_CONFIG, CONFIG, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, EQUIP_SLOTS, EQUIP_SLOT_NAMES, FLOOR_CONFIG, FLOOR_STORY_THEMES, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, LOOT_TABLES, MAIN_QUESTS, MEDAL_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, STORY_SCRIPTS, TOWN_RIVER_1041, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, forgeTierFor, getUpgradeLv, isDuplicateOrLowGold, openAchievements, questRewardCol, rarityOfItem, salvageYieldText, sellPriceFor, townRiverCenterY1041, townScale1066, townRiverBridges1066, RADIAL_TOWN_1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldShapeBlocked1065 } from './data/index.js?v=10-6-7';
+import { S, SoundSynth, canvas, charSpriteConfig, heroArtEnabled106, isHeroArtId106, setHeroArt106, clamp, clearAllSaves, dist, downloadSaveBackup, fogActive, hasLOS, hpColor, importSaveData, joyVec, keys, line, load, mouse, mulberry, parseSaveBackup, peekSave, sanitizeSaveText, save, unlockAudio, walkable, worldToScreen } from './engine_core.js?v=10-6-7';
+import { TEAM_LOCK_TEXT, activeSignatures, addItem, alchemy, argoUnlocked, bossDropText, buyItem, cancelAutoPath, currentQuest, damagePlayer, ensureCharStates, ensureQuestState, ensureSideState, ensureTeamState, enterScene, equipOfChar, equipPower, exchangeMedal, forgeEquipOf, forgeMaxLv, forgeUpgradeSlot, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, interact, isUpgradeEquip, itemDesc, leader, makeMonster, maxHp, medalStatus, newPlayer, openStoryLine, partnerMaxHp, playerAtk, playerDef, questMonsterTargetIds, questStepText, revealFog, salvageEquip, sellItem, sideQuestAvailable, skipTutorialQ0, spawnRabbit, startAutoPath, startTutorialQ0, storyLineAvailable, storyLineLockReason, syncCharState, syncPartner, toggleGodMode, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tutorialOnEquip, tutorialQ0Text, updateQuestMarkers, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType } from './gameplay_core.js?v=10-6-7';
 
 
 /* ===== 10-6 主角團程式繪製圖（關閉態）=====
@@ -387,6 +387,28 @@ function updatePatch6UI() {
     }
   }
   _setText("hudSub", "第 " + S.player.floor + " 層・" + { TOWN: "城鎮", FIELD: "野外", LABYRINTH: "迷宮", BOSS: "領主房" }[S.player.scene] + "・Col " + S.player.col + "・EXP " + S.player.exp + "/" + 500 * S.player.level);
+  { /* 10-6-7 HUD 收合樣板：名字左、血條右、SAFE AREA/EQUIPPED 行、HP/LV、搭檔小列（Switch 後 leaderId/partner 互換名字自然更新） */
+    if (document.getElementById("hudMini1067")) {
+      _setText("hudMiniName1067", barName1062(S.player.leaderId));
+      const _mf1067 = document.getElementById("hudMiniFill1067");
+      if (_mf1067) _mf1067.style.width = (p * 100) + "%";
+      const _place1067 = String((LOCATION_NAMES[S.player.scene] && LOCATION_NAMES[S.player.scene][S.player.floor]) || (FLOOR_CONFIG[S.player.floor] ? FLOOR_CONFIG[S.player.floor].name : S.player.scene)).replace(/（.*）$/, "");
+      const _wpn1067 = (ITEM_CONFIG[S.player.equip && S.player.equip.WEAPON] || {}).name || "未裝備";
+      _setText("hudMiniSub1067", (S.player.scene === "TOWN" ? "◆ SAFE AREA・" : "◆ ") + _place1067 + "    EQUIPPED・" + _wpn1067);
+      _setText("hudMiniHp1067", "HP " + Math.ceil(S.player.hp) + "/" + maxHp() + "  LV:" + S.player.level);
+      const _mp1067 = document.getElementById("hudMiniPartner1067");
+      if (_mp1067) {
+        if (S.partner) {
+          _mp1067.hidden = false;
+          _setText("hudMiniPartnerName1067", barName1062(S.partner.id));
+          const _pm1067 = partnerMaxHp();
+          const _mpf1067 = document.getElementById("hudMiniPartnerFill1067");
+          if (_mpf1067) _mpf1067.style.width = (clamp(S.partner.hp / _pm1067, 0, 1) * 100) + "%";
+          _setText("hudMiniPartnerHp1067", "HP " + Math.ceil(S.partner.hp) + "/" + _pm1067);
+        } else _mp1067.hidden = true;
+      }
+    }
+  }
   const dot = document.getElementById("freeDot");
   if (dot) {
     const fp = S.player.freePoints || 0;
@@ -530,6 +552,74 @@ function sylviWink105() { /* 10-5 希爾薇成交切 wink（A槽＋商店頭像�
     return false;
   }
 }
+
+/* ===== 10-6-7 Information 對話模板（董事長圖4）=====
+   白標題條＋淺灰內容區＋白底按鈕列；選中按鈕藍色膠囊，←/→（及 hover/點選）切換、藍色跟著跑，Enter 確認、Esc 取消（有取消鈕時）。
+   套用：返回 LINK 確認（main.js）、入場歡迎回來/角色建立、一般確認框（__saoConfirm）、
+   面板型確認（高樓層傳送警告/兔肉/高級復活水晶，showPanel 偵測裝飾）。
+   VN 立繪對話/Congratulations 結算/商店購買結構不同，維持原流程（選項膠囊化見 CSS），DV 註明判讀。 */
+function bindInfo1067(container, buttons, defaultIdx) {
+  const btns = (buttons || []).filter((b) => b && !b.disabled);
+  if (!container || !btns.length) return null;
+  let idx = Math.max(0, Math.min(btns.length - 1, defaultIdx || 0));
+  const paint = () => btns.forEach((b, i) => {
+    b.classList.toggle("saoInfoSel1067", i === idx);
+    b.setAttribute("aria-selected", String(i === idx));
+  });
+  btns.forEach((b, i) => {
+    b.classList.add("saoInfoBtn1067");
+    b.addEventListener("mouseenter", () => { idx = i; paint(); });
+    b.addEventListener("focus", () => { idx = i; paint(); });
+    b.addEventListener("click", () => { idx = i; paint(); });
+  });
+  paint();
+  const stack = (window.__saoInfoStack1067 = window.__saoInfoStack1067 || []);
+  const token = { container, btns };
+  stack.push(token);
+  const alive = () => container.isConnected && btns.some((b) => b.isConnected) && container.getClientRects().length > 0;
+  const onKey = (e) => {
+    while (stack.length && !(stack[stack.length - 1].container.isConnected && stack[stack.length - 1].btns.some((b) => b.isConnected) && stack[stack.length - 1].container.getClientRects().length > 0)) stack.pop();
+    if (!alive()) { cleanup(); return; }
+    if (stack[stack.length - 1] !== token) return; /* 只最上層模板吃方向鍵（確認框疊在歡迎回來上時） */
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Enter" && e.key !== "Escape") return;
+    /* 輸入框打字時不攔截（角色建立代號輸入） */
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (e.key === "ArrowLeft") { idx = (idx - 1 + btns.length) % btns.length; paint(); }
+    else if (e.key === "ArrowRight") { idx = (idx + 1) % btns.length; paint(); }
+    else if (e.key === "Enter") { const b = btns[idx]; if (b && b.isConnected) b.click(); }
+    else if (e.key === "Escape") {
+      const cancel = btns.find((b) => /取消|留在原地|關閉/.test(b.textContent || ""));
+      if (cancel && cancel.isConnected) cancel.click();
+    }
+  };
+  const cleanup = () => { document.removeEventListener("keydown", onKey, true); const i = stack.indexOf(token); if (i >= 0) stack.splice(i, 1); };
+  document.addEventListener("keydown", onKey, true);
+  return { paint, cleanup, get index() { return idx; } };
+}
+function decorateInfoPanel1067(panel) {
+  /* 面板型確認框裝飾成 Information 模板：h2=白標題條、p=灰內容、按鈕併入白底按鈕列 */
+  if (!panel) return false;
+  const yes = panel.querySelector("#gateWarnYes,#eatMeat,#reviveAdvYes");
+  if (!yes) return false;
+  panel.classList.add("saoInfoPanel1067");
+  const h2 = panel.querySelector("h2");
+  if (h2) { h2.classList.add("saoInfoTitle1067"); if (!/^Information/.test(h2.textContent)) h2.dataset.origTitle1067 = h2.textContent; }
+  panel.querySelectorAll(":scope > p").forEach((p) => p.classList.add("saoInfoBody1067"));
+  let row = panel.querySelector(".saoInfoBtnRow1067");
+  if (!row) {
+    row = document.createElement("div"); row.className = "saoInfoBtnRow1067";
+    const btns = Array.from(panel.querySelectorAll(":scope > button"));
+    btns.forEach((b) => row.appendChild(b));
+    panel.appendChild(row);
+  }
+  const btns = Array.from(row.querySelectorAll("button"));
+  /* 預設選取消（安全），左右切換藍色跟跑 */
+  const cancelIdx = btns.findIndex((b) => /取消|留在原地/.test(b.textContent || ""));
+  bindInfo1067(panel, btns, cancelIdx >= 0 ? cancelIdx : 0);
+  return true;
+}
 function showPanel(html) {
   S._panelSeq = (S._panelSeq || 0) + 1;
   S.paused = true;
@@ -546,6 +636,7 @@ function showPanel(html) {
   _pn.classList.toggle("storyCenter", html.includes("storyModal"));
   vnImgSweep1051(_pn); /* 10-5-1 對話半身圖保底掃描（A希爾薇/B桐人亞絲娜） */
   syncDlgTouch1051(); /* 10-5-1 對話/商店開啟期間觸控鍵盤暫時收合防擋 */
+  decorateInfoPanel1067(_pn); /* 10-6-7 面板型確認框套 Information 模板 */
 }
 function closePanel() {
   VN_STATE.advanceFn = null;
@@ -1878,13 +1969,19 @@ function showOnboardBranch() {
   const body = document.getElementById("onboardBody");
   body.innerHTML = "";
   const info = peekSave();
-  const panel = obEl("div", null, "obPanel");
+  const panel = obEl("div", null, "obPanel saoInfo1067");
   if (info) {
-    panel.appendChild(obEl("h2", "歡迎回來，" + info.playerName));
+    /* 10-6-7 入場歡迎回來套 Information 模板：白標題條＋灰內容＋白按鈕列、藍膠囊左右跟跑 */
+    const _t1067 = obEl("div", "Information", "saoInfoTitle1067"); panel.appendChild(_t1067);
+    const _b1067 = obEl("div", null, "saoInfoBody1067");
+    _b1067.appendChild(obEl("h2", "歡迎回來，" + info.playerName));
+    _b1067.appendChild(obEl("p", "存檔進度：第 " + info.floor + " 層 / Lv" + info.level + "。左右方向鍵選擇選項，Enter 確認。"));
+    panel.appendChild(_b1067);
+    const _row1067 = obEl("div", null, "saoInfoBtnRow1067");
     const cont = obEl("button", "繼續攻略（第 " + info.floor + " 層 / Lv" + info.level + "）");
     cont.id = "obContinue";
     cont.onclick = () => continueGame();
-    panel.appendChild(cont);
+    _row1067.appendChild(cont);
     const re = obEl("button", "重新開始");
     re.id = "obRestart";
     re.onclick = () => {
@@ -1893,7 +1990,11 @@ function showOnboardBranch() {
         showCreatePanel();
       }
     };
-    panel.appendChild(re);
+    _row1067.appendChild(re);
+    panel.appendChild(_row1067);
+    body.appendChild(panel);
+    bindInfo1067(panel, [cont, re], 0);
+    return;
   } else {
     body.appendChild(panel);
     showCreatePanel();
@@ -1904,7 +2005,7 @@ function showOnboardBranch() {
 function showCreatePanel() {
   const body = document.getElementById("onboardBody");
   body.innerHTML = "";
-  const panel = obEl("div", null, "obPanel");
+  const panel = obEl("div", null, "obPanel saoInfo1067"); /* 10-6-7 入場模板（白標題/灰內容/白按鈕列，輸入框打字不攔截方向鍵） */
   panel.appendChild(obEl("h2", "角色建立"));
   panel.appendChild(obEl("p", "輸入玩家代號，選擇披風外觀色系"));
   const input = document.createElement("input");
@@ -3341,7 +3442,7 @@ function vnSpeaker105(line) {
 }
 function vnBustRetryUrl1054(src, stage) {
   /* 10-5-4 cache-bust 重試 URL：繞過 GitHub Pages/瀏覽器快取的舊 404 與混版快取 */
-  return String(src || "").split("?")[0] + "?v=10-6-6&r=" + stage;
+  return String(src || "").split("?")[0] + "?v=10-6-7&r=" + stage;
 }
 function vnImgFallback105(img) {
   /* 10-5-4 GitHub Pages bust 空白根治。舊版 bust 失敗時 inline onerror 與
@@ -3749,4 +3850,4 @@ function openStoryLog(floor, tab) {
   return true;
 }
 
-export { showBossClear1064, hasBetterEquip1064, anyBetterEquip1064, syncEquipUpgradeDots1064, bestBagPower1064, heroProcHtml106, syncHeroArtMenu106, refreshHeroArtDom106, toggleHeroArt106, charAvatarHtml, NPC_HEAD_LINES, npcHeadHtml, openSquad, rarityOf, rarityTierOf, RARITY_TIER_NAME, itemIconKind, _SVG_PATHS, itemIconHtml, _logSeen, chatFilter, chatRows, questExpanded, hudCollapsed, logMsg, questText, nearInteractable, npcLines, _uiCache, _setText, updatePatch6UI, shopWindowEl105, isShopHtml105, shopWindowOpen105, openShopWindow105, closeShopWindow105, sylviWink105, showPanel, closePanel, _shopSel, shopDetailHtml, shopStockHtml, bindShopButtons, openItemShop, openEquipShop, openShop, openGate, requestFloor, confirmMeat, EQUIP_SLOTS2, EQUIP_SLOT_NAME, equipCharId, equipCompareText, bagDetailHtml, openBag, equipSlotHtml, equipBustHtml1018, applyEquipChange, applyEquipUnequip, applyEquipSwap, openEquip, openStats, upgradeTier, openForge, touchCdBtns, updateTouchCd, joy, joyKnob, joyUpdate, joyEnd, syncJoyKnob, ensureSprintButton, syncSwitchBox, applyChatExpanded, setChatExpanded, setQuestExpanded, toggleQuestExpanded, touchVisible1045, syncDlgTouch1051, syncKbdFab1045, applyTouchUi1045, toggleTouchUi1045, initKbdFab1045, setHudCollapsed, toggleHudCollapsed, setChatRows, syncChatDock, setChatDocked, toggleChatDock, _swBind, syncMenuDot, toggleSaoMenuGroup, syncSoundMenuItem, toggleSaoMenu, closeSaoMenu, openRename, returnToLinkStart, openVersion, obEl, bsSplashDismissed, dismissBsSplash, initBsSplash, showLinkStart, showOnboardBranch, showCreatePanel, finishOnboarding, revealHud1044, createCharacter, continueGame, clearSaveToLinkStart, showIntroWarning, startKayabaGuide, applyOpeningStep, applyGuideStep, nextGuideStep, skipGuide, finishOpeningToTutorial, finishGuide, openChatInput, closeChatInput, activateGM, sendChatMessage, dismissIntroWarning, syncSaoMenuLocks, drawMiniMap, miniMapMode1062, setMiniMapMode1062, cycleMiniMap1062, getMiniMapMode1062, barName1062, ITEM_BAR_KEY_1063, getItemBarSlots1063, setItemBarSlot1063, resetItemBar1063, applyItemBar1063, openShortcut1063, initUi, LOCATION_NAMES, _locTimer, locationLabel, showLocationWatermark, resolveDialoguePortrait, dialoguePortraitHtml, setGuidePortrait, VN_STATE, CHAR_BUST_105, CHAR_SPEAKER_NAMES_105, charPortrait105, heroPortrait, partnerPortrait105, vnSpeaker105, vnImgFallback105, vnImgSweep1051, vnFigureHtml105, _vnRightHtml105, _vnSideHtml, vnLineSpeaker, _vnRender, openNpcHub, openStoryModal, storyChapterStatus, openStoryLog, chatDocked, _chatDockSig };
+export { bindInfo1067, decorateInfoPanel1067, showBossClear1064, hasBetterEquip1064, anyBetterEquip1064, syncEquipUpgradeDots1064, bestBagPower1064, heroProcHtml106, syncHeroArtMenu106, refreshHeroArtDom106, toggleHeroArt106, charAvatarHtml, NPC_HEAD_LINES, npcHeadHtml, openSquad, rarityOf, rarityTierOf, RARITY_TIER_NAME, itemIconKind, _SVG_PATHS, itemIconHtml, _logSeen, chatFilter, chatRows, questExpanded, hudCollapsed, logMsg, questText, nearInteractable, npcLines, _uiCache, _setText, updatePatch6UI, shopWindowEl105, isShopHtml105, shopWindowOpen105, openShopWindow105, closeShopWindow105, sylviWink105, showPanel, closePanel, _shopSel, shopDetailHtml, shopStockHtml, bindShopButtons, openItemShop, openEquipShop, openShop, openGate, requestFloor, confirmMeat, EQUIP_SLOTS2, EQUIP_SLOT_NAME, equipCharId, equipCompareText, bagDetailHtml, openBag, equipSlotHtml, equipBustHtml1018, applyEquipChange, applyEquipUnequip, applyEquipSwap, openEquip, openStats, upgradeTier, openForge, touchCdBtns, updateTouchCd, joy, joyKnob, joyUpdate, joyEnd, syncJoyKnob, ensureSprintButton, syncSwitchBox, applyChatExpanded, setChatExpanded, setQuestExpanded, toggleQuestExpanded, touchVisible1045, syncDlgTouch1051, syncKbdFab1045, applyTouchUi1045, toggleTouchUi1045, initKbdFab1045, setHudCollapsed, toggleHudCollapsed, setChatRows, syncChatDock, setChatDocked, toggleChatDock, _swBind, syncMenuDot, toggleSaoMenuGroup, syncSoundMenuItem, toggleSaoMenu, closeSaoMenu, openRename, returnToLinkStart, openVersion, obEl, bsSplashDismissed, dismissBsSplash, initBsSplash, showLinkStart, showOnboardBranch, showCreatePanel, finishOnboarding, revealHud1044, createCharacter, continueGame, clearSaveToLinkStart, showIntroWarning, startKayabaGuide, applyOpeningStep, applyGuideStep, nextGuideStep, skipGuide, finishOpeningToTutorial, finishGuide, openChatInput, closeChatInput, activateGM, sendChatMessage, dismissIntroWarning, syncSaoMenuLocks, drawMiniMap, miniMapMode1062, setMiniMapMode1062, cycleMiniMap1062, getMiniMapMode1062, barName1062, ITEM_BAR_KEY_1063, getItemBarSlots1063, setItemBarSlot1063, resetItemBar1063, applyItemBar1063, openShortcut1063, initUi, LOCATION_NAMES, _locTimer, locationLabel, showLocationWatermark, resolveDialoguePortrait, dialoguePortraitHtml, setGuidePortrait, VN_STATE, CHAR_BUST_105, CHAR_SPEAKER_NAMES_105, charPortrait105, heroPortrait, partnerPortrait105, vnSpeaker105, vnImgFallback105, vnImgSweep1051, vnFigureHtml105, _vnRightHtml105, _vnSideHtml, vnLineSpeaker, _vnRender, openNpcHub, openStoryModal, storyChapterStatus, openStoryLog, chatDocked, _chatDockSig };
