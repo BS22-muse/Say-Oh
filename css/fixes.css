@@ -1080,3 +1080,125 @@ body.linkGate1044 #bossBars1017{display:none!important}
 .dlgPortraitWrap .heroProc106{width:min(220px,60vw);aspect-ratio:5/6;margin:0 auto}
 #avatarFace .heroProc106{width:100%;height:100%;border-radius:50%}
 #menuHeroArt106[aria-pressed="false"]{font-weight:800}
+
+/* ===== 10-6-2 血條名字＋小地圖三段（權威層，載入最後）=====
+   董事長：隊長跟搭檔的名字要寫在血條上；右上小地圖點開放大三倍放正中間，
+   可切三段 小圖示/小地圖/大地圖。名牌間距在 engine_core drawEntity。 */
+/* 血條上名字：左名右 HP 數字，條內並存不互蓋（收合態同樣可見） */
+#hpText{justify-content:space-between!important;padding:0 14px 0 8px;box-sizing:border-box;gap:6px;font-size:11px}
+#hpName1062,#partnerName1062{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%;font-weight:800}
+#hpNum1062,#partnerNum1062{white-space:nowrap;font-weight:800}
+#partnerBarWrap1017{position:relative;height:16px!important}
+#partnerText1062{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 8px;box-sizing:border-box;gap:6px;font-size:11px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000}
+#partnerLabel1017{margin-top:2px;font-size:10px!important;min-height:0}
+/* 小地圖三段：小地圖現行尺寸為基準（--mini1062），大地圖邊長 x3 置中、長寬鎖不超界 */
+#miniMap{--mini1062:120px;pointer-events:auto!important;cursor:pointer;touch-action:manipulation}
+@media(max-width:900px){#miniMap{--mini1062:96px}}
+@media(max-width:560px) and (orientation:portrait){#miniMap{--mini1062:84px}}
+@media(max-height:520px) and (orientation:landscape){#miniMap{--mini1062:72px}}
+body.miniBig1062 #miniMap{left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%);
+ width:min(calc(var(--mini1062)*3),calc(100vw - 24px),calc(100dvh - 24px))!important;height:auto!important;aspect-ratio:1/1;
+ z-index:11!important;box-shadow:0 0 24px rgba(0,229,255,.55)!important}
+body.miniIcon1062 #miniMap{display:none!important}
+#miniMapIcon1062{display:none;position:fixed;right:12px;top:calc(max(env(safe-area-inset-top,0px),6px) + 30px);z-index:11;
+ width:44px;height:44px;padding:0;border-radius:10px;border:1.5px solid rgba(0,229,255,.8);background:rgba(0,0,0,.82);
+ box-shadow:0 0 12px rgba(0,229,255,.4);font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation}
+body.miniIcon1062 #miniMapIcon1062{display:flex;align-items:center;justify-content:center}
+/* 首領房：小地圖與圖示鈕一併隱藏不遮王血條，段位保留離開恢復；LINK 閘門同隱藏 */
+body.bossRoom1017 #miniMapIcon1062{display:none!important}
+body.linkGate1044 #miniMapIcon1062{display:none!important}
+
+/* ===== 10-6-3 小地圖無三段開關列＋右側快捷列無名稱/可設定（權威層，載入最後）=====
+   董事長：小地圖下面不用三段開關（點小地圖本身循環照10-6-2，本版不加任何開關列UI）；
+   右側藥水名稱拿掉只圖示+x數量，改下拉選單「物品→⚡ 快捷列設定」設定四格。
+   手機直立依格位（nth-child）只露前2格，不依物品種類（水晶/狂暴設到第1格手機仍顯示）。 */
+#itemBar button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box}
+#itemBar button .barIcon{width:24px!important;height:24px!important;object-fit:contain;flex:0 0 auto}
+#itemBar button .cnt{line-height:1.1}
+@media(max-width:560px) and (orientation:portrait){
+ #itemBar button{flex-direction:row!important;gap:4px!important}
+ #itemBar button .barIcon{width:20px!important;height:20px!important}
+ /* 依格位隱藏第3/4格；前2格不論物品種類一律顯示（覆蓋舊 data-item=crystal/meat 隱藏） */
+ #itemBar button:nth-child(1),#itemBar button:nth-child(2){display:inline-flex!important}
+ #itemBar button:nth-child(3),#itemBar button:nth-child(4){display:none!important}
+}
+/* （不顯示）格：任何版面皆隱藏（雙class提高權重，勝過手機前2格顯示） */
+#itemBar button.slotNone1063.slotNone1063{display:none!important}
+/* 快捷列設定面板（白樣式承10-5-16 #panel，長寬鎖不超界） */
+.shortcut1063{box-sizing:border-box;max-width:100%}
+.shortcutRow1063{display:flex;align-items:center;gap:10px;margin:8px 0;box-sizing:border-box;max-width:100%}
+.shortcutRow1063 label{flex:0 0 auto;font-weight:800}
+.shortcutRow1063 select{flex:1 1 auto;min-width:0;max-width:100%;min-height:44px;font-size:15px;padding:6px 8px;border-radius:8px;box-sizing:border-box}
+.shortcutFoot1063{display:flex;gap:8px;margin-top:12px;box-sizing:border-box}
+.shortcutFoot1063 button{flex:1 1 0;width:auto!important;margin:0!important;min-height:46px}
+
+/* ===== 10-6-4 選單整理/更好裝備/版本收合/首領恭喜（權威層，載入最後）===== */
+#saoMenu .menuParent,#saoMenu button[data-menu="equip"]{position:relative}
+.equipRedDot1064{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff3b30!important;box-shadow:0 0 8px rgba(255,59,48,.95);display:none;animation:menuDotBlink .7s ease-in-out infinite alternate;pointer-events:none}
+.betterArrow1064{color:#16a34a;font-weight:900;font-size:1.15em;text-shadow:0 0 6px rgba(22,163,74,.45)}
+.verWrap1064{box-sizing:border-box;max-width:100%;overflow-x:hidden}
+#panel button.verBtn1064,#panel button#verR20Btn1064,#panel button#verBossHitBtn1064{display:block;width:100%;max-width:100%;box-sizing:border-box;text-align:left;margin:6px 0;min-height:44px;overflow-wrap:anywhere}
+.verBody1064{box-sizing:border-box;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere;padding:2px 4px 8px}
+#verBossHit1064{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+.bossClear1064{box-sizing:border-box;max-width:100%;overflow-x:hidden;text-align:center}
+.bossClearBusts1064{display:flex;gap:12px;justify-content:center;align-items:flex-end;box-sizing:border-box;max-width:100%}
+.bossClearBusts1064 .equipBust1018{flex:1 1 0;min-width:0;max-width:260px}
+.bossClearSolo1064 .equipBust1018{max-width:300px}
+.bossClear1064 #bossClearNext1064{min-height:48px;font-weight:800}
+@media(max-width:560px){.bossClearBusts1064{gap:8px}.bossClearBusts1064 .equipBust1018{max-width:46vw}}
+
+/* ===== 10-6-5 白框縫隙選單＋LINK START 藍粗體＋Congratulations 結算（權威層，載入最後）===== */
+/* 下拉選單：透明無面板底，每項獨立白框條、框間縫隙、左深色圓圖示、右斜切邊 */
+#saoMenu.glass{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;padding:4px!important;width:min(272px,calc(100vw - 24px))!important}
+#saoMenu button{display:flex!important;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+ background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(238,241,246,.96))!important;
+ border:1px solid rgba(130,140,155,.5)!important;border-radius:4px!important;
+ color:#2f343d!important;font-weight:700;min-height:52px;padding:8px 16px 8px 10px!important;margin:0 0 8px!important;
+ box-shadow:0 3px 10px rgba(15,25,45,.28)!important;
+ clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%)}
+#saoMenu .menuParent{font-weight:900;font-size:15px;background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(235,240,247,.97))!important}
+#saoMenu .menuChildren{margin-left:18px;border-left:none;padding-left:0}
+#saoMenu .menuChildren button{min-height:48px;font-size:14px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(232,237,244,.94))!important}
+#saoMenu button:hover{background:linear-gradient(180deg,#ffffff,#e3ebf7)!important;color:#1c2027!important}
+#saoMenu button:active{background:linear-gradient(180deg,#dbe7f7,#c9dcf2)!important}
+#saoMenu button:focus-visible{outline:2px solid #f0a53c!important;outline-offset:-2px}
+#saoMenu button.locked{opacity:.5;filter:grayscale(1);cursor:not-allowed}
+#saoMenu .menuIco1065{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#3a3f47;color:#fff;
+ display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#saoMenu .menuChildren .menuIco1065{width:32px;height:32px;font-size:15px}
+#saoMenu .menuArrow{margin-left:auto;color:#8a93a3!important;padding-right:6px}
+#saoMenu #menuDot,#saoMenu #menuDotSub,#saoMenu .equipRedDot1064{right:20px!important}
+#saoMenu #menuVer{display:inline-block;background:rgba(255,255,255,.92)!important;color:#5a6270!important;
+ border:1px solid rgba(130,140,155,.5);border-radius:4px;padding:3px 12px;margin-top:2px;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 100%,0 100%)}
+@media(max-width:560px){#saoMenu{width:min(258px,calc(100vw - 24px))!important}#saoMenu button{min-height:50px;font-size:14px;padding:7px 14px 7px 9px!important}#saoMenu .menuChildren button{min-height:46px;font-size:13.5px}}
+/* LINK START：無背景、藍色粗體字（按鈕圓形底拿掉，登入畫面底圖不動） */
+#linkStartBtn{background:transparent!important;background-image:none!important;border:none!important;
+ box-shadow:none!important;border-radius:0!important;width:auto!important;height:auto!important;
+ max-width:calc(100vw - 32px);padding:20px 30px!important;cursor:pointer;
+ color:#1e6fd9!important;font-weight:900!important;font-size:clamp(34px,9vw,58px)!important;
+ letter-spacing:.14em;line-height:1.15;text-shadow:0 2px 0 rgba(255,255,255,.85),0 0 22px rgba(255,255,255,.75)}
+#linkStartBtn:hover{color:#1559b8!important}
+#linkStartBtn:active{color:#0f4a9c!important}
+#linkStartBtn:focus-visible{outline:3px solid #1e6fd9!important;outline-offset:4px}
+/* Congratulations 結算：深色底＋白條＋數據列＋半身圖置底 */
+#panel:has(.bossClear1065){background:linear-gradient(180deg,#23262e,#14161c)!important;color:#eef1f6!important;border-color:rgba(200,210,225,.4)!important}
+.bossClear1065{box-sizing:border-box;max-width:100%;overflow-x:hidden;text-align:center;color:#eef1f6;padding:6px 2px 2px}
+.bossCongrats1065{font-size:clamp(30px,7.5vw,46px);font-weight:900;letter-spacing:.02em;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 26px rgba(120,180,255,.45);line-height:1.15;overflow-wrap:anywhere}
+.bossResultBar1065{margin:12px auto 10px;max-width:520px;background:linear-gradient(180deg,#ffffff,#e8edf4);color:#2f343d;
+ font-weight:900;font-size:clamp(16px,4.2vw,21px);padding:7px 14px;border-radius:3px;
+ clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.bossDefeat1065{font-size:clamp(17px,4.6vw,23px);font-weight:800;color:#ffd76a;margin:4px 0 12px;overflow-wrap:anywhere}
+.bossRows1065{max-width:520px;margin:0 auto;text-align:left}
+.bossRow1065{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+ padding:7px 10px;border-bottom:1px solid rgba(220,228,240,.22);box-sizing:border-box}
+.bossRowK1065{color:#aeb9cc;font-weight:700;letter-spacing:.04em}
+.bossRowV1065{color:#fff;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.bossRankRow1065 .bossRowV1065{font-size:34px;line-height:1;color:#ffd76a;text-shadow:0 0 18px rgba(255,200,60,.55)}
+.bossClearBusts1065{margin-top:10px}
+.bossClearBusts1065 .equipBust1018{max-width:200px}
+.bossClear1065 #bossClearNext1064{margin-top:14px;min-height:52px;min-width:min(280px,86%);font-size:18px;font-weight:900;
+ background:linear-gradient(180deg,#ffffff,#e8edf4)!important;color:#2f343d!important;border:1px solid rgba(130,140,155,.6)!important;border-radius:6px}
+@media(max-width:560px){.bossClearBusts1065 .equipBust1018{max-width:42vw}.bossRow1065{padding:6px 8px}}

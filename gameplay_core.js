@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-3R）
 // gameplay_core.js — 玩法系統（根目錄）：移動/劍技/怪物領主 AI/Switch/任務/經濟/鍛造/GM（由 10-5-3 託管單檔 bundle gameplay_core 區段拆出，數值不改）。
 
-import { ARGO_QUEST_CONFIG, BALANCE_1026, BOSS_CONFIG, BOSS_DROPS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CONFIG, FLOOR_THEMES, ITEM_CONFIG, LANDMARK_LAYOUT, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MEDAL_CONFIG, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, POTION_TIERS_1023, RABBIT_CFG, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, SPEED_MULT, STORY_SCRIPTS, TOWN_RIVER_1041, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF, achBossHit, achEvent, beginBattle, biomeForFloor1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, downgradeGuaranteedItem, endBattle, equipmentDropChance, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, noteBattleAggro, questRewardCol, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townRiverCenterY1041, townSolidRadius1041, townThemeForFloor, uniqueGuaranteedItem } from './data/index.js?v=10-6-1';
-import { S, SoundSynth, TileAssets, angDiff, clamp, dist, fogActive, hasLOS, hash2, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, trapPhaseAt, walkable } from './engine_core.js?v=10-6-1';
-import { closePanel, ensureSprintButton, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openShop, openSquad, openStoryModal, rarityOf, requestFloor, showLocationWatermark, showPanel, startKayabaGuide, sylviWink105, syncSaoMenuLocks, updatePatch6UI } from './ui_core.js?v=10-6-1';
+import { ARGO_QUEST_CONFIG, BALANCE_1026, BOSS_CONFIG, BOSS_DROPS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CONFIG, FLOOR_THEMES, ITEM_CONFIG, LANDMARK_LAYOUT, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MEDAL_CONFIG, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, POTION_TIERS_1023, RABBIT_CFG, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, SPEED_MULT, STORY_SCRIPTS, TOWN_RIVER_1041, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF, achBossHit, achEvent, beginBattle, biomeForFloor1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, downgradeGuaranteedItem, endBattle, equipmentDropChance, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, noteBattleAggro, questRewardCol, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townRiverCenterY1041, townSolidRadius1041, fieldRiverAt1065, fieldShapeBlocked1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, townThemeForFloor, uniqueGuaranteedItem } from './data/index.js?v=10-6-5';
+import { S, SoundSynth, TileAssets, angDiff, clamp, dist, fogActive, hasLOS, hash2, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, trapPhaseAt, walkable } from './engine_core.js?v=10-6-5';
+import { closePanel, ensureSprintButton, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openShop, openSquad, openStoryModal, rarityOf, requestFloor, showLocationWatermark, showPanel, startKayabaGuide, sylviWink105, syncSaoMenuLocks, updatePatch6UI, showBossClear1064 } from './ui_core.js?v=10-6-5';
 
 function vfxForSkill(slot) {
   const wt = WEAPON_TYPE_OF[S.player.equip.WEAPON] || "SWORD";
@@ -496,6 +496,7 @@ function updatePartner(dt) {
         if (S.partner.hp <= 0) {
           S.partner.hp = 0;
           S.partner.down = true; achEvent("partnerDown", {});
+    if (S.player.scene === "BOSS" && S._bossBattle1065) S._bossBattle1065.dead++; /* 10-6-5 Dead 統計 */
           S.player._partnerHp = 0;
           S.player._partnerDown = true;
           S.bannerColor = null;
@@ -870,6 +871,10 @@ function _fieldLayoutConnected104(floor, lab, obstacles, camps) {
     const x = cx + 0.5, y = cy + 0.5;
     if (_fieldWater104(floor, x, y, lab))
       return true;
+    if (fieldRiverAt1065(floor, x, y)) /* 10-6-5：蜿蜒河道僅石橋可過 */
+      return true;
+    if (fieldShapeBlocked1065(floor, x, y) && Math.hypot(x - lab.x, y - lab.y) > 3.2) /* 10-6-5：有機邊界山壁（入口前庭豁免同 walkable） */
+      return true;
     for (const o of obstacles)
       if (Math.hypot(x - o.x, y - o.y) < o.r + 0.32)
         return true;
@@ -921,6 +926,10 @@ function genFieldLayout104(floor) {
         continue;
       if (_fieldWater104(floor, p.x, p.y, null))
         continue;
+      if (fieldRiverAt1065(floor, p.x, p.y) || fieldShapeBlocked1065(floor, p.x, p.y)) /* 10-6-5：入口不落河道/山壁邊界 */
+        continue;
+      if (floor !== 4 && FIELD_SHAPE_1065.riverBridgesY.some((by) => Math.hypot(p.x - fieldRiverCenterX1065(by), p.y - by) < 2.2)) /* 10-6-5：入口不壓石橋 */
+        continue;
       lab = { x: +p.x.toFixed(2), y: +p.y.toFixed(2) };
     }
     if (!lab)
@@ -940,6 +949,10 @@ function genFieldLayout104(floor) {
         if (reserved.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < q.r + r * 0.6))
           continue;
         if (_fieldWater104(floor, p.x, p.y, lab))
+          continue;
+        if (fieldRiverAt1065(floor, p.x, p.y) || fieldShapeBlocked1065(floor, p.x, p.y)) /* 10-6-5：據點/障礙不落河道/山壁邊界 */
+          continue;
+        if (floor !== 4 && FIELD_SHAPE_1065.riverBridgesY.some((by) => Math.hypot(p.x - fieldRiverCenterX1065(by), p.y - by) < r + 1.7)) /* 10-6-5：據點/障礙不壓石橋橋面 */
           continue;
         if (obstacles.some((o) => Math.hypot(p.x - o.x, p.y - o.y) < (isCamp && o.campId != null ? 8 * relax : Math.max(3.1 * relax, (o.r + r) * 1.7))))
           continue;
@@ -1083,6 +1096,38 @@ function townDecor(floor) {
   if (f >= 16) {
     out.push({ x: 11.5, y: 14, kind: "goldPillar" }, { x: 20.5, y: 14, kind: "goldPillar" }, { x: 11.5, y: 21, kind: "goldPillar" }, { x: 20.5, y: 21, kind: "goldPillar" });
   }
+  if (f === 1) { /* 10-6-5 起始之鎮放射圓形主城元件（僅 F1；碰撞走 townSolids1041 半徑表） */
+    out.push({ x: 14, y: 2.0, kind: "cathedral1065", label: "黑鋼大聖堂" });
+    out.push({ x: 24, y: 4.2, kind: "clockTower1065", label: "鐘樓" });
+    for (let i = 0; i <= 8; i++) { /* 半圓柱廊 r3.6 南半，正南大道留缺口 */
+      const a = i * Math.PI / 8;
+      if (Math.abs(a - Math.PI / 2) < 0.01) continue;
+      out.push({ x: +(16 + Math.cos(a) * 3.6).toFixed(2), y: +(17.5 + Math.sin(a) * 3.6).toFixed(2), kind: "colonnade1065" });
+    }
+    out.push(
+      { x: 3.2, y: 18.6, kind: "krumlovHouse", palette: 0, gable: 1 },
+      { x: 25.5, y: 19, kind: "krumlovHouse", palette: 1, gable: 2 },
+      { x: 22.6, y: 23.6, kind: "krumlovHouse", palette: 2, gable: 0 },
+      { x: 8, y: 25.8, kind: "krumlovHouse", palette: 3, gable: 1 },
+      { x: 20, y: 25.8, kind: "krumlovHouse", palette: 4, gable: 2 },
+      { x: 26.2, y: 11.2, kind: "krumlovHouse", palette: 5, gable: 0 },
+      { x: 12.8, y: 23.8, kind: "stall", awning: "#c63a2e", label: "露天市集" },
+      { x: 19.2, y: 23.8, kind: "stall", awning: "#2e6e8a", label: "露天市集" },
+      { x: 21.8, y: 20.8, kind: "cart1065", label: "貨運馬車" },
+      { x: 13.9, y: 24.9, kind: "barrel1065" },
+      { x: 11.6, y: 24.6, kind: "crate1065" },
+      { x: 18.6, y: 20.9, kind: "bench1065" },
+      { x: 13.4, y: 20.9, kind: "bench1065" },
+      { x: 12.9, y: 16.1, kind: "barrel1065" },
+      { x: 19.1, y: 15.9, kind: "crate1065" },
+      { x: 17.4, y: 23.6, kind: "signpost1065", label: "中央廣場" },
+      { x: 9.8, y: 17.2, kind: "fence1065" },
+      { x: 1.6, y: 1.6, kind: "wallTower1065", label: "城牆塔樓" },
+      { x: 26.4, y: 1.6, kind: "wallTower1065", label: "城牆塔樓" },
+      { x: 1.6, y: 26.4, kind: "wallTower1065", label: "城牆塔樓" },
+      { x: 26.4, y: 26.4, kind: "wallTower1065", label: "城牆塔樓" }
+    );
+  }
   return out;
 }
 function fieldDecor(floor) {
@@ -1092,10 +1137,27 @@ function fieldDecor(floor) {
     const x = 1.2 + rnd() * 39.6, y = 1.2 + rnd() * 39.6;
     if (Math.hypot(x - 2, y - 2) < 2.4 || Math.hypot(x - 38, y - 38) < 2.6)
       continue;
+    if (fieldRiverAt1065(floor, x, y) || fieldShapeBlocked1065(floor, x, y)) /* 10-6-5：裝飾不落河道/山壁 */
+      continue;
     const k = kinds[Math.floor(rnd() * kinds.length)];
     out.push({ x, y, kind: k, color: biomeForFloor1045(floor).flowerCols[i % 4] });
   }
   out.push({ x: 32.5, y: 34, kind: "brokenPillar" }, { x: 34.5, y: 31, kind: "brokenPillar" }, { x: 30.5, y: 36, kind: "brokenPillar" }, { x: 28, y: 33, kind: "brokenPillar" }, { x: 35, y: 27, kind: "brokenPillar" });
+  if (floor !== 4) { /* 10-6-5 野外非正方形地形元件（F4 水都維持既有橋面水域不疊加；碰撞由 enterScene 依剩餘 decor 登記） */
+    out.push(
+      { x: 1.2, y: 10, kind: "cliff1065" }, { x: 1.4, y: 22, kind: "cliff1065" }, { x: 1.2, y: 34, kind: "cliff1065" },
+      { x: 40.8, y: 12, kind: "cliff1065" }, { x: 40.6, y: 26, kind: "cliff1065" },
+      { x: 12, y: 1.2, kind: "cliff1065" }, { x: 26, y: 1.4, kind: "cliff1065" },
+      { x: 14, y: 40.8, kind: "cliff1065" }, { x: 30, y: 40.6, kind: "cliff1065" },
+      { x: 3.4, y: 14, kind: "pine1065" }, { x: 36, y: 6, kind: "pine1065" }, { x: 6, y: 36, kind: "pine1065" },
+      { x: 38, y: 34, kind: "pine1065" }, { x: 10, y: 4.6, kind: "pine1065" },
+      { x: 10.5, y: 12.8, kind: "cart1065", label: "停放馬車" },
+      { x: 31.5, y: 35.8, kind: "cart1065", label: "停放馬車" },
+      { x: 13.2, y: 11.4, kind: "crate1065" }, { x: 14.1, y: 12.2, kind: "barrel1065" },
+      { x: 6.5, y: 8.2, kind: "signpost1065", label: "山谷土路" },
+      { x: 28.5, y: 28.6, kind: "fence1065" }
+    );
+  }
   const lm = (FLOOR_THEMES[floor] || {}).landmark;
   if (lm === "gondola")
     out.push({ x: 29, y: 14, kind: "gondola", label: "貢多拉小船" }, { x: 26, y: 28, kind: "gondola" });
@@ -1309,6 +1371,11 @@ function enterScene(scene, floor, opts) {
       _sign104.label = "路標：迷宮 " + ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][Math.round((_a104 + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8];
     }
     S.map = { w: 42, h: 42, walls: null, pillars: SCENE_CONFIG.field.pillars.map((p) => ({ ...p })), decor: _decor104, traps: [], landmarks: _lm ? [_lm] : [], obstacles: _layout104.obstacles, camps: _layout104.camps, labEntrance104: _layout104.lab, fieldLayout104: _layout104, props: [{ x: 2, y: 2, label: "回城鎮傳送陣（E）", kind: "town" }, { x: _layout104.lab.x, y: _layout104.lab.y, label: "迷宮入口（E）", kind: "lab" }] };
+    /* 10-6-5：野外地形元件碰撞（山壁/松樹/馬車/木箱/酒桶/路碑/柵欄不可穿越；decorOnly 不重複繪製） */
+    for (const _d1065 of _decor104) {
+      const _r1065 = townSolidRadius1041(_d1065.kind);
+      if (_r1065 > 0) S.map.obstacles.push({ x: _d1065.x, y: _d1065.y, r: _r1065, kind: _d1065.kind, label: _d1065.label || "", campId: null, decorOnly1065: true });
+    }
     S.lastLabEntrance = { floor: S.player.floor, x: _layout104.lab.x, y: _layout104.lab.y };
     if (S.player.floor === 3)
       S.map.props.push({ x: 35, y: 24.5, label: "孤軍奮戰的巨斧戰士（E）", kind: "storyAxe", color: "#FF9100" });
@@ -1455,6 +1522,8 @@ function enterScene(scene, floor, opts) {
     S.player.y = 15;
     const _bcfg = BOSS_CONFIG[S.player.floor];
     beginBattle("boss");
+    /* 10-6-5 Congratulations 結算統計（進房起算；Dead=隊長陣亡次數+搭檔力竭次數） */
+    S._bossBattle1065 = { start: performance.now(), maxHit: 0, dead: 0, lastAttacker: null, mvp: null };
     const b = makeMonster(_bcfg, 7.5, 6);
     if (S.player.floor === 2 && !S.player.partnerId) { b.hp = Math.round(b.hp * BALANCE_1026.earlySoloBoss.f2HpMult); b.cfg = JSON.parse(JSON.stringify(b.cfg)); b.cfg.stats.maxHp = b.hp; }
     b.isBoss = true;
@@ -2557,6 +2626,7 @@ function onPlayerDeath() {
   }
   if ((S.player.bag.REVIVE_CRYSTAL || 0) > 0 && (S.player.miracleBattleUsed || 0) >= BALANCE_1026.miracle.perBattle)
     logMsg("system", "奇蹟復活水晶本場已觸發 1 次，上限已達，不再消耗");
+  if (S.player.scene === "BOSS" && S._bossBattle1065) S._bossBattle1065.dead++; /* 10-6-5 Dead 統計（奇蹟復活不計） */
   const rule = CONFIG.FLOOR_RULES[S.player.floor];
   if (rule === "PERMADEATH" && S.player.leaderId !== "NOVICE" && (S.player.bag.REVIVE_CRYSTAL_NORMAL || 0) > 0) {
     S._revivePrompt = true;
@@ -2760,6 +2830,7 @@ function killMonster(m) {
     if (_drops.length)
       floater(S.player, "掉落：" + _drops.map((_d) => ITEM_CONFIG[_d.itemId].name).join("、"), "#ffd76a");
     gainExp(_floorCfg.stats.exp + (_floorCfg.twin ? _floorCfg.twin.stats.exp : 0));
+    if (_bossCol + _bonusCol > 0) logMsg("drop", "金幣 Col +" + (_bossCol + _bonusCol)); /* 10-6-4 擊殺首領掉落金幣行（實際入帳總額） */
     if (S.player.floor < CONFIG.PLAYABLE_FLOOR)
       S.player.unlocked = Math.max(S.player.unlocked, S.player.floor + 1);
     if (S.player.floor === 5 && firstClear && !S.player.dualBlades) {
@@ -2827,10 +2898,18 @@ function killMonster(m) {
     S.bannerT = 5;
     endBattle();
     save(true);
+    /* 10-6-4：結算完成後跳恭喜視窗（半身圖），確認後進入下一層；
+       原 2.5 秒自動回城改由視窗確認承接（F20 回城結算）；玩家已死則照舊回城流程不跳窗。 */
+    const _clearFloor1064 = S.player.floor, _clearBoss1064 = cfg.name;
+    const _bb1065 = S._bossBattle1065 || { start: performance.now(), maxHit: 0, dead: 0, lastAttacker: null, mvp: null };
+    const _battleSec1065 = Math.max(0, Math.round((performance.now() - _bb1065.start) / 1000));
+    const _rank1065 = _battleSec1065 <= 180 && _bb1065.dead === 0 ? "S" : _battleSec1065 <= 360 ? "A" : _battleSec1065 <= 600 ? "B" : "C"; /* 本作評級口徑（用時+死亡），非數值改動 */
+    const _stats1065 = { battleSec: _battleSec1065, maxDamage: _bb1065.maxHit || 0, member: S.player.partnerId && S.player.partnerId !== S.player.leaderId ? 2 : 1, dead: _bb1065.dead || 0, mvp: _bb1065.mvp || _bb1065.lastAttacker || (S.player.playerName || "無名攻略者"), lastAttack: _bb1065.lastAttacker || (S.player.playerName || "無名攻略者"), rank: _rank1065 };
     setTimeout(() => {
-      if (!S.player.dead && S.player.scene === "BOSS")
-        enterScene("TOWN");
-    }, 2500);
+      if (S.player.dead) return;
+      if (typeof showBossClear1064 === "function") showBossClear1064({ floor: _clearFloor1064, bossName: _clearBoss1064, firstClear: firstClear, stats1065: _stats1065 });
+      else if (S.player.scene === "BOSS") enterScene("TOWN");
+    }, 900);
     return;
   }
   const col = scaledCol(cfg.stats.colMin + Math.random() * (cfg.stats.colMax - cfg.stats.colMin), S.player.floor, "monster");
@@ -2866,6 +2945,7 @@ function killMonster(m) {
   }
   if (cfg.id !== "RAGOUT_RABBIT" && (S.player.scene === "FIELD" || S.player.scene === "LABYRINTH") && !S.monsters.some((x) => x.cfg.id === "RAGOUT_RABBIT" && x.hp > 0) && Math.random() < 0.005)
     spawnRabbit(m.x + 2, m.y);
+  if (col > 0) logMsg("drop", "金幣 Col +" + col); /* 10-6-4 擊殺怪物掉落金幣行（實際入帳數，經驗/掉落訊息下方） */
   save();
 }
 function hitMonster(m, dmg, isSonic, kb, noCrit, finalHit) {
@@ -2888,6 +2968,11 @@ function hitMonster(m, dmg, isSonic, kb, noCrit, finalHit) {
   if (m.cfg.passive && m.cfg.passive.frontBlockReduction && !isSonic && angDiff(Math.atan2(S.player.y - m.y, S.player.x - m.x), m.face) < Math.PI / 4)
     real = Math.round(dmg * (1 - m.cfg.passive.frontBlockReduction));
   m.hp -= real;
+  if (m.isBoss && S._bossBattle1065) { /* 10-6-5：Max Damage/Last Attack/MVP（MVP=打出最大單擊者） */
+    const _atkName1065 = S.player.leaderId === "NOVICE" || !CHARACTER_ROSTER[S.player.leaderId] ? (S.player.playerName || "無名攻略者") : CHARACTER_ROSTER[S.player.leaderId].name;
+    S._bossBattle1065.lastAttacker = _atkName1065;
+    if (real > S._bossBattle1065.maxHit) { S._bossBattle1065.maxHit = real; S._bossBattle1065.mvp = _atkName1065; }
+  }
   achEvent("damage", { dmg: real });
   m.flash = 0.1;
   SoundSynth.playHit(critHit);
