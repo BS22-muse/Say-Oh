@@ -131,3 +131,20 @@ UI 重疊/入口判定/雙端輸入/LINK START/分頁與存檔一致（單檔 bu
 - css/fixes.css 權威層 opacity:1!important；index.html css/main.js 與全部
   import 加 ?v=10-5-4 防 Pages 快取混版；favicon 補 assets/chars/char_black.webp。
 - 驗收 DV_CHECKLIST_10_5_4.md、1+1 報告 REPORT_2_PLAYERS_10_5_4.md。
+
+## 10-5-5 搭檔三槽替換
+- F3 HEAVY_AXE→LISBETH 莉茲貝特（bust_lisbeth.webp）、F4 DARK_ELF_KNIGHT→SACHI 幸（bust_sachi.webp）、F17 PALADIN→YUI 結衣（bust_yui.webp）；F6 AGIL_AXE 重裝巨斧使．艾基爾型保留。
+- 承襲 10-5-4 模組邊界：data_core 名冊/資產/解鎖/羈絆映射、ui_core CHAR_BUST_105 B 槽、engine_core 存檔遷移；三槽 baseSvda/baseHp/growth/ult/switch 倍率與 10-3 核心數值不變。
+- PARTNER_REPLACEMENT_1055 / migratePartnerIds1055：load 先驗 checksum/CRC32 原檔，再遷移 unlockedChars/deadChars/leaderId/partnerId/charStates/bondStories/storyLines/upgrades who 前綴；新存檔寫新 ID 並重算 CRC。
+
+## 10-5-7 自動存檔＋draw 分段量測/效能開關
+- 自動存檔：main.js `initAutoSave107` 每 60000ms 呼叫 `autoSave107`（防重入鎖 `autoSave107State.running`，onboarding/LINK 閘門/背景分頁跳過該輪），沿用 `save(true)` 同一信封，CRC32/存檔格式不改；右上角 `#autoSaveBadge107`（css/fixes.css 末尾）fixed overlay、`pointer-events:none`、版號徽章左側不擠壓 HUD，先顯示等一幀才同步序列化、完成 600ms 後自動收合。
+- draw 分段量測：engine_core `PERF107`（samples 上限 600/段，`stats()` 平均/P95/max，`reset()` 清空）；分段 bg=底圖/地標（地磚底圖層＋動畫 detail/河道/罩色＋地標/props drawable）、decor=裝飾/天氣/陰影（decor/障礙/陷阱/掉落＋霧/照明/天氣/預警/浮字/VFX/橫幅/小地圖，drawable 建構排序亦計入）、entities=怪物/搭檔/玩家、save=`save()` 序列化（buildSaveData+JSON+CRC+setItem）、draw=總時。drawable 以 `seg` 標籤在原 Y-sort 順序中逐一計時，不改繪製順序。
+- 效能開關 `setPerfFlag107(name,val)`（切換即失效快取）：`offscreenBgCache` 底圖層（邊緣填色＋地磚底圖，不含動畫 detail/河道，地標維持 Y-sort 遮擋半透明）離屏快取，相機 128px 量化＋256px 邊距 blit，移動不逐幀重建；`disableSoftShadowInDraw` 以 ctx `shadowBlur` setter 守衛強制 0（主/離屏 ctx 皆安裝）＋跳過櫻花雨/天氣粒子/迷宮照明重型疊層（霧效保留）。A/B 實測全開最佳，預設全開（視覺取捨：無柔和陰影/天氣粒子，可切回 baseline 對照），數據見 DV_CHECKLIST_10_5_7.md。
+- 版號 10-5-7 全處同步（`?v=`/VERSION_INFO/標題/徽章/選單），回寫 10-5-6 未同步缺口（標題/徽章/選單仍 10-5-5、highlights/changelog 缺 10-5-5/10-5-6 條目）。
+
+## 10-5-11 手機 HUD 菱形收斂與殘留清理
+- css/fixes.css 末尾權威層（≤560px 直立）：#combat 容器 212×330→190×270，輔助菱形 52px（0.67 倍普攻 78px）緊湊斜向交錯（垂直間距 54），菱形群限制右下 1/4 象限、最上層 Switch bbox 頂約 y613（402×874），不蓋畫面中央/中段建築；普攻錨右下避 safe-area。
+- 殘留清理：#touch 舊按鈕列手機 display none、搖桿底改不透明深底；engine_core.js stripKeyHint1011 手機直立名牌剝（E）/(E)/按 E 桌機鍵位字樣（drawLabel/queueTopLabel1044/出城標籤，城鎮防疊查核仍用原名）。
+- #itemBar 手機改藥水/解毒緊湊單行膠囊徽章（row、nowrap、34px 高），水晶/兔肉不常駐。
+- 數值/冷卻/倍率/CRC32/招式池 16 種/搭檔/桌機版面不改；版號同步 10-5-11（title/徽章/menuVer/VERSION_INFO/?v=）。

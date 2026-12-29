@@ -1,9 +1,9 @@
-// 10-5-4（承接 10-5-3R）
+// 10-5-7（承接 10-5-6；原 10-5-3R）
 // gameplay_core.js — 玩法系統（根目錄）：移動/劍技/怪物領主 AI/Switch/任務/經濟/鍛造/GM（由 10-5-3 託管單檔 bundle gameplay_core 區段拆出，數值不改）。
 
-import { ARGO_QUEST_CONFIG, BALANCE_1026, BOSS_CONFIG, BOSS_DROPS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CONFIG, FLOOR_THEMES, ITEM_CONFIG, LANDMARK_LAYOUT, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MEDAL_CONFIG, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, POTION_TIERS_1023, RABBIT_CFG, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, SPEED_MULT, STORY_SCRIPTS, TOWN_RIVER_1041, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF, achBossHit, achEvent, beginBattle, biomeForFloor1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, downgradeGuaranteedItem, endBattle, equipmentDropChance, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, noteBattleAggro, questRewardCol, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townRiverCenterY1041, townSolidRadius1041, townThemeForFloor, uniqueGuaranteedItem } from './data/index.js?v=10-5-4';
-import { S, SoundSynth, TileAssets, angDiff, clamp, dist, fogActive, hasLOS, hash2, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, trapPhaseAt, walkable } from './engine_core.js?v=10-5-4';
-import { closePanel, ensureSprintButton, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openShop, openSquad, openStoryModal, rarityOf, requestFloor, showLocationWatermark, showPanel, startKayabaGuide, sylviWink105, syncSaoMenuLocks, updatePatch6UI } from './ui_core.js?v=10-5-4';
+import { ARGO_QUEST_CONFIG, BALANCE_1026, BOSS_CONFIG, BOSS_DROPS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CONFIG, FLOOR_THEMES, ITEM_CONFIG, LANDMARK_LAYOUT, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MEDAL_CONFIG, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, POTION_TIERS_1023, RABBIT_CFG, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, SPEED_MULT, STORY_SCRIPTS, TOWN_RIVER_1041, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF, achBossHit, achEvent, beginBattle, biomeForFloor1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, downgradeGuaranteedItem, endBattle, equipmentDropChance, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, noteBattleAggro, questRewardCol, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townRiverCenterY1041, townSolidRadius1041, townThemeForFloor, uniqueGuaranteedItem } from './data/index.js?v=10-6-1';
+import { S, SoundSynth, TileAssets, angDiff, clamp, dist, fogActive, hasLOS, hash2, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, trapPhaseAt, walkable } from './engine_core.js?v=10-6-1';
+import { closePanel, ensureSprintButton, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openShop, openSquad, openStoryModal, rarityOf, requestFloor, showLocationWatermark, showPanel, startKayabaGuide, sylviWink105, syncSaoMenuLocks, updatePatch6UI } from './ui_core.js?v=10-6-1';
 
 function vfxForSkill(slot) {
   const wt = WEAPON_TYPE_OF[S.player.equip.WEAPON] || "SWORD";
@@ -145,7 +145,7 @@ function ensureTeamState() {
     p.teamUnlocked = true;
   return !!p.teamUnlocked;
 }
-var TEAM_LOCK_TEXT = "組隊/Switch 將於第 3 層黑貓團事件後開放（F1-F2 單人攻略；閃光細劍使 FLASH_RAPIER 於 F2 迷宮相遇、重裝巨斧使 HEAVY_AXE 於 F3 野外相遇，F3 後正式編隊）";
+var TEAM_LOCK_TEXT = "組隊/Switch 將於第 3 層黑貓團事件後開放（F1-F2 單人攻略；閃光細劍使 FLASH_RAPIER 於 F2 迷宮相遇、莉茲貝特 LISBETH 於 F3 野外相遇，F3 後正式編隊）";
 function unlockChar(id, msg) {
   if (!CHARACTER_ROSTER[id])
     return false;
@@ -662,11 +662,11 @@ function getComputedStats() {
     crit += 0.4;
   crit = Math.min(0.75, crit + (typeof weaponType === "function" ? weaponType().critBonus : 0));
   const slider = parseFloat((document.getElementById("stun") || { value: 0.6 }).value);
-  const _bondAll = S.player.leaderId === "DARK_ELF_KNIGHT" && bondDone("DARK_ELF_KNIGHT") ? 1.05 : 1;
-  const _all = (S.player.buffAllT > 0 ? 1.15 : 1) * (signatureActive("DARK_ELF_KNIGHT") ? 1.15 : 1) * _bondAll;
+  const _bondAll = S.player.leaderId === "SACHI" && bondDone("SACHI") ? 1.05 : 1;
+  const _all = (S.player.buffAllT > 0 ? 1.15 : 1) * (signatureActive("SACHI") ? 1.15 : 1) * _bondAll;
   return {
     atk: Math.round(atk * _all),
-    def: Math.round(((a ? a.def || 0 : 0) + _exDef + st.vit + Math.max(0, ld.baseSvda.vit - 10) + (S.player.leaderId === "HEAVY_AXE" ? 4 : S.player.leaderId === "AGIL_AXE" ? 7 : 0)) * _all * (signatureActive("HEAVY_AXE") ? 1.2 : 1)) + (S.player.leaderId === "PALADIN" && bondDone("PALADIN") ? 25 : 0),
+    def: Math.round(((a ? a.def || 0 : 0) + _exDef + st.vit + Math.max(0, ld.baseSvda.vit - 10) + (S.player.leaderId === "LISBETH" ? 4 : S.player.leaderId === "AGIL_AXE" ? 7 : 0)) * _all * (signatureActive("LISBETH") ? 1.2 : 1)) + (S.player.leaderId === "YUI" && bondDone("YUI") ? 25 : 0),
     maxHp: Math.round((ld.baseHp + (S.player.permHp || 0) + (S.player.level - 1) * 20 + (ld.growthPerLv.vit - 2) * (S.player.level - 1) * 6 + (a ? a.hpBonus || 0 : 0) + _exHp + st.vit * 20 + (S.player.leaderId === "AGIL_AXE" && bondDone("AGIL_AXE") ? 150 : 0)) * _all),
     crit: Math.min(0.85, crit * _all),
     moveSpeed: Math.min(MAX_MOVE_SPEED, ld.moveSpeed * SPEED_MULT * _all * (S.player.slowT > 0 && !S.godMode ? 0.55 : 1) * (S.player.buffCritT > 0 ? 1.15 : 1) * (S.player.equip.ACCESSORY === "ACC_WIND_BOOTS" ? 1.1 : 1) * (1 + st.agi * 0.01)),
@@ -1248,17 +1248,17 @@ function enterScene(scene, floor, opts) {
     if ([1, 3, 5, 9, 10].includes(S.player.floor))
       S.map.props.push({ x: T.storySpots.questBlack.x, y: T.storySpots.questBlack.y, label: "黑衣劍士（E）", kind: "questBlack", color: "#8a9ac2" });
     if (S.player.floor === 4) /* 10-3-1 成就專攻修復：同上 */
-      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "黑精靈騎士（E）", kind: "storyElf", color: "#b8a8ff", resident: true, charId: "DARK_ELF_KNIGHT" });
+      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "幸（E）", kind: "storyElf", color: "#8aa8d8", resident: true, charId: "SACHI" });
     if (S.player.floor === 9)
-      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "黑精靈騎士（E）", kind: "questElf9", color: "#b8a8ff" });
+      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "幸（E）", kind: "questElf9", color: "#8aa8d8" });
     if (S.player.floor === 6)
-      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "重裝巨斧使（E）", kind: "questAxe6", color: "#e8c98a" });
+      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "重裝巨斧使．艾基爾型（E）", kind: "questAxe6", color: "#e8c98a" });
     if (S.player.floor === 7)
       S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "紅髮太刀使（E）", kind: "questKlein", color: "#ff8a65" });
     if ([9, 10].includes(S.player.floor))
       S.map.props.push({ x: T.storySpots.story.x + 3, y: T.storySpots.story.y - 2.8, label: "閃光細劍使（E）" /* 10-4-2：西側廣場分區 */, kind: "questRapier", color: "#FF4081" });
     if (S.player.floor === 10)
-      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "重裝巨斧使（E）", kind: "questAxe6", color: "#e8c98a" });
+      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "重裝巨斧使．艾基爾型（E）", kind: "questAxe6", color: "#e8c98a" });
     for (const _bs of CHARACTER_STORIES) {
       if (S.player.floor === _bs.floor && (S.player.bossCleared && S.player.bossCleared[_bs.floor]) && (S.player.unlockedChars || []).includes(_bs.charId))
         S.map.props.push({ x: T.storySpots.story.x - 3.2, y: T.storySpots.story.y - 3.4, label: "\uD83D\uDC9E " /* 10-4-2：羈絆 NPC 西側分區，不擠右下 */ + _bs.name + "（E）", kind: "bond_" + _bs.charId, color: "#ff7ab8", bondCharId: _bs.charId });
@@ -1272,7 +1272,7 @@ function enterScene(scene, floor, opts) {
         }
       } }
     if (S.player.floor === 17) /* 10-3-1 成就專攻修復：同上 */
-      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "聖騎士團長（E）", kind: "questPaladin", color: "#e8d8a8", resident: true, charId: "PALADIN" });
+      S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "結衣（E）", kind: "questPaladin", color: "#f2b8d0", resident: true, charId: "YUI" });
     {
       const _q = currentQuest();
       const _tgt = _q && _q.floor === S.player.floor ? questTarget(_q) : null;
@@ -1440,7 +1440,7 @@ function enterScene(scene, floor, opts) {
     if (S.player.floor === 3 && m.rooms[2])
       S.map.props.push({ x: m.rooms[2].x, y: m.rooms[2].y, label: "黑精靈女騎士（E）", kind: "storyElf", color: "#b8a8ff" });
     if (S.player.floor === 6 && m.rooms[1])
-      S.map.props.push({ x: m.rooms[1].x, y: m.rooms[1].y, label: "重裝巨斧使（E）", kind: "questAxe6", color: "#e8c98a" });
+      S.map.props.push({ x: m.rooms[1].x, y: m.rooms[1].y, label: "重裝巨斧使．艾基爾型（E）", kind: "questAxe6", color: "#e8c98a" });
     maybeSpawnLost();
   } else if (scene === "BOSS") {
     if (!BOSS_CONFIG[S.player.floor]) {
@@ -1827,9 +1827,9 @@ function interact() {
       } else if (p.sideQuestId) {
         openSideQuest(p.sideQuestId);
       } else if (p.kind === "questPaladin") {
-        logMsg("npc", "聖騎士團長：「盾的意義，是守護身後的人。」");
+        logMsg("npc", "結衣：「守護重要的人，就是我的力量。」");
         S.bannerColor = null;
-        S.banner = "聖騎士團長：「把背後交給我的盾吧。」";
+        S.banner = "結衣：「我會一直陪著你。」";
         S.bannerT = 2.5;
       } else if (p.kind === "storyRapier") {
         const _near = S.monsters.filter((m) => m.hp > 0 && dist(p, m) < 6);
@@ -1877,9 +1877,9 @@ function interact() {
       } else if (p.kind === "questBlack") {
         openBlackSwordsman(p);
       } else if (p.kind === "questElf9") {
-        logMsg("npc", "黑精靈騎士：「精靈戰爭的終點就在前方，攻略者。」");
+        logMsg("npc", "幸：「前面的路，我們一起走。」");
         S.bannerColor = null;
-        S.banner = "黑精靈騎士：「精靈戰爭的終點就在前方。」";
+        S.banner = "幸：「不要丟下我喔。」";
         S.bannerT = 2.5;
       } else if (p.kind === "exit") {
         const _now = Date.now();
@@ -2793,7 +2793,7 @@ function killMonster(m) {
       }, 2800);
     }
     if (S.player.floor === 17 && firstClear)
-      setTimeout(() => unlockChar("PALADIN", "血盟騎士團試煉"), 2600);
+      setTimeout(() => unlockChar("YUI", "F17試煉後結衣加入"), 2600);
     if (S.player.floor === 20 && firstClear) {
       S.player.cleared = true;
       S.sakuraRainT = 12;
@@ -2814,7 +2814,7 @@ function killMonster(m) {
       S.player.teamUnlocked = true;
       setTimeout(() => {
         S.bannerColor = "#7be495";
-        S.banner = "\uD83D\uDC65 黑貓團事件完成：組隊/Switch 正式開放！回城按P或編隊鈕編入搭檔（閃光細劍使 FLASH_RAPIER／重裝巨斧使 HEAVY_AXE）";
+        S.banner = "\uD83D\uDC65 黑貓團事件完成：組隊/Switch 正式開放！回城按P或編隊鈕編入搭檔（閃光細劍使 FLASH_RAPIER／莉茲貝特 LISBETH）";
         S.bannerT = 6;
         logMsg("system", "F3 黑貓團後組隊/Switch 開放");
         save(true);
@@ -3079,7 +3079,7 @@ function updateMonster(m, dt) {
               S.player.stun = Math.max(S.player.stun, 1.1);
               floater(S.player, "\uD83E\uDD81 咆哮暈眩！", "#ffd76a");
             }
-            if (sk.effect === "STUN" && !(S.player.leaderId === "HEAVY_AXE" && S.player.state !== "idle" && S.player.leaderId !== "AGIL_AXE"))
+            if (sk.effect === "STUN" && !(S.player.leaderId === "LISBETH" && S.player.state !== "idle" && S.player.leaderId !== "AGIL_AXE"))
               S.player.stun = Math.max(S.player.stun, 0.8);
             if (sk.effect === "KNOCKBACK" || sk.effect === "WAVE" || sk.effect === "QUAKE" || sk.effect === "PILLAR" || sk.effect === "ROCKFALL") {
               const a = Math.atan2(S.player.y - m.y, S.player.x - m.x);
@@ -3250,7 +3250,7 @@ function tryAttack(keyboard) {
     if (S.player.leaderId === "FLASH_RAPIER" && Math.random() < 0.2)
       hitDummy(d, Math.round(playerAtk() * 0.5), false);
   }
-  if (signatureActive("HEAVY_AXE") && Math.random() < 0.3) {
+  if (signatureActive("LISBETH") && Math.random() < 0.3) {
     floater(S.player, "【大地粉碎】範圍震波!", "#e8c98a");
     spawnSkillVfx({ trailColor: "#e8c98a", coreColor: "#fff2d8", hitstopSec: 0.03, shakeIntensity: 8, shape: "SPIN_RING_360" });
     for (const m of [...S.monsters])
