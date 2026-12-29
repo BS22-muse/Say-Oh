@@ -148,3 +148,14 @@ UI 重疊/入口判定/雙端輸入/LINK START/分頁與存檔一致（單檔 bu
 - 殘留清理：#touch 舊按鈕列手機 display none、搖桿底改不透明深底；engine_core.js stripKeyHint1011 手機直立名牌剝（E）/(E)/按 E 桌機鍵位字樣（drawLabel/queueTopLabel1044/出城標籤，城鎮防疊查核仍用原名）。
 - #itemBar 手機改藥水/解毒緊湊單行膠囊徽章（row、nowrap、34px 高），水晶/兔肉不常駐。
 - 數值/冷卻/倍率/CRC32/招式池 16 種/搭檔/桌機版面不改；版號同步 10-5-11（title/徽章/menuVer/VERSION_INFO/?v=）。
+
+## 10-6-8 美術素材裁切與接線
+- 半身：黑底合圖邊界連通去背拆 `assets/busts/bust_agil.{png,webp}`（艾基爾型）＋`bust_silica.{png,webp}`（西莉卡更新），640×768 沿用 5:6 容器；`ASSET_CONFIG.BUSTS.agil`／`DIALOGUE_PORTRAITS.AGIL_AXE.bust`／`CHAR_BUST_105.AGIL_AXE`／`HERO_BUST_KEYS_106.agil` 接線。
+- 全身小圖：綠幕 Chroma Key＋羽化／溢色抑制（含封閉綠幕洞）拆 `assets/chars/sprite_{lisbeth,sachi,yui}.{png,webp}` 與 F4–F10 14 怪 `assets/mobs/mob_*.{png,webp}`；PNG 384×384 母檔、WebP 256×256 runtime、底線 y=380/384 統一；`ASSET_CONFIG.CHARS/MOBS`＋`MOB_ART_1068` scale 表（drawMonsterArt 與 SpriteAssets.entries 共用），Canvas 退 fallback。
+- 預覽拼圖 `assets/preview_10_6_8_contact_sheet.png`；bundle 內嵌本版 19 張 runtime WebP（data URI，怪物走 `window.__SAO_ASSET_DATA_1068` map），舊 assets 同層 `./assets`。
+- 版號同步 10-6-8（`?v=` 48 處／VERSION_INFO／標題／徽章／menuVer）；數值／冷卻／倍率／BOSS_CONFIG／16 招式／鍵位／CRC32／存檔 key 不改，shadowBlur 未新增。
+
+## 10-6-9 支線 NPC 半身圖裁切與接線
+- 半身：3×3 綠幕合圖 Chroma Key＋羽化／溢色抑制（放大鏡鏡片半透明、葉片髮絲防綠邊、最大連通元件清鄰格殘影）拆 9 位支線 NPC `assets/busts/bust_npc_*.{png,webp}`，768×768 置中下緣對齊；`ASSET_CONFIG.BUSTS` npc* 9 鍵＋`DIALOGUE_PORTRAITS` side* `bust` 接線，192 小圖保留 fallback，巡邏隊長維持備用半身。
+- 預覽拼圖 `assets/preview_10_6_9_contact_sheet.png`；bundle 內嵌 10-6-8 的 19 張＋本版 9 張 runtime WebP（data URI，怪物走 `window.__SAO_ASSET_DATA_1069` map），舊 assets 同層 `./assets`。
+- 版號同步 10-6-9（`?v=` 48 處／VERSION_INFO／標題／徽章／menuVer）；數值／冷卻／倍率／BOSS_CONFIG／16 招式／鍵位／CRC32／存檔 key 不改，shadowBlur 未新增。

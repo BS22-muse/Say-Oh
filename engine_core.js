@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-4）
 // engine_core.js — 引擎核心（根目錄）：共享狀態 S、等距投影、碰撞、Y-Sorting 渲染、Web Audio、存檔 CRC32（由 10-5-3 託管單檔 bundle engine_core 區段拆出，數值不改）。
 
-import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townConfig1066, townScale1066, townRiverBridges1066, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065 } from './data/index.js?v=10-6-7';
-import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-7';
-import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-7';
+import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townConfig1066, townScale1066, townRiverBridges1066, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065 } from './data/index.js?v=10-6-9';
+import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-9';
+import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-9';
 
 var S = { saoMenuOpen: false, onboardingActive: true, introWarnOpen: false, audioCtx: null, vfxFx: [], switchFlashT: 0, groundDrops: [], partner: null, W: 0, H: 0, player: null, monsters: [], floaters: [], banner: "", bannerT: 0, bannerColor: null, shake: 0, paused: false, time: 0, hitstopT: 0, lastSave: 0, _staleTab: false, _tabId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), _knownSaveAt: {}, _conflictNotedAt: 0, _lastBannerLogged: "", _npcLogAt: {}, map: { w: 20, h: 20, walls: null, pillars: [], props: [], decor: [], traps: [], chest: null, bossDoor: null, seed: 0 }, fogSeen: new Set, lastFogCell: "", lastLabEntrance: null, fieldGuideT: 0, cam: { x: 0, y: 0 }, last: performance.now(), fps: 60, sprintTrail: [], joyId: null, isChatExpanded: false, /* 10-3-7 對話窗預設收合為💬鈕 */ _lastMiniDraw: 0, gmUnlocked: false, godMode: false, showSpriteBaseline: false, chatInputOpen: false, guideActive: false, guideStep: 0, guidePhase: "opening", guideTargetKind: null, camFocus: null, sakuraRainT: 0, weatherParticles: [], iceVel: { x: 0, y: 0 } };
 function drawSkillVfx() {
@@ -157,7 +157,7 @@ var HERO_ART_KEY_106 = "sao_hero_art_1061"; /* 10-6-1 新 key：舊 sao_hero_art
 var HERO_ART_106 = { enabled: false }; /* 10-6-1 預設關閉=程式繪製 */
 try { HERO_ART_106.enabled = localStorage.getItem(HERO_ART_KEY_106) === "1"; } catch (err) {}
 var HERO_ART_IDS_106 = { NOVICE:1, BLACK_SWORDSMAN:1, FLASH_RAPIER:1, LISBETH:1, SACHI:1, AGIL_AXE:1, KLEIN_KATANA:1, SILICA_TAMER:1, YUI:1, RED_SAMURAI:1, BEAST_TAMER:1 };
-var HERO_BUST_KEYS_106 = { kirito:1, asuna:1, novice:1, silica:1, lisbeth:1, yui:1, sachi:1, klein:1 };
+var HERO_BUST_KEYS_106 = { kirito:1, asuna:1, novice:1, silica:1, lisbeth:1, yui:1, sachi:1, klein:1, agil:1 }; /* 10-6-8 艾基爾半身 */
 function heroArtEnabled106() { return HERO_ART_106.enabled; }
 function isHeroArtId106(id) { return !!HERO_ART_IDS_106[id]; }
 function setHeroArt106(on) {
@@ -1062,7 +1062,7 @@ var SpriteAssets = {
       out.push(["bust:" + k, ASSET_CONFIG.BUSTS[k]]); /* 10-5 半身預載（對話A/B槽即開即顯，失敗走fallback鏈） */
     }
     for (const k of Object.keys(ASSET_CONFIG.MOBS || {}))
-      out.push(["mob:" + k, { src: "./assets/mobs/" + ASSET_CONFIG.MOBS[k] + ".webp", scale: 1, offsetY: 0, flipDefault: false }]);
+      out.push(["mob:" + k, { src: "./assets/mobs/" + ASSET_CONFIG.MOBS[k] + ".webp", scale: (ASSET_CONFIG.MOB_ART_1068 && ASSET_CONFIG.MOB_ART_1068[k] && ASSET_CONFIG.MOB_ART_1068[k].scale) || 1, offsetY: 0, flipDefault: false }]); /* 10-6-8 怪物scale倍率表 */
     for (const k of Object.keys(ASSET_CONFIG.PROPS || {}))
       out.push(["prop:" + k, { src: ASSET_CONFIG.PROPS[k], scale: 1, offsetY: 0, flipDefault: false }]);
     return out;
@@ -1102,7 +1102,7 @@ var SpriteAssets = {
         /* 10-5-4 預載失敗 cache-bust 重試一次（Pages 快取舊 404/混版），再失敗才標 error */
         if (!img.getAttribute("data-retry1054")) {
           img.setAttribute("data-retry1054", "1");
-          img.src = String(cfg.src).split("?")[0] + "?v=10-6-7&r=1";
+          img.src = String(cfg.src).split("?")[0] + "?v=10-6-9&r=1";
           return;
         }
         settled = true;
@@ -1290,7 +1290,7 @@ function drawMonsterArt(e, r, cx, cy) {
   if (!e.isBoss && (ASSET_CONFIG.MOBS || {})[id]) {
     const _mi = SpriteAssets.getMob(id);
     if (_mi) {
-      const _cfg = { scale: 1, offsetY: 0, flipDefault: false }, _rect = spriteDrawRect(e, _cfg, r, cx, cy - (e.z || 0) * 40 + bob * 0.5, "mob");
+      const _cfg = { scale: (ASSET_CONFIG.MOB_ART_1068 && ASSET_CONFIG.MOB_ART_1068[id] && ASSET_CONFIG.MOB_ART_1068[id].scale) || 1, offsetY: 0, flipDefault: false }, _rect = spriteDrawRect(e, _cfg, r, cx, cy - (e.z || 0) * 40 + bob * 0.5, "mob"); /* 10-6-8 */
       drawSpriteImage(_mi, _rect, flash);
       if (id === "SMILING_ASSASSIN" && !flash) { /* 10-4-6 B7：紅領巾＋笑臉徽記，雪地/暗地皆可辨識非黑球 */
         ctx.save();
