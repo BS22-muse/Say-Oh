@@ -1,16 +1,31 @@
-// 10-5-4（承接 10-5-3R）
+// 10-5-8（承接 10-5-7）
 // main.js — 進入點：初始化狀態、串接模組、requestAnimationFrame 主迴圈（由 10-5-3 託管單檔 bundle main.js 區段拆出，數值不改）。
 // 載入順序守衛：成就系統位於 data_core 段、與 engine/gameplay/ui 形成循環相依，
 // 故 main 以 engine 優先 import，使求值順序為 story→gameplay→ui→data→engine→main
 //（engine 頂層讀 CONFIG/ASSET_CONFIG 前 data_core 已求值）。勿任意調換 import 順序。
 
-import { CULL_MARGIN_PX, DROP_PARTICLE_MAX, LandmarkAssets, NPC_TEMPLATE_1046, OCCLUSION_1041, S, SpriteAssets, TILE_DRAW, TileAssets, bossSpriteConfig, bossSpriteFloor, buildSaveData, canonicalSaveString, charSpriteConfig, charSpriteKey, crc32Hex, dist, downloadSaveBackup, draw, drawFloorTile, drawGroundDrop, drawHero, drawLandmark, drawMonsterArt, drawPillar, drawSpriteBaseline, drawTownRiver1041, dropStyleOf, exportSaveData, floorTheme, fogActive, importSaveData, inCullView, initEngine, isExploredTile, joyVec, labelBandAlpha1044, landmarkBehindAlpha, landmarkDrawSize, load, moveEntity, npcDrawRect, npcSpriteFor, occlusionAlpha1041, parseSaveBackup, peekSave, save, saveConflictCheck, saveCrc32, sceneZoneAt, screenToWorld, shouldDrawObject, snapshotKnownSaveAt, spriteDrawRect, spriteFlip, trapPhaseAt, updateWeatherParticles, walkable, weatherCap, weatherKind, worldToScreen } from './engine_core.js?v=10-5-4';
-import { FIELD_OBSTACLE_104, FLOATER_1043, activeSignatures, addItem, alchemy, argoAcceptQuest, argoIntelText, argoPanelHeadHtml, argoStageProgress, argoStages, argoSync, argoUnlocked, bossDropText, buyArgoIntel, buyItem, cancelAutoPath, claimQuestReward, currentQuest, currentStep, damagePartner, damagePlayer, dummiesInArc, dungeonDecor, dungeonTraps, ensureArgoState, ensureQuestState, ensureSideState, ensureTutorialQ0, enterScene, equipOfChar, equipPower, fieldDecor, findPathAStar, floater, forgeUpgradeSlot, gainExp, genFieldLayout104, genMaze, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, healFloater1043, healFullParty, hitDummy, hitMonster, hurtFloater1043, interact, isQuestTargetMonster, isUpgradeEquip, itemDesc, killMonster, landmarkForFloor, makeMonster, maxHp, mazeConnected, newPlayer, onPlayerDeath, openArgoIntel, openFunctionalNpc, openSideQuest, outFloater1043, partnerMaxHp, pickPotionId, pickupNearestDrop, playerAtk, questGuideTarget, questInteract, questMonsterTargetIds, questOnKill, questStepText, questSteps, questTarget, respawnTown, revealFog, rollBossDrops, salvageEquip, sellItem, sideQuestAvailable, signatureActive, skipTutorialQ0, spawnFieldMonsters, spawnRabbit, startAutoPath, startTutorialQ0, syncQuestProgress, toggleGodMode, townDecor, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, tutorialInteract, tutorialOnBuy, tutorialOnEquip, tutorialOnUpgrade, tutorialQ0Step, tutorialQ0Text, unlockChar, updateMonster, updatePlayer, updateQuestMarkers, updateTraps, updateVfx, useCrystal, usePotion, usePowerPotion, weaponMaxUpgradeLv } from './gameplay_core.js?v=10-5-4';
-import { activateGM, applyEquipChange, applyTouchUi1045, charAvatarHtml, chatDocked, chatFilter, chatRows, clearSaveToLinkStart, closeChatInput, closePanel, closeSaoMenu, closeShopWindow105, continueGame, createCharacter, dialoguePortraitHtml, dismissIntroWarning, drawMiniMap, ensureSprintButton, finishGuide, hudCollapsed, initUi, logMsg, nearInteractable, nextGuideStep, openBag, openChatInput, openEquip, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openRename, openSquad, openStoryModal, openVersion, partnerPortrait105, questExpanded, questText, requestFloor, resolveDialoguePortrait, returnToLinkStart, revealHud1044, sendChatMessage, setChatDocked, setChatExpanded, setChatRows, setHudCollapsed, setQuestExpanded, shopWindowOpen105, showIntroWarning, showLinkStart, skipGuide, startKayabaGuide, sylviWink105, syncChatDock, syncDlgTouch1051, syncJoyKnob, syncSaoMenuLocks, toggleChatDock, toggleHudCollapsed, toggleQuestExpanded, toggleSaoMenu, toggleSaoMenuGroup, toggleTouchUi1045, touchVisible1045, updatePatch6UI, updateTouchCd, vnImgSweep1051, vnSpeaker105 } from './ui_core.js?v=10-5-4';
-import { ACH_DEFS_103, ASSET_CONFIG, BALANCE_1026, BIOME_1045, BOSS_CONFIG, BOSS_DROPS, CAPE_COLORS, CHARACTER_ROSTER, CONFIG, DIALOGUE_PORTRAITS, FLOOR_CONFIG, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_OPENING_LINES, LANDMARK_LAYOUT, MAIN_QUESTS, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, TOWN_RIVER_1041, TOWN_THEMES, TUTORIAL_Q0, VERSION_INFO, VFX_CONFIG, achCheck, achEvent, achNightClearAt, achRegistryCheck103, beginBattle, biomeForFloor1045, biomeGroup1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, colMultiplierFor, downgradeGuaranteedItem, endBattle, equipmentDropChance, equipmentOwnedCount, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, isDuplicateOrLowGold, miracleBattleState, openAchievements, questRewardCol, questSets1033, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, rollRarity, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor, uniqueGuaranteedItem, upgradeKey } from './data/index.js?v=10-5-4';
+import { PERF107, setPerfFlag107, HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, CULL_MARGIN_PX, DROP_PARTICLE_MAX, LandmarkAssets, NPC_TEMPLATE_1046, OCCLUSION_1041, S, SpriteAssets, TILE_DRAW, TileAssets, bossSpriteConfig, bossSpriteFloor, buildSaveData, canonicalSaveString, charSpriteConfig, charSpriteKey, crc32Hex, dist, downloadSaveBackup, draw, drawFloorTile, drawGroundDrop, drawHero, drawLabel, labelOnScreen1017, drawLandmark, drawMonsterArt, drawPillar, drawSpriteBaseline, drawTownRiver1041, dropStyleOf, exportSaveData, floorTheme, fogActive, importSaveData, inCullView, initEngine, isExploredTile, joyVec, labelBandAlpha1044, landmarkBehindAlpha, landmarkDrawSize, load, moveEntity, npcDrawRect, npcSpriteFor, occlusionAlpha1041, parseSaveBackup, peekSave, save, saveConflictCheck, saveCrc32, sceneZoneAt, screenToWorld, shouldDrawObject, snapshotKnownSaveAt, spriteDrawRect, spriteFlip, trapPhaseAt, updateWeatherParticles, walkable, weatherCap, weatherKind, worldToScreen } from './engine_core.js?v=10-6-1';
+import { FIELD_OBSTACLE_104, FLOATER_1043, activeSignatures, addItem, alchemy, argoAcceptQuest, argoIntelText, argoPanelHeadHtml, argoStageProgress, argoStages, argoSync, argoUnlocked, bossDropText, buyArgoIntel, buyItem, cancelAutoPath, claimQuestReward, currentQuest, currentStep, damagePartner, damagePlayer, dummiesInArc, dungeonDecor, dungeonTraps, ensureArgoState, ensureQuestState, ensureSideState, ensureTutorialQ0, enterScene, equipOfChar, equipPower, fieldDecor, findPathAStar, floater, forgeUpgradeSlot, gainExp, genFieldLayout104, genMaze, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, healFloater1043, healFullParty, hitDummy, hitMonster, hurtFloater1043, interact, isQuestTargetMonster, isUpgradeEquip, itemDesc, killMonster, landmarkForFloor, makeMonster, maxHp, mazeConnected, newPlayer, onPlayerDeath, openArgoIntel, openFunctionalNpc, openSideQuest, outFloater1043, partnerMaxHp, pickPotionId, pickupNearestDrop, playerAtk, questGuideTarget, questInteract, questMonsterTargetIds, questOnKill, questStepText, questSteps, questTarget, respawnTown, revealFog, rollBossDrops, salvageEquip, sellItem, sideQuestAvailable, signatureActive, skipTutorialQ0, spawnFieldMonsters, spawnRabbit, startAutoPath, syncPartner, startTutorialQ0, syncQuestProgress, toggleGodMode, townDecor, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tryUpgrade, tutorialInteract, tutorialOnBuy, tutorialOnEquip, tutorialOnUpgrade, tutorialQ0Step, tutorialQ0Text, unlockChar, updateMonster, updatePlayer, updateQuestMarkers, updateTraps, updateVfx, useCrystal, usePotion, usePowerPotion, weaponMaxUpgradeLv } from './gameplay_core.js?v=10-6-1';
+import { activateGM, applyEquipChange, applyTouchUi1045, charAvatarHtml, heroProcHtml106, toggleHeroArt106, refreshHeroArtDom106, syncHeroArtMenu106, chatDocked, chatFilter, chatRows, clearSaveToLinkStart, closeChatInput, closePanel, closeSaoMenu, closeShopWindow105, continueGame, createCharacter, dialoguePortraitHtml, dismissIntroWarning, drawMiniMap, ensureSprintButton, finishGuide, hudCollapsed, initUi, logMsg, nearInteractable, nextGuideStep, openBag, openChatInput, openEquip, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openRename, openSquad, openStoryModal, openVersion, partnerPortrait105, questExpanded, questText, requestFloor, resolveDialoguePortrait, returnToLinkStart, revealHud1044, sendChatMessage, setChatDocked, setChatExpanded, setChatRows, setHudCollapsed, setQuestExpanded, shopWindowOpen105, showIntroWarning, showLinkStart, skipGuide, startKayabaGuide, sylviWink105, syncChatDock, syncDlgTouch1051, syncJoyKnob, syncSaoMenuLocks, toggleChatDock, toggleHudCollapsed, toggleQuestExpanded, toggleSaoMenu, toggleSaoMenuGroup, toggleTouchUi1045, touchVisible1045, updatePatch6UI, updateTouchCd, vnImgSweep1051, vnSpeaker105 } from './ui_core.js?v=10-6-1';
+import { ACH_DEFS_103, ASSET_CONFIG, BALANCE_1026, BIOME_1045, BOSS_CONFIG, BOSS_DROPS, CAPE_COLORS, CHARACTER_ROSTER, PARTNER_REPLACEMENT_1055, migratePartnerIds1055, CONFIG, DIALOGUE_PORTRAITS, FLOOR_CONFIG, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_OPENING_LINES, LANDMARK_LAYOUT, MAIN_QUESTS, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, TOWN_RIVER_1041, TOWN_THEMES, TUTORIAL_Q0, VERSION_INFO, VFX_CONFIG, achCheck, achEvent, achNightClearAt, achRegistryCheck103, beginBattle, biomeForFloor1045, biomeGroup1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, colMultiplierFor, downgradeGuaranteedItem, endBattle, equipmentDropChance, equipmentOwnedCount, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, isDuplicateOrLowGold, miracleBattleState, openAchievements, questRewardCol, questSets1033, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, rollRarity, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor, uniqueGuaranteedItem, upgradeKey } from './data/index.js?v=10-6-1';
+
+/* ===== 10-5-8 效能與自動存檔偏好（獨立 key，不動存檔本體/CRC32） ===== */
+var PERF_SETTINGS_KEY_108 = "sao_perf_settings_108";
+var PERF_DEFAULTS_108 = { offscreenBgCache:true, disableSoftShadowInDraw:true, weatherParticles:"LOW", fpsCap:60, autoSaveSec:60 };
+var perfSettings108 = { ...PERF_DEFAULTS_108 };
+try { const _saved108 = JSON.parse(localStorage.getItem(PERF_SETTINGS_KEY_108) || "null");
+  if (_saved108) { for (const k in PERF_DEFAULTS_108) if (k in _saved108) perfSettings108[k]=_saved108[k]; } } catch(e) {}
+if (!["OFF","LOW","HIGH"].includes(perfSettings108.weatherParticles)) perfSettings108.weatherParticles="LOW";
+if (![30,60].includes(+perfSettings108.fpsCap)) perfSettings108.fpsCap=60; else perfSettings108.fpsCap=+perfSettings108.fpsCap;
+if (![0,30,60,120,180].includes(+perfSettings108.autoSaveSec)) perfSettings108.autoSaveSec=60; else perfSettings108.autoSaveSec=+perfSettings108.autoSaveSec;
+perfSettings108.offscreenBgCache=!!perfSettings108.offscreenBgCache;
+perfSettings108.disableSoftShadowInDraw=!!perfSettings108.disableSoftShadowInDraw;
+var _lastFrame108 = 0;
 
 function frame(now) {
   requestAnimationFrame(frame);
+  if (perfSettings108.fpsCap === 30 && now - _lastFrame108 < 31) return; /* 10-5-8 fpsCap */
+  _lastFrame108 = now;
   updateTouchCd();
   updatePatch6UI();
   syncJoyKnob();
@@ -54,8 +69,102 @@ function frame(now) {
   }
   draw();
 }
+
+/* ===== 10-5-7 自動存檔：每 60 秒（60000ms）一次＋防重入鎖＋右上角提示 =====
+   不改 CRC32 與存檔格式（沿用 save(true) 同一信封）。提示 #autoSaveBadge107 為 fixed overlay、
+   pointer-events:none、不擠壓 HUD；先顯示並等一幀繪製後才同步序列化，存檔中顯示、完成自動收合。
+   onboarding/LINK 閘門/背景分頁時跳過該輪（不顯示提示）；鎖定中重入直接回 false。 */
+var AUTOSAVE_INTERVAL_MS_107 = 60000;
+var autoSave107State = { intervalMs: AUTOSAVE_INTERVAL_MS_107, running: false, count: 0, lastAt: 0, lastOk: null, timer: null };
+function autoSave107() {
+  if (autoSave107State.running) return false; /* 防重入鎖 */
+  if (S.onboardingActive || document.hidden || document.body.classList.contains("linkGate1044")) return false;
+  autoSave107State.running = true;
+  const badge = document.getElementById("autoSaveBadge107");
+  if (badge) badge.classList.add("show107");
+  requestAnimationFrame(() => setTimeout(() => {
+    let ok = false;
+    try { ok = save(true); } catch (e) { ok = false; }
+    autoSave107State.count++;
+    autoSave107State.lastAt = Date.now();
+    autoSave107State.lastOk = ok;
+    setTimeout(() => {
+      if (badge) badge.classList.remove("show107"); /* 完成自動收合 */
+      autoSave107State.running = false;
+    }, 600);
+  }, 0));
+  return true;
+}
+function initAutoSave107() { scheduleAutoSave108(); }
+function scheduleAutoSave108() {
+  if (autoSave107State.timer) { clearInterval(autoSave107State.timer); autoSave107State.timer = null; }
+  autoSave107State.intervalMs = perfSettings108.autoSaveSec * 1000;
+  if (perfSettings108.autoSaveSec > 0) autoSave107State.timer = setInterval(autoSave107, autoSave107State.intervalMs);
+}
+function applyPerfSettings108(savePref=true) {
+  setPerfFlag107("offscreenBgCache", perfSettings108.offscreenBgCache);
+  setPerfFlag107("disableSoftShadowInDraw", perfSettings108.disableSoftShadowInDraw);
+  setPerfFlag107("weatherParticles", perfSettings108.weatherParticles);
+  setPerfFlag107("fpsCap", perfSettings108.fpsCap);
+  if (perfSettings108.weatherParticles === "OFF" && S.weatherParticles) S.weatherParticles.length = 0;
+  scheduleAutoSave108();
+  if (savePref) { try { localStorage.setItem(PERF_SETTINGS_KEY_108, JSON.stringify(perfSettings108)); } catch(e) {} }
+  renderPerfPanel108();
+  return { ...perfSettings108 };
+}
+function setPerfSetting108(key, val) {
+  if (!(key in PERF_DEFAULTS_108)) return false;
+  perfSettings108[key] = (key==="fpsCap"||key==="autoSaveSec") ? +val : (typeof PERF_DEFAULTS_108[key]==="boolean" ? !!val : val);
+  applyPerfSettings108(true); return true;
+}
+function applyPerfPreset108(name) {
+  const presets = {
+    performance:{offscreenBgCache:true,disableSoftShadowInDraw:true,weatherParticles:"LOW",fpsCap:60},
+    balanced:{offscreenBgCache:true,disableSoftShadowInDraw:false,weatherParticles:"LOW",fpsCap:60},
+    quality:{offscreenBgCache:true,disableSoftShadowInDraw:false,weatherParticles:"HIGH",fpsCap:60}
+  };
+  if (!presets[name]) return false;
+  Object.assign(perfSettings108, presets[name]); /* 預設不改自動存檔週期 */
+  applyPerfSettings108(true); return true;
+}
+function renderPerfPanel108() {
+  const el=document.getElementById("perfPanel108"); if(!el) return;
+  el.querySelectorAll("[data-perf-key]").forEach(b=>{
+    const k=b.dataset.perfKey, v=b.dataset.perfVal;
+    const cur=String(perfSettings108[k]); const on=(v===cur)||(v==="ON"&&perfSettings108[k]===true)||(v==="OFF"&&perfSettings108[k]===false);
+    b.classList.toggle("on108",on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+function openPerfPanel108(){ const el=document.getElementById("perfPanel108"); if(el){el.hidden=false;renderPerfPanel108();} }
+function closePerfPanel108(){ const el=document.getElementById("perfPanel108"); if(el) el.hidden=true; }
+function initPerfPanel108() {
+  if (document.getElementById("perfPanel108")) return;
+  const el=document.createElement("div"); el.id="perfPanel108"; el.hidden=true; el.setAttribute("role","dialog"); el.setAttribute("aria-label","效能與自動存檔設定");
+  const row=(label,key,opts)=>`<div class="perfRow108"><span>${label}</span><div>${opts.map(o=>`<button data-perf-key="${key}" data-perf-val="${o[0]}">${o[1]}</button>`).join("")}</div></div>`;
+  el.innerHTML=`<div class="perfCard108"><div class="perfHead108"><b>⚙️ 效能與自動存檔</b><button id="perfClose108" aria-label="關閉">✕</button></div>
+  <div class="perfPresets108"><button data-perf-preset="performance">高效能（預設）</button><button data-perf-preset="balanced">平衡</button><button data-perf-preset="quality">高畫質</button></div>
+  ${row("底圖／地標緩存","offscreenBgCache",[["ON","ON"],["OFF","OFF"]])}
+  ${row("降陰影（停用 shadowBlur）","disableSoftShadowInDraw",[["ON","ON"],["OFF","OFF"]])}
+  ${row("天氣與環境粒子","weatherParticles",[["OFF","OFF"],["LOW","LOW"],["HIGH","HIGH"]])}
+  ${row("幀率上限","fpsCap",[["30","30"],["60","60"]])}
+  ${row("自動存檔週期","autoSaveSec",[["30","30s"],["60","60s"],["120","120s"],["180","180s"],["0","OFF"]])}
+  <p class="perfNote108">切換即時生效並保留於本機；不更動存檔本體與 CRC32。</p></div>`;
+  document.body.appendChild(el);
+  el.addEventListener("click",e=>{
+    if(e.target.id==="perfClose108"||e.target===el){closePerfPanel108();return;}
+    const preset=e.target.closest("[data-perf-preset]"); if(preset){applyPerfPreset108(preset.dataset.perfPreset);return;}
+    const b=e.target.closest("[data-perf-key]"); if(!b)return;
+    let v=b.dataset.perfVal; if(v==="ON")v=true; else if(v==="OFF"&&typeof PERF_DEFAULTS_108[b.dataset.perfKey]==="boolean")v=false;
+    setPerfSetting108(b.dataset.perfKey,v);
+  });
+  const menuBtn=document.getElementById("menuPerf108");
+  if(menuBtn) menuBtn.addEventListener("click",()=>setTimeout(openPerfPanel108,0));
+  renderPerfPanel108();
+}
+
 function initMain() {
   S.paused = true;
+  initPerfPanel108(); applyPerfSettings108(false); /* 10-5-8 偏好套用＋自動存檔排程 */
   showLinkStart();
   window.__game = {
     S,
@@ -83,6 +192,17 @@ function initMain() {
     syncDlgTouch1051,
     NPC_TEMPLATE_1046,
     draw,
+    drawLabel,
+    labelOnScreen1017,
+    updatePatch6UI,
+    syncPartner,
+    perf107: PERF107,
+    setPerfFlag107,
+    autoSave107,
+    autoSave107State,
+    HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, toggleHeroArt106, heroProcHtml106, refreshHeroArtDom106, syncHeroArtMenu106,
+    perfSettings108, applyPerfPreset108, setPerfSetting108, openPerfPanel108, closePerfPanel108, PERF_SETTINGS_KEY_108,
+    AUTOSAVE_INTERVAL_MS_107,
     CONFIG,
     ASSET_CONFIG,
     LANDMARK_LAYOUT,
@@ -153,6 +273,8 @@ function initMain() {
     miracleBattleState,
     FLOOR_CONFIG,
     CHARACTER_ROSTER,
+    PARTNER_REPLACEMENT_1055,
+    migratePartnerIds1055,
     MONSTER_CONFIG,
     BOSS_CONFIG,
     ITEM_CONFIG,

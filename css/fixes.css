@@ -553,3 +553,530 @@ body.dlgTouchHide1051 #combat{display:none!important}
    防新 index 配舊 css 混版快取時 .vnBustImg105{opacity:0} 壓過顯形；
    A/B 槽半身與小圖一律 opacity:1，顯隱只由 fallback 分段重試決定。 */
 .vnBustImg105,.vnSmallImg105,.dlgPortrait{opacity:1!important}
+
+/* ===== 10-5-7 自動存檔提示：右上角、版號徽章左側，fixed overlay 不擠壓 HUD、不遮關鍵按鈕 ===== */
+#autoSaveBadge107{position:fixed;top:max(env(safe-area-inset-top,0px),6px);right:76px;z-index:19;pointer-events:none;
+  font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#dff6ff;background:rgba(6,24,44,.72);
+  border:1px solid rgba(0,229,255,.55);border-radius:999px;padding:2px 10px;white-space:nowrap;
+  opacity:0;transform:translateY(-4px);transition:opacity .25s ease,transform .25s ease}
+#autoSaveBadge107.show107{opacity:1;transform:none}
+body.linkGate1044 #autoSaveBadge107{display:none!important}
+
+/* ===== 10-5-8 效能面板 ===== */
+#perfPanel108{position:fixed;inset:0;z-index:60;background:rgba(2,8,18,.62);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+#perfPanel108[hidden]{display:none!important}
+.perfCard108{width:min(520px,100%);max-height:92dvh;overflow:auto;background:rgba(8,24,44,.97);color:#e8f6ff;border:1px solid rgba(0,229,255,.55);border-radius:16px;padding:16px;box-sizing:border-box;font:14px/1.5 system-ui,sans-serif}
+.perfHead108{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:12px}
+.perfHead108 button,.perfPresets108 button,.perfRow108 button{background:#12365c;color:#e8f6ff;border:1px solid #2b6ea8;border-radius:999px;padding:6px 12px;cursor:pointer}
+.perfPresets108{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.perfRow108{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
+.perfRow108>div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.perfRow108 button.on108{background:#0e7490;border-color:#67e8f9;color:#fff;font-weight:700}
+.perfNote108{opacity:.8;font-size:12px}
+@media(max-width:480px){.perfRow108{align-items:flex-start;flex-direction:column}.perfRow108>div{justify-content:flex-start}}
+
+/* ===== 10-5-9 手機 HUD 菱形技能群（權威層，僅 ≤560px 直立；桌機不變）=====
+   最大菱形普攻（右中偏核心、拇指落點），左側斜向交錯由下而上：
+   技能1(sonic) → 技能2(skill2) → 奧義(ult) → Switch(switch)。
+   外框 rotate(45deg)，.diaInner109 與冷卻秒數 rotate(-45deg) 回正，
+   圖示/文字不歪斜；點擊熱區＝旋轉後菱形本體（邊角 padding 含在鈕內）。
+   發光走 CSS box-shadow，不新增 canvas shadowBlur。 */
+.diaInner109{display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;line-height:1.15}
+.diaTop109{font-weight:800}
+.diaName109{font-size:9px;opacity:.92;max-width:70px;text-align:center;overflow-wrap:anywhere}
+@media(max-width:560px) and (orientation:portrait){
+ #combat{right:6px!important;bottom:6px!important;width:212px!important;height:330px!important;transform:none!important}
+ #combat button{transform:rotate(45deg);border-radius:12px!important;padding:0!important;overflow:visible}
+ #combat .diaInner109{position:absolute;inset:-32%;transform:rotate(-45deg)}
+ #combat button .cdSec104{transform:rotate(-45deg)}
+ #combat button small,#combat .keyHint109{display:none!important}
+ #combat button[data-act=atk]{width:78px!important;height:78px!important;right:18px!important;bottom:26px!important;font-size:16px!important}
+ #combat button[data-act=sonic]{width:52px!important;height:52px!important;right:118px!important;bottom:30px!important}
+ #combat button[data-act=skill2]{width:52px!important;height:52px!important;right:132px!important;bottom:98px!important}
+ #combat button[data-act=ult]{width:52px!important;height:52px!important;right:118px!important;bottom:166px!important}
+ #combat button[data-act=switch]{width:52px!important;height:52px!important;right:132px!important;bottom:234px!important}
+ /* 互動鍵情境浮現：僅近距（.ready，nearInteractable）顯示 */
+ #combat button[data-act=interact]{width:46px!important;height:46px!important;right:24px!important;bottom:150px!important;opacity:0;pointer-events:none!important;transition:opacity .18s ease}
+ #combat button[data-act=interact].ready{opacity:1;pointer-events:auto!important;animation:none}
+ /* 閃避/疾跑：緊貼搖桿右上緣小菱形 */
+ #combat button[data-act=dodge]{width:44px!important;height:44px!important;right:calc(100vw - 146px)!important;bottom:92px!important}
+ #combat button[data-act=sprint]{width:44px!important;height:44px!important;right:calc(100vw - 146px)!important;bottom:160px!important}
+ /* 右側消耗品只留高頻：藥水/解毒；水晶/兔肉手機不常駐（背包仍可用） */
+ #itemBar{right:10px!important;bottom:318px!important}
+ #itemBar button[data-item=crystal],#itemBar button[data-item=meat]{display:none!important}
+ #itemBar .key{display:none!important}
+ /* 戰鬥場景底部系統鈕低干擾（仍可點） */
+ body.inCombat109 #chatFab,body.inCombat109 #kbdFab{opacity:.38}
+}
+
+/* ===== 10-5-10 手機 HUD 菱形單一右下錨點＋城鎮防疊（權威層，載入最後）=====
+   修 10-5-9 實機跑偏：舊層 #combat bottom:6px 蓋掉 safe-area 上抬（普攻掉底），
+   疾跑/閃避又塞在菱形群內以 right:calc(100vw-146px) 硬算（Switch/副鍵上飄）。
+   本版：五顆菱形（最大普攻＋由下而上技能1→技能2→奧義→Switch）與情境 E
+   全在單一 position:fixed #combat 容器，右下角為唯一原點、避
+   safe-area-inset-bottom/right 與底部系統列；容器內一律固定 px 偏移，
+   禁止各顆各自 top/bottom 百分比或 vw 推算。疾跑/閃避移出黃色菱形群，
+   改 #joySide1010 貼左下搖桿右側緊湊圓鈕。外框 rotate(45deg) 裁切，
+   內部圖示/冷卻秒數/短標籤 rotate(-45deg) 回正。發光走 CSS，不新增 shadowBlur。 */
+#joySide1010{position:fixed;left:calc(148px + env(safe-area-inset-left,0px));bottom:calc(35px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:12;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#joySide1010 button{pointer-events:auto;position:relative;width:48px;height:48px;border-radius:50%;background:rgba(10,15,25,.85);border:1.5px solid #00E5FF;color:#dff6ff;font-size:11px;line-height:1.15;padding:0;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(6px)}
+#joySide1010 button small{display:block;font-size:8px;opacity:.75}
+#joySide1010 button.cdReady104{border:2px solid #00E5FF!important;color:#dff6ff!important;box-shadow:0 0 12px 2px rgba(0,229,255,.65),inset 0 0 8px rgba(0,229,255,.35)!important;animation:none}
+#joySide1010 button.cdCooling104{border:2px solid #6b7280!important;color:#9ca3af!important;box-shadow:none!important;filter:grayscale(.9) brightness(.72)}
+#joySide1010 button .cdSec104{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:15px;font-weight:900;color:#f3f4f6;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:2}
+body.linkGate1044 #joySide1010{display:none!important}
+body.hideTouch1045:not(.guideOn1044) #joySide1010{display:none!important}
+body.dlgTouchHide1051 #joySide1010{display:none!important}
+@media(hover:hover) and (pointer:fine){
+ body:not(.showTouch1044):not(.guideOn1044) #joySide1010{display:none!important}
+}
+@media(max-width:560px) and (orientation:portrait){
+ /* 單一右下錨點：容器原點避 safe-area＋底部系統列，五顆+E 全以容器內 px 定位 */
+ #combat{right:calc(6px + env(safe-area-inset-right,0px))!important;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;width:212px!important;height:330px!important;transform:none!important}
+ #combat button{transform:rotate(45deg);border-radius:12px!important;padding:0!important;overflow:visible;box-sizing:border-box}
+ #combat .diaInner109{position:absolute;inset:-32%;transform:rotate(-45deg)}
+ #combat button .cdSec104{transform:rotate(-45deg)}
+ #combat button small,#combat .keyHint109{display:none!important}
+ #combat button[data-act=atk]{width:78px!important;height:78px!important;right:18px!important;bottom:26px!important;left:auto!important;top:auto!important;font-size:16px!important}
+ #combat button[data-act=sonic]{width:52px!important;height:52px!important;right:118px!important;bottom:30px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=skill2]{width:52px!important;height:52px!important;right:132px!important;bottom:98px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=ult]{width:52px!important;height:52px!important;right:118px!important;bottom:166px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=switch]{width:52px!important;height:52px!important;right:132px!important;bottom:234px!important;left:auto!important;top:auto!important}
+ /* 情境 E：僅近距（.ready）浮現於菱形左上方留白（普攻左上、奧義右側空位），不與五顆/itemBar 重疊 */
+ #combat button[data-act=interact]{width:46px!important;height:46px!important;right:44px!important;bottom:176px!important;left:auto!important;top:auto!important;opacity:0;pointer-events:none!important;transition:opacity .18s ease}
+ #combat button[data-act=interact].ready{opacity:1;pointer-events:auto!important;animation:none}
+ /* 副鍵已移出菱形群：群內若殘留疾跑/閃避一律不顯示（防舊 DOM 混版） */
+ #combat button[data-act=dodge],#combat button[data-act=sprint]{display:none!important}
+ /* 疾跑（上）/閃避（下）緊湊圓鈕貼搖桿右側，手機隱藏桌機鍵位字樣 */
+ #joySide1010{left:calc(102px + env(safe-area-inset-left,0px));bottom:calc(54px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #joySide1010 button{width:48px;height:48px;font-size:12px}
+ #joySide1010 button small{display:none!important}
+ /* 右側消耗品只留高頻：藥水/解毒（承 10-5-9） */
+ #itemBar{right:10px!important;bottom:calc(318px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+ #itemBar button[data-item=crystal],#itemBar button[data-item=meat]{display:none!important}
+ #itemBar .key{display:none!important}
+ body.inCombat109 #chatFab,body.inCombat109 #kbdFab{opacity:.38}
+}
+#joySide1010 button.cdReady104{background:radial-gradient(circle at 50% 42%,rgba(0,229,255,.38),rgba(6,42,66,.92) 74%)!important}
+
+/* ===== 10-5-11 手機 HUD 菱形收斂與殘留清理（權威層，載入最後，僅 ≤560px 直立）=====
+   菱形群收斂右下 1/4 象限：容器 190×270（10-5-10 為 212×330），
+   輔助菱形 52px＝0.67 倍普攻 78px，緊湊斜向交錯（垂直間距 68→54），
+   最上層 Switch 中心 cy 約 650、bbox 頂約 613，不往上拉到中段建築/畫面中央。
+   普攻錨右下避 safe-area-inset-bottom 與底部系統列，完整露出。
+   內外層反向回正承 10-5-9/10。左下搖桿底層殘留清理＋藥水/解毒單行徽章。 */
+@media(max-width:560px) and (orientation:portrait){
+ #combat{right:calc(6px + env(safe-area-inset-right,0px))!important;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;width:190px!important;height:270px!important;transform:none!important}
+ #combat button[data-act=atk]{width:78px!important;height:78px!important;right:14px!important;bottom:20px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=sonic]{width:52px!important;height:52px!important;right:104px!important;bottom:24px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=skill2]{width:52px!important;height:52px!important;right:118px!important;bottom:78px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=ult]{width:52px!important;height:52px!important;right:104px!important;bottom:132px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=switch]{width:52px!important;height:52px!important;right:118px!important;bottom:186px!important;left:auto!important;top:auto!important}
+ /* 情境 E：菱形左上留白（普攻上方、奧義右側），僅近距浮現，與五顆/itemBar 交集 0 */
+ #combat button[data-act=interact]{width:46px!important;height:46px!important;right:30px!important;bottom:140px!important;left:auto!important;top:auto!important}
+ /* 殘留清理：#touch 舊按鈕列（配點/背包/水晶/互動等桌機式殘留）手機一律不顯示，
+    搖桿底層不再透出 E) 等桌機快捷鍵邊角；搖桿底改不透明深底擋畫布名牌透出 */
+ #touch>div:last-child{display:none!important}
+ #touch button small,#touch .keyHint109{display:none!important}
+ #joy{background:radial-gradient(circle,rgba(10,24,40,.88) 0 55%,rgba(6,12,24,.94) 72%)!important}
+ /* 右側消耗品：藥水/解毒緊湊單行徽章（橫排膠囊，不換行、不貼邊），水晶/兔肉不常駐 */
+ #itemBar{flex-direction:row!important;right:10px!important;left:auto!important;bottom:calc(268px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:6px!important;flex-wrap:nowrap!important}
+ #itemBar button{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:34px!important;padding:0 10px!important;border-radius:999px!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important}
+ #itemBar button br{display:none!important}
+ #itemBar button .barIcon{width:18px!important;height:18px!important;flex:0 0 auto}
+ #itemBar button .cnt{font-size:12px!important}
+ #itemBar button[data-item=crystal],#itemBar button[data-item=meat]{display:none!important}
+ #itemBar .key{display:none!important}
+}
+
+/* ===== 10-5-12 手機 HUD 菱形蜂巢貼合＋左下搖桿蘑菇頭修復（權威層，載入最後）=====
+   菱形幾何（402×874、容器 right6/bottom12、190×270）：普攻76px中心(343,803)，
+   技能1 52px(275,826)、技能2(238,789)、奧義(275,752)、Switch(312,715)。
+   輔助鏈相鄰中心差(±37,±37)＝邊對邊相接（理論間隙0.33px），普攻-技能1
+   中心差(68,-23)邊距0.35px；全群 bbox x201-397/y678-863，限制右下1/4象限、
+   不蓋中央。輔助52/76＝0.68倍。圓角12→7px減少貼合處缺口視覺間隙。
+   搖桿：knob 不攔截事件（pointer-events:none）、joy/knob touch-action:none
+   權威層、knob margin歸零置中（舊 -12px margin 使蘑菇頭偏離中心11px）。 */
+#joy{pointer-events:auto!important;touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#joyKnob{pointer-events:none!important;touch-action:none!important;margin:0!important}
+@media(max-width:560px) and (orientation:portrait){
+ #combat{right:calc(6px + env(safe-area-inset-right,0px))!important;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;width:190px!important;height:270px!important;transform:none!important}
+ #combat button{border-radius:7px!important}
+ #combat button[data-act=atk]{width:76px!important;height:76px!important;right:15px!important;bottom:21px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=sonic]{width:52px!important;height:52px!important;right:95px!important;bottom:10px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=skill2]{width:52px!important;height:52px!important;right:132px!important;bottom:47px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=ult]{width:52px!important;height:52px!important;right:95px!important;bottom:84px!important;left:auto!important;top:auto!important}
+ #combat button[data-act=switch]{width:52px!important;height:52px!important;right:58px!important;bottom:121px!important;left:auto!important;top:auto!important}
+ /* 情境 E：Switch 右側、普攻上方留白，僅近距浮現，與五顆/itemBar 不重疊 */
+ #combat button[data-act=interact]{width:46px!important;height:46px!important;right:18px!important;bottom:159px!important;left:auto!important;top:auto!important}
+}
+
+/* ===== 10-5-14 手機編隊面板縮短（權威層，載入最後）=====
+   董事長截圖：小隊編制面板近滿版、卡片高，「離開」在捲動內容尾端，
+   被手機底部系統列／Muse 底欄遮住。修復：面板改 flex 欄——內容區
+   .squadScroll1014 內捲、底部列 .squadFoot1014（單人出戰／離開並排）
+   固定在面板內底部永遠露出；手機直立面板高度扣 safe-area 與
+   --bottom-padding 再預留 88px 底欄空間、錨頂不滿版；卡片緊湊化。
+   僅作用於含 .squadWrap1014 的編隊面板，其他面板／桌面版面不動。 */
+#panel:has(.squadWrap1014){display:flex!important;flex-direction:column;overflow:hidden!important;
+ height:min(740px,calc(100dvh - 32px));max-height:calc(100dvh - 32px)!important;padding:16px 18px 12px!important}
+.squadWrap1014{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.squadScroll1014{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;padding-right:2px;scrollbar-width:thin}
+.squadFoot1014{flex:0 0 auto;display:flex;gap:8px;padding-top:10px;margin-top:4px;
+ border-top:1px solid rgba(0,229,255,.35)}
+#panel .squadFoot1014 button{flex:1 1 0;width:auto!important;min-height:44px;margin:0!important;
+ text-align:center;font-size:15px;font-weight:700;touch-action:manipulation}
+@media(max-width:560px) and (orientation:portrait){
+ /* 錨頂＋預留底欄：面板底緣距視窗底至少 80px（safe-area 另扣），離開不被遮 */
+ #overlay:has(.squadWrap1014){align-items:flex-start!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+ #panel:has(.squadWrap1014){width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;
+  height:calc(100dvh - env(safe-area-inset-top,0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 88px)!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 88px)!important;
+  padding:10px 12px 10px!important}
+ .squadScroll1014 .npcHead{gap:8px;margin-bottom:6px;padding:6px 8px}
+ .squadScroll1014 .npcHeadAvatar{width:36px;height:36px}
+ .squadScroll1014 .npcHeadName{font-size:13px}
+ .squadScroll1014 .npcHeadLine{font-size:11.5px;line-height:1.35}
+ .squadScroll1014 h2{font-size:17px;margin:2px 0 4px!important}
+ .squadScroll1014 p{font-size:12px;line-height:1.4;margin:4px 0}
+ .squadScroll1014 .squadTop{gap:6px;margin:6px 0}
+ .squadScroll1014 .squadTopCard{padding:7px 8px;font-size:11.5px;line-height:1.4}
+ .squadScroll1014 .squadGrid{gap:6px;margin:6px 0}
+ .squadScroll1014 .charCard{padding:7px;font-size:11px;line-height:1.4}
+ .squadScroll1014 .charAvatarFrame{width:40px;height:40px;margin:0 7px 4px 0}
+ .squadScroll1014 .charCard button{display:inline-block!important;box-sizing:border-box!important;width:calc(50% - 3px)!important;
+  min-height:36px!important;height:36px;margin:5px 0 0!important;padding:4px 2px;font-size:12px;text-align:center;touch-action:manipulation}
+ .squadScroll1014 .charCard button+button{margin-left:6px!important}
+ .squadScroll1014 .charCard button[data-revive]{width:100%!important;margin-left:0!important}
+ .squadFoot1014{padding-top:8px}
+ #panel .squadFoot1014 button{min-height:44px;font-size:15px}
+}
+
+/* ===== 10-5-15 對話圖放大（結衣/幸/莉茲貝特留白補償，權威層）=====
+   根因：三人 bust 640x768 人物內容僅佔寬 40%/53%/61%、高 80%/85%/85%
+   （alpha bbox 實測），情報官等 512x640 佔寬 91%、高 98%；同框
+   object-fit:contain 時視覺份量小一截，B 槽雙人框又小於 A 槽。
+   修復：不改圖檔（同圖亦作地圖 sprite），對話框內以 transform scale
+   補償留白，origin 貼底部不裁頭頂；框 overflow:hidden，放大不溢位、
+   不遮台詞與按鈕。A/B 槽與單張 dlgPortrait 一致化。 */
+.vnFigure105[data-bust1015="yui"] .vnBustImg105{transform:scale(1.24)!important;transform-origin:50% 92%}
+.vnFigure105[data-bust1015="sachi"] .vnBustImg105,
+.vnFigure105[data-bust1015="lisbeth"] .vnBustImg105{transform:scale(1.16)!important;transform-origin:50% 94%}
+.dlgPortraitWrap[data-bust1015="yui"] .dlgPortrait{transform:scale(1.24);transform-origin:50% 92%}
+.dlgPortraitWrap[data-bust1015="sachi"] .dlgPortrait,
+.dlgPortraitWrap[data-bust1015="lisbeth"] .dlgPortrait{transform:scale(1.16);transform-origin:50% 94%}
+@media(prefers-reduced-motion:reduce){.vnFigure105[data-bust1015] .vnBustImg105{transition:none}}
+
+/* ===== 10-5-15 主選單 SAO 白色半透明形式（權威層，僅 #saoMenu 樹）=====
+   董事長截圖3 原作 Result 面板：白/淺灰半透明底、深灰字、細分隔線、圓角。
+   只改主選單外觀（含其子選單 children），不改功能/鍵位；
+   #panel 子面板（角色/物品等內容面板）不連帶，維持深藍。 */
+#saoMenu.glass{background:rgba(246,247,249,.93)!important;border:1px solid rgba(130,140,155,.55)!important;
+ border-radius:12px!important;box-shadow:0 10px 32px rgba(15,25,45,.35),inset 0 1px 0 rgba(255,255,255,.9);
+ color:#3a3f47!important;backdrop-filter:blur(10px);padding:10px!important}
+#saoMenu button{background:rgba(255,255,255,.55)!important;border:1px solid transparent!important;
+ border-bottom:1px solid rgba(150,160,175,.45)!important;color:#3a3f47!important;border-radius:7px!important;
+ margin:2px 0!important;box-shadow:none!important}
+#saoMenu .menuParent{background:rgba(255,255,255,.85)!important;color:#2f343d!important;font-weight:800}
+#saoMenu .menuChildren{margin-left:12px;border-left:1px solid rgba(150,160,175,.4);padding-left:4px}
+#saoMenu .menuChildren button{background:transparent!important;color:#454b56!important}
+#saoMenu button:hover{background:#e9edf3!important;color:#23272f!important}
+#saoMenu button:active{background:#d9e2ee!important;color:#1c2027!important}
+#saoMenu button:focus-visible{outline:2px solid #f0a53c!important;outline-offset:-2px}
+#saoMenu .menuTopItem{background:#fdf3dd!important;border-color:#e3c878!important;color:#7a5a10!important}
+#saoMenu button.locked{opacity:.45;filter:grayscale(1);cursor:not-allowed}
+#saoMenu .menuArrow{color:#8a93a3!important}
+#saoMenu #menuVer{color:#7c8594!important;border-top:1px solid rgba(150,160,175,.45);margin-top:6px;padding-top:6px}
+#saoMenu #menuDot,#saoMenu #menuDotSub{background:#ff3b30!important}
+
+/* ===== 10-5-16 全部對話/選項視窗 SAO 白色形式＋長寬鎖（權威層，載入最後）=====
+   董事長指令：全部的對話視窗跟選項視窗都要改成白色那個樣式（承10-5-15主選單
+   rgba(246,247,249,.93)白半透明/深灰字/細分隔線/圓角），上下左右寬度長度不能超過。
+   覆蓋：#panel全家（VN對話/NPC hub/故事/任務/編隊/素質/物品/裝備/鍛造/商店內容/
+   冒險手冊/成就/系統/帳號/版本/確認彈窗/功能選單）、#saoMenu、獨立商店視窗、
+   guideBox茅場導覽、introWarn警告、onboard創角/LINK START、chatLog頻道對話窗、
+   switchBox頻道選項、questPanel任務追蹤、perfPanel效能選項、r20統計面板、
+   confirmToast/logoutConfirm確認彈窗、dv GM選項面板、verBadge/autoSaveBadge。
+   不改：戰鬥HUD/HP條/菱形技能/搖桿/小地圖/itemBar/地名水印/BS啟動圖（非對話/選項視窗）。
+   長寬鎖：所有視窗 max-width<=100vw-24、max-height扣safe-area與--bottom-padding、
+   box-sizing:border-box、overflow-x:hidden、內容過長內部捲動、長字overflow-wrap:anywhere。 */
+#panel,#saoMenu.glass,.shopWin105Card,#guideBox,#introWarn .warnBox,.obPanel,#chatLog,#switchBox,
+#questPanel,.perfCard108,#r20panel,#confirmToast102,#logoutConfirm102,#dv,#verBadge102,#autoSaveBadge107{
+ background:rgba(246,247,249,.96)!important;color:#2f343d!important;
+ border:1px solid rgba(130,140,155,.55)!important;border-radius:12px!important;
+ box-shadow:0 10px 32px rgba(15,25,45,.35),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ backdrop-filter:blur(10px);box-sizing:border-box!important;max-width:calc(100vw - 24px)!important;
+ overflow-wrap:anywhere;scrollbar-color:rgba(120,130,145,.65) rgba(220,225,232,.5)}
+#panel{width:min(560px,calc(100vw - 24px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 24px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important}
+#panel:has(.vnStage){width:min(860px,calc(100vw - 24px))!important}
+#overlay{padding:calc(12px + max(env(safe-area-inset-top,0px),0px)) 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;box-sizing:border-box!important}
+#panel h2,#panel h3,#r20panel h2,#r20panel h3,.shopWin105Body h2,#guideTitle,#introWarn h2{color:#23272f!important}
+#panel p,#panel li,#panel td,#panel th,#panel label,#panel small,#r20panel p,#r20panel div{color:#3a3f47}
+#panel .gold,.shopWin105Body .gold{color:#8a6400!important}
+#panel .warn,#introWarn h2{color:#c62828!important}
+#panel [style*="color:#ffd76a"],#panel [style*="color: #ffd76a"]{color:#8a6400!important}
+#panel [style*="color:#ff9a3d"],#panel [style*="color: #ff9a3d"]{color:#b85c00!important}
+#panel [style*="color:#ffb3ae"],#panel [style*="color:#ffe8e8"],#panel [style*="color:#ff3b30"]{color:#b3261e!important}
+#panel [style*="border-color:#ff3b30"]{border-color:#d32f2f!important}
+#panel hr{border:none;border-top:1px solid rgba(150,160,175,.45)}
+#panel table{max-width:100%;border-collapse:collapse}
+#panel th,#panel td{border-bottom:1px solid rgba(150,160,175,.4);padding:4px 6px}
+/* 選項按鈕：白底深灰字、細邊框；hover/active/focus/disabled/選中在白底可辨 */
+#panel button,.shopWin105Body button,#guideNext,#guideSkip,#introWarn button,.obPanel button:not(.capeRow button),
+#r20close,.perfCard108 button,#dv button,#logoutConfirm102 button,#chatSendBtn,#chatGear,#chatEnterBtn,#chatDockBtn{
+ background:rgba(255,255,255,.88)!important;color:#2f343d!important;
+ border:1px solid rgba(130,140,155,.6)!important;border-bottom:1px solid rgba(150,160,175,.55)!important;
+ border-radius:8px!important;box-shadow:none!important;max-width:100%;box-sizing:border-box;
+ overflow-wrap:anywhere;white-space:normal}
+#panel button:hover,.shopWin105Body button:hover,#guideNext:hover,#guideSkip:hover,#introWarn button:hover,
+.obPanel button:not(.capeRow button):hover,#r20close:hover,.perfCard108 button:hover,#dv button:hover,#logoutConfirm102 button:hover{background:#e9edf3!important;color:#23272f!important}
+#panel button:active,.shopWin105Body button:active,#guideNext:active,.obPanel button:not(.capeRow button):active,
+.perfCard108 button:active,#logoutConfirm102 button:active{background:#d9e2ee!important;color:#1c2027!important}
+#panel button:focus-visible,.shopWin105Body button:focus-visible,#guideNext:focus-visible,#guideSkip:focus-visible,
+#introWarn button:focus-visible,.obPanel button:focus-visible,#r20close:focus-visible,.perfCard108 button:focus-visible,
+#dv button:focus-visible,#logoutConfirm102 button:focus-visible{outline:2px solid #f0a53c!important;outline-offset:-2px}
+#panel button:disabled,.shopWin105Body button:disabled,#panel button.buyGrey,#panel button[data-confirm-buy]:disabled,
+#panel button#doUpgrade:disabled{opacity:.45!important;filter:grayscale(1);cursor:not-allowed!important;background:#eef1f5!important;color:#6b7280!important}
+#panel button.shopSel,.shopWin105Body button.shopSel,#panel .storyLogTabs button.sel,#panel .handbookTabs button.sel,
+.perfCard108 button.on108,.capeRow button.sel{background:#dbe7f5!important;border-color:#7aa2cc!important;color:#1d3a5f!important;font-weight:800}
+#panel button.vnGoldBtn{background:#fdf3dd!important;border-color:#e3c878!important;color:#7a5a10!important;font-weight:800}
+#panel button.vnGoldBtn:hover{background:#f7e7bd!important}
+#panel button.equipEmpty,#panel button.forgeEmpty{background:rgba(238,241,245,.8)!important;color:#7c8594!important;border-style:dashed!important}
+#panel input,#panel select,#panel textarea,.obPanel input,#chatInput{
+ background:#fff!important;color:#23272f!important;border:1px solid rgba(130,140,155,.65)!important;
+ border-radius:8px!important;box-sizing:border-box;max-width:100%}
+#panel input:focus-visible,.obPanel input:focus-visible,#chatInput:focus-visible{outline:2px solid #f0a53c!important;outline-offset:-1px}
+#panel input[type=checkbox]{accent-color:#2f6fb2}
+/* VN對話：台詞框/名稱膠囊/立繪框白形式，立繪圖與10-5-15放大不動 */
+.vnBottom,.vnCommission,.vnDispatch{background:rgba(255,255,255,.75)!important;color:#2f343d!important;
+ border:1px solid rgba(150,160,175,.45)!important;border-radius:10px;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.vnLine,.vnCommTitle,.vnTitle{color:#2f343d!important}
+.dlgNameBadge,.vnNameCapsule105{background:rgba(246,247,249,.95)!important;color:#2f343d!important;
+ border:1px solid rgba(130,140,155,.6)!important;border-radius:999px!important;box-shadow:0 2px 8px rgba(15,25,45,.25)!important}
+.vnBustBox105{background:rgba(238,241,245,.55)!important;border:1px solid rgba(150,160,175,.4);border-radius:10px}
+.vnFigure105.vnActive .vnBustBox105{border-color:#d9a441!important;box-shadow:0 0 0 2px rgba(240,165,60,.55)}
+.npcHead{color:#2f343d!important;max-width:100%}
+.npcHeadName{color:#23272f!important}.npcHeadLine{color:#454b56!important}
+/* 內層卡片（編隊/裝備/鍛造/手冊/背包/商店明細）淺底深字 */
+.charCard,.squadTopCard,.equipCol,.forgeDetail,.storyChapter,.bagDetail,.shopDetail,.argoPanelHead{
+ background:rgba(255,255,255,.72)!important;color:#2f343d!important;
+ border:1px solid rgba(150,160,175,.5)!important;border-radius:10px;max-width:100%;box-sizing:border-box}
+.charCard.selLeader,.charCard.selPartner{border-color:#d9a441!important;box-shadow:0 0 0 2px rgba(240,165,60,.5)!important}
+.charCard .badge,.charBadge,.sigBadge,.forgeBadge{background:#eef1f5!important;color:#454b56!important;border:1px solid rgba(150,160,175,.55)}
+.badgeLeader{background:#fdf3dd!important;color:#7a5a10!important}
+.badgePartner{background:#dbe7f5!important;color:#1d3a5f!important}
+.storyChapter .stDone{color:#2e7d32!important}.storyChapter .stNow{color:#b85c00!important}.storyChapter .stLock{color:#7c8594!important}
+.forgeWarn{color:#b3261e!important}
+.itemIcon{background:rgba(255,255,255,.85)!important}
+/* 獨立商店視窗：原紅色改白形式，遮罩保留 */
+#shopWindow105{padding:calc(10px + max(env(safe-area-inset-top,0px),0px)) 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;box-sizing:border-box!important}
+.shopWin105Card{width:min(560px,calc(100vw - 20px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 20px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important}
+.shopWin105Close{background:rgba(255,255,255,.9)!important;color:#2f343d!important;border:1px solid rgba(130,140,155,.6)!important}
+/* 導覽/警告/創角 */
+#guideBox{width:min(560px,calc(100vw - 24px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 24px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;color:#2f343d!important}
+#guideBox.kayabaOpening{border:2px solid #d32f2f!important;background:rgba(253,246,246,.97)!important;color:#3a3f47!important}
+#guideBox.kayabaOpening #guideTitle{color:#c62828!important}
+#guideSkip{max-width:calc(100vw - 32px)}
+#introWarn{padding:calc(14px + max(env(safe-area-inset-top,0px),0px)) 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;box-sizing:border-box!important}
+#introWarn .warnBox{width:min(520px,calc(100vw - 28px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 28px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;border:2px solid #d32f2f!important;color:#3a3f47!important}
+.obPanel{width:min(440px,calc(100vw - 32px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 120px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important}
+#onboard{padding:calc(16px + max(env(safe-area-inset-top,0px),0px)) 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important}
+#linkStartBtn{background:radial-gradient(circle,rgba(255,255,255,.97) 0 58%,rgba(233,237,243,.94) 78%,rgba(214,221,230,.92) 100%)!important;
+ color:#2f343d!important;border:3px solid rgba(130,140,155,.7)!important;
+ box-shadow:0 10px 32px rgba(15,25,45,.35),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ max-width:calc(100vw - 32px);max-height:calc(100dvh - 160px)}
+#linkStartBtn:focus-visible{outline:2px solid #f0a53c!important;outline-offset:3px}
+/* 頻道對話窗/頻道選項/任務追蹤 */
+#chatLog{color:#2f343d!important;overflow-x:hidden!important}
+#chatLog .chatTitle{color:#454b56!important;border-bottom:1px solid rgba(150,160,175,.45)!important}
+#chatLines{color:#2f343d;overflow-x:hidden!important;overflow-wrap:anywhere}
+#chatLines .log-npc{color:#1d5c38!important}#chatLines .log-monster{color:#b3261e!important}
+#chatLines .log-system{color:#1d4e7a!important}#chatLines .log-drop{color:#8a6400!important}
+#chatLines .log-player{color:#23272f!important}#chatLines .log-gm{color:#6a3aa0!important}
+#switchBox{color:#2f343d!important;max-height:calc(100dvh - 120px);overflow-y:auto!important;overflow-x:hidden!important}
+#switchBox .sbTitle{color:#23272f!important;border-bottom:1px solid rgba(150,160,175,.45)}
+#switchBox .sbRowBtn,#switchBox .sbRow{background:rgba(255,255,255,.75)!important;color:#2f343d!important;border:1px solid rgba(150,160,175,.5)!important}
+#switchBox .sbRowBtn[aria-pressed="true"],#switchBox .sbRow[aria-pressed="true"]{background:#dbe7f5!important;color:#1d3a5f!important}
+#switchBox .sw{background:#c9d1dc!important;border:1px solid rgba(130,140,155,.6)}
+#switchBox .sbRow[aria-pressed="true"] .sw{background:#2f6fb2!important}
+#questPanel{color:#2f343d!important;overflow-x:hidden!important;max-width:min(340px,calc(100vw - 190px))!important}
+@media(max-width:900px){#questPanel{max-width:min(300px,calc(100vw - 170px))!important}}
+@media(max-width:560px) and (orientation:portrait){#questPanel{max-width:min(240px,calc(100vw - 150px))!important}}
+#questPanel b{color:#8a6400!important}
+/* 效能/統計/確認/GM/徽章 */
+#perfPanel108{box-sizing:border-box!important;max-width:100vw;overflow-x:hidden}
+.perfCard108{color:#2f343d!important;width:min(520px,calc(100vw - 24px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 24px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important}
+.perfNote108{color:#454b56!important}
+#r20panel{inset:auto!important;left:12px!important;right:12px!important;
+ top:calc(12px + max(env(safe-area-inset-top,0px),0px))!important;
+ bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+ overflow-y:auto!important;overflow-x:hidden!important;color:#2f343d!important}
+.r20row,.r20frow,.r20qrow,.r20prow{border-bottom:1px solid rgba(150,160,175,.45)!important;max-width:100%}
+.r20head{color:#454b56!important}.r20avg{color:#8a6400!important}
+#confirmToast102{color:#7a1f1a!important;border:1.5px solid #d98a84!important;
+ max-width:min(420px,calc(100vw - 24px))!important;max-height:calc(100dvh - 80px);overflow-y:auto!important;overflow-x:hidden!important}
+#logoutConfirm102{color:#2f343d!important;width:min(420px,calc(100vw - 24px))!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 24px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
+#dv{color:#2f343d!important;overflow-x:hidden!important}
+#verBadge102,#autoSaveBadge107{color:#454b56!important}
+#menuDot,#menuDotSub,#chatFabDot,#freeDot{background:#ff3b30!important}
+/* 主選單長寬鎖補強（樣式承10-5-15） */
+#saoMenu{overflow-y:auto!important;overflow-x:hidden!important;
+ max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 150px)!important}
+#panel::-webkit-scrollbar,.shopWin105Card::-webkit-scrollbar,#guideBox::-webkit-scrollbar,#saoMenu::-webkit-scrollbar,
+.perfCard108::-webkit-scrollbar,#r20panel::-webkit-scrollbar,#chatLines::-webkit-scrollbar{width:8px;height:8px}
+#panel::-webkit-scrollbar-thumb,.shopWin105Card::-webkit-scrollbar-thumb,#guideBox::-webkit-scrollbar-thumb,
+#saoMenu::-webkit-scrollbar-thumb,.perfCard108::-webkit-scrollbar-thumb,#r20panel::-webkit-scrollbar-thumb,
+#chatLines::-webkit-scrollbar-thumb{background:rgba(120,130,145,.65);border-radius:4px}
+#panel::-webkit-scrollbar-track,.shopWin105Card::-webkit-scrollbar-track,#guideBox::-webkit-scrollbar-track,
+#saoMenu::-webkit-scrollbar-track,.perfCard108::-webkit-scrollbar-track,#r20panel::-webkit-scrollbar-track,
+#chatLines::-webkit-scrollbar-track{background:rgba(220,225,232,.5)}
+@media(max-width:560px) and (orientation:portrait){
+ #panel{width:calc(100vw - 24px)!important;padding:14px!important}
+ #panel:has(.vnStage){width:calc(100vw - 24px)!important}
+ #guideBox{max-height:calc(100dvh - 330px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+ .obPanel{max-height:calc(100dvh - max(env(safe-area-inset-top,0px),0px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 140px)!important}
+}
+
+.capeRow button{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.7);border:2px solid rgba(130,140,155,.6)!important;border-radius:8px;max-width:100%}
+.capeRow button.sel{border-color:#f0a53c!important;box-shadow:0 0 0 2px rgba(240,165,60,.6)!important}
+/* 10-5-16 補：內層深色條白化（npcHead/storyBtns/warnFrame/文字fallback） */
+.npcHead,.shopWin105Body .npcHead{background:rgba(255,255,255,.72)!important;border:1px solid rgba(150,160,175,.5)!important;color:#2f343d!important}
+#storyBtns{background:rgba(246,247,249,.96)!important;border-top:1px solid rgba(150,160,175,.45)}
+.storyModal.warnFrame{background:rgba(253,246,246,.9)!important;border:2px solid #d32f2f!important;color:#3a3f47!important}
+.vnTextFallback105{background:rgba(255,255,255,.8)!important;color:#2f343d!important;border:1px solid rgba(150,160,175,.5);border-radius:10px}
+/* 10-5-16 補：長內容面板底部操作鈕固定可見（離開/關閉/取消 sticky 貼面板底，不隨內容捲走、不被遮） */
+#panel button[data-close],.shopWin105Body button[data-close]{position:sticky;bottom:0;z-index:6;
+ background:#f6f7f9!important;box-shadow:0 -6px 14px rgba(246,247,249,.92)!important}
+#panel .squadFoot1014 button[data-close]{position:static;box-shadow:none!important}
+
+/* ===== 10-5-17 左短血條＋右王多段條＋首領房關小地圖＋藥水直排（權威層，載入最後）=====
+   董事長：隊長跟搭檔血條貼左短短的（參考 SAO 左側直排短條）；近首領房小地圖關閉、
+   王血條在右邊有幾條放幾條；藥水垂直排列不要水平。離屏名牌在 engine_core drawLabel。 */
+/* 隊長條縮短：原 min(280px,52vw) 橫跨大半螢幕 -> 短條 168px（手機 148px）貼左 */
+#hpBarWrap{width:min(168px,42vw)!important;height:16px!important}
+#hudTL.hudCollapsed #hpBarWrap{width:min(148px,38vw)!important}
+#expBarWrap{width:min(168px,42vw)!important}
+#hudTL{max-width:min(262px,calc(100vw - 132px))!important}
+#hudName,#hudSub{overflow:hidden;text-overflow:ellipsis}
+#partnerBar1017{margin-top:4px;width:min(168px,42vw)}
+#partnerBar1017[hidden]{display:none!important}
+#partnerLabel1017{font-size:11px;font-weight:700;color:#dff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;line-height:1.25}
+#partnerBarWrap1017{height:11px;background:rgba(0,0,0,.55);border:1px solid rgba(0,229,255,.55);box-sizing:border-box;overflow:hidden;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+#partnerFill1017{height:100%;width:100%;background:#3ddc5a;transition:width .15s}
+#hudTL.hudCollapsed #partnerBar1017{width:min(148px,38vw)}
+@media(max-width:560px) and (orientation:portrait){
+ #hpBarWrap,#expBarWrap,#partnerBar1017{width:min(148px,38vw)!important}
+ #hudTL{max-width:calc(100vw - 132px)!important}
+}
+/* 首領房：小地圖關閉（離開自動恢復）；王血條右側多段直排，不遮菱形/藥水（右上區） */
+body.bossRoom1017 #miniMap{display:none!important}
+body.linkGate1044 #bossBars1017{display:none!important}
+#bossBars1017{position:fixed;right:12px;top:calc(max(env(safe-area-inset-top,0px),6px) + 30px);z-index:13;
+ width:min(196px,46vw);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#bossBars1017[hidden]{display:none!important}
+.bossUnit1017{background:rgba(10,15,25,.72);border:1px solid rgba(0,229,255,.45);border-radius:8px;padding:5px 7px;box-sizing:border-box}
+.bossName1017{font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;line-height:1.3}
+.bossSeg1017{height:10px;margin-top:3px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);box-sizing:border-box;overflow:hidden}
+.bossSegFill1017{height:100%;background:#3ddc5a}
+@media(max-width:560px) and (orientation:portrait){
+ #bossBars1017{width:min(168px,44vw);right:10px}
+ .bossSeg1017{height:9px}
+}
+/* 藥水/解毒垂直排列（覆蓋 10-5-11 手機橫排膠囊與矮橫屏橫排）：直排緊湊徽章、不貼邊 */
+#itemBar{flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-end!important}
+@media(max-width:560px) and (orientation:portrait){
+ #itemBar{flex-direction:column!important;right:10px!important;left:auto!important;
+  bottom:calc(268px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;gap:6px!important;flex-wrap:nowrap!important;align-items:flex-end!important}
+ #itemBar button{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:34px!important;
+  padding:0 10px!important;border-radius:999px!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #itemBar{flex-direction:column!important;flex-wrap:nowrap!important}
+}
+#hudMain{flex:none!important}
+#hudName,#hudSub{max-width:min(168px,42vw)}
+@media(max-width:560px) and (orientation:portrait){#hudName,#hudSub{max-width:min(148px,38vw)}}
+
+/* ===== 10-5-18 裝備三欄：左隊長半身／中裝備2x6／右搭檔半身（權威層，載入最後）=====
+   董事長：開啟裝備時左邊隊長半身圖、中間裝備2*6、右邊搭檔半身圖。
+   對應：EQUIP_SLOTS 六主槽（主武器/副手/頭盔/胸甲/護手/靴子）x 隊長/搭檔兩欄=12格；
+   飾品 ACCESSORY 為既有第7槽，列於2x6下方同兩欄，不改數值/存檔結構。
+   維持10-5-16白樣式與長寬鎖；內容內捲、底欄（背包/關閉）固定面板底部完整露出。 */
+#panel:has(.equipWrap1018){width:min(880px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+ display:flex!important;flex-direction:column;overflow:hidden!important;padding:16px 18px!important}
+.equipWrap1018{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-width:100%;box-sizing:border-box}
+.equipScroll1018{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;box-sizing:border-box}
+.equipIntro1018{margin:4px 0 10px;font-size:13px;line-height:1.5}
+.equip3col1018{display:grid;grid-template-columns:176px minmax(0,1fr) 176px;gap:12px;align-items:start;max-width:100%;box-sizing:border-box}
+.equipBust1018{min-width:0;box-sizing:border-box;text-align:center}
+.equipBustLabel1018{font-weight:800;font-size:14px;color:#23272f;margin-bottom:6px;overflow-wrap:anywhere}
+.equipBustFrame1018{width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:10px;box-sizing:border-box;
+ background:rgba(238,241,245,.55);border:1px solid rgba(150,160,175,.5);display:flex;align-items:flex-end;justify-content:center}
+.equipBustImg1018{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;
+ opacity:1!important;filter:brightness(1)!important}
+/* 10-5-15 放大原則：結衣/幸/莉茲貝特 bust 留白補償，不顯小 */
+.equipBustFrame1018[data-bust1015="yui"] .equipBustImg1018{transform:scale(1.24);transform-origin:50% 92%}
+.equipBustFrame1018[data-bust1015="sachi"] .equipBustImg1018,
+.equipBustFrame1018[data-bust1015="lisbeth"] .equipBustImg1018{transform:scale(1.16);transform-origin:50% 94%}
+.equipBustName1018{font-weight:800;font-size:14px;color:#23272f;margin-top:6px;line-height:1.3;overflow-wrap:anywhere}
+.equipBustEmpty1018{align-items:center;flex-direction:column;justify-content:center;gap:4px;color:#7c8594;
+ border-style:dashed!important;font-size:13px;padding:6px;box-sizing:border-box;text-align:center}
+.equipBustEmpty1018 small{font-size:11px}
+.equipBust1018 .equipHint{font-size:11.5px;line-height:1.45;margin:6px 0 0}
+.equipMid1018{min-width:0;box-sizing:border-box}
+.equipGridHead1018{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:center;font-weight:800;
+ font-size:13px;color:#23272f;margin-bottom:6px}
+.equipGrid2x6_1018{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:100%;box-sizing:border-box}
+.equipAccLabel1018{text-align:center;font-weight:800;font-size:12.5px;color:#454b56;margin:9px 0 5px}
+.equipAccRow1018{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:100%;box-sizing:border-box}
+#panel .equipGrid2x6_1018 button.equipSlot,#panel .equipAccRow1018 button.equipSlot{
+ margin:0!important;min-height:56px;min-width:0;font-size:13px;line-height:1.3;padding:7px 9px}
+.equipFoot1018{flex:none;display:flex;gap:8px;padding-top:10px;margin-top:10px;
+ border-top:1px solid rgba(150,160,175,.45);box-sizing:border-box}
+#panel .equipFoot1018 button{flex:1 1 0;width:auto!important;margin:0!important;min-height:46px;
+ text-align:center;position:static!important;box-shadow:none!important;font-size:14px}
+@media(max-width:560px) and (orientation:portrait){
+ #panel:has(.equipWrap1018){width:calc(100vw - 24px)!important;padding:10px!important}
+ .equipIntro1018{font-size:12px;line-height:1.45;margin-bottom:8px}
+ .equip3col1018{grid-template-columns:60px minmax(0,1fr) 60px;gap:6px}
+ .equipBustLabel1018{font-size:11px;margin-bottom:4px}
+ .equipBustName1018{font-size:11px;margin-top:4px}
+ .equipBustEmpty1018{font-size:11px;padding:3px}
+ .equipBust1018 .equipHint{display:none}
+ .equipGridHead1018{font-size:11.5px;gap:5px;margin-bottom:4px}
+ .equipGrid2x6_1018,.equipAccRow1018{gap:5px}
+ #panel .equipGrid2x6_1018 button.equipSlot,#panel .equipAccRow1018 button.equipSlot{
+  min-height:52px;font-size:11px;line-height:1.25;padding:5px 6px}
+ .equipAccLabel1018{font-size:11.5px;margin:7px 0 4px}
+ #panel .equipFoot1018 button{min-height:44px;font-size:13.5px}
+}
+
+/* ===== 10-6 主角團圖開關：程式繪製圖（權威層）=====
+   關閉態 DOM 程序 SVG 填滿原半身/小圖框，opacity1/brightness(1)，
+   不裁字不溢位；A/B 槽焦點僅光暈（承 10-5-3），程序圖同享。 */
+.heroProc106{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;opacity:1!important;filter:brightness(1)!important;box-sizing:border-box;overflow:hidden}
+.heroProc106 svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
+.vnBustBox105 .heroProc106{position:absolute;inset:0}
+.vnFigure105.vnActive .vnBustBox105:has(.heroProc106){box-shadow:0 0 0 2px rgba(217,164,65,.85),0 0 18px rgba(240,165,60,.45)}
+.equipBustFrame1018 .heroProc106{width:100%;height:100%}
+.charAvatarFrame .heroProc106{position:absolute;inset:0}
+.dlgPortraitWrap .heroProc106{width:min(220px,60vw);aspect-ratio:5/6;margin:0 auto}
+#avatarFace .heroProc106{width:100%;height:100%;border-radius:50%}
+#menuHeroArt106[aria-pressed="false"]{font-weight:800}

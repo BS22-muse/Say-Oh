@@ -1,16 +1,90 @@
-// 10-5-4（承接 10-5-3R）
+// 10-5-7（承接 10-5-6；原 10-5-3R）
 // ui_core.js — 介面系統（根目錄）：LINK START、頭像選單、編隊、商店鐵匠、VN 對話 A/B 槽、觸控鍵盤（由 10-5-3 託管單檔 bundle ui_core 區段拆出，數值不改）。
 
-import { ASSET_CONFIG, BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CHAT_CONFIG, CONFIG, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, EQUIP_SLOTS, EQUIP_SLOT_NAMES, FLOOR_CONFIG, FLOOR_STORY_THEMES, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, LOOT_TABLES, MAIN_QUESTS, MEDAL_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, STORY_SCRIPTS, TOWN_RIVER_1041, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, forgeTierFor, getUpgradeLv, isDuplicateOrLowGold, openAchievements, questRewardCol, rarityOfItem, salvageYieldText, sellPriceFor, townRiverCenterY1041 } from './data/index.js?v=10-5-4';
-import { S, SoundSynth, canvas, charSpriteConfig, clamp, clearAllSaves, dist, downloadSaveBackup, fogActive, hasLOS, hpColor, importSaveData, joyVec, keys, line, load, mouse, mulberry, parseSaveBackup, peekSave, sanitizeSaveText, save, unlockAudio, worldToScreen } from './engine_core.js?v=10-5-4';
-import { TEAM_LOCK_TEXT, activeSignatures, addItem, alchemy, argoUnlocked, bossDropText, buyItem, cancelAutoPath, currentQuest, damagePlayer, ensureCharStates, ensureQuestState, ensureSideState, ensureTeamState, enterScene, equipOfChar, equipPower, exchangeMedal, forgeEquipOf, forgeMaxLv, forgeUpgradeSlot, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, interact, isUpgradeEquip, itemDesc, leader, makeMonster, maxHp, medalStatus, newPlayer, openStoryLine, partnerMaxHp, playerAtk, playerDef, questMonsterTargetIds, questStepText, revealFog, salvageEquip, sellItem, sideQuestAvailable, skipTutorialQ0, spawnRabbit, startAutoPath, startTutorialQ0, storyLineAvailable, storyLineLockReason, syncCharState, syncPartner, toggleGodMode, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tutorialOnEquip, tutorialQ0Text, updateQuestMarkers, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType } from './gameplay_core.js?v=10-5-4';
+import { ASSET_CONFIG, BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CHARACTER_STORIES, CHARACTER_STORY_LINES, CHAT_CONFIG, CONFIG, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, EQUIP_SLOTS, EQUIP_SLOT_NAMES, FLOOR_CONFIG, FLOOR_STORY_THEMES, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, LOOT_TABLES, MAIN_QUESTS, MEDAL_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, STORY_SCRIPTS, TOWN_RIVER_1041, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, forgeTierFor, getUpgradeLv, isDuplicateOrLowGold, openAchievements, questRewardCol, rarityOfItem, salvageYieldText, sellPriceFor, townRiverCenterY1041 } from './data/index.js?v=10-6-1';
+import { S, SoundSynth, canvas, charSpriteConfig, heroArtEnabled106, isHeroArtId106, setHeroArt106, clamp, clearAllSaves, dist, downloadSaveBackup, fogActive, hasLOS, hpColor, importSaveData, joyVec, keys, line, load, mouse, mulberry, parseSaveBackup, peekSave, sanitizeSaveText, save, unlockAudio, walkable, worldToScreen } from './engine_core.js?v=10-6-1';
+import { TEAM_LOCK_TEXT, activeSignatures, addItem, alchemy, argoUnlocked, bossDropText, buyItem, cancelAutoPath, currentQuest, damagePlayer, ensureCharStates, ensureQuestState, ensureSideState, ensureTeamState, enterScene, equipOfChar, equipPower, exchangeMedal, forgeEquipOf, forgeMaxLv, forgeUpgradeSlot, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, interact, isUpgradeEquip, itemDesc, leader, makeMonster, maxHp, medalStatus, newPlayer, openStoryLine, partnerMaxHp, playerAtk, playerDef, questMonsterTargetIds, questStepText, revealFog, salvageEquip, sellItem, sideQuestAvailable, skipTutorialQ0, spawnRabbit, startAutoPath, startTutorialQ0, storyLineAvailable, storyLineLockReason, syncCharState, syncPartner, toggleGodMode, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tutorialOnEquip, tutorialQ0Text, updateQuestMarkers, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType } from './gameplay_core.js?v=10-6-1';
 
+
+/* ===== 10-6 主角團程式繪製圖（關閉態）=====
+   程序 SVG：披風/身體（CHAR_STYLE 職業色）＋頭/髮色＋武器形（劍/細劍/斧/太刀）
+   ＋名稱首字徽記，可辨識誰是誰；opacity1/brightness(1)，不載入主角圖檔。 */
+var HERO_HAIR_106 = { NOVICE:"#4a3421", BLACK_SWORDSMAN:"#15151c", FLASH_RAPIER:"#e8b06a", LISBETH:"#e88aa8", SACHI:"#2c3448", AGIL_AXE:"#241a12", KLEIN_KATANA:"#c23a22", SILICA_TAMER:"#a85a3a", YUI:"#1c1c26" };
+function heroCanonId106(id) { return { RED_SAMURAI:"KLEIN_KATANA", BEAST_TAMER:"SILICA_TAMER" }[id] || id; }
+function heroProcHtml106(id, kind) {
+  const cid = heroCanonId106(id);
+  const c = CHARACTER_ROSTER[cid] || { name: String(id || "?") };
+  const st = CHAR_STYLE[cid] || CHAR_STYLE.NOVICE;
+  const hair = HERO_HAIR_106[cid] || "#333a4a";
+  const initial = String(c.name || id || "?").charAt(0);
+  const weapon = st.kind === "AXE"
+    ? '<line x1="78" y1="38" x2="88" y2="86" stroke="#8a6a42" stroke-width="4" stroke-linecap="round"/><path d="M78 34 Q98 40 94 58 Q84 52 76 50 Z" fill="' + st.weapon + '" stroke="#5a4a2a" stroke-width="1.5"/>'
+    : st.kind === "RAPIER"
+    ? '<line x1="72" y1="70" x2="94" y2="30" stroke="' + st.weapon + '" stroke-width="2.5" stroke-linecap="round"/><circle cx="71" cy="71" r="4" fill="none" stroke="' + st.trim + '" stroke-width="2"/>'
+    : st.kind === "KATANA"
+    ? '<path d="M68 78 Q88 62 96 34" fill="none" stroke="' + st.weapon + '" stroke-width="3.5" stroke-linecap="round"/><line x1="62" y1="84" x2="70" y2="74" stroke="#3a2a1a" stroke-width="4" stroke-linecap="round"/>'
+    : '<line x1="70" y1="74" x2="92" y2="34" stroke="' + st.weapon + '" stroke-width="4" stroke-linecap="round"/><line x1="64" y1="68" x2="76" y2="80" stroke="' + st.trim + '" stroke-width="3" stroke-linecap="round"/>';
+  const longHair = ["FLASH_RAPIER","LISBETH","SACHI","SILICA_TAMER","YUI"].includes(cid)
+    ? '<path d="M34 30 Q30 62 36 78 L44 78 Q40 52 42 34 Z" fill="' + hair + '"/><path d="M66 30 Q70 62 64 78 L56 78 Q60 52 58 34 Z" fill="' + hair + '"/>' : "";
+  return '<div class="heroProc106 heroProc' + (kind === "small" ? "Small" : "Bust") + '106" data-hero-proc="' + cid + '" role="img" aria-label="' + c.name + '（程式繪製）" style="opacity:1;filter:brightness(1)">'
+    + '<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'
+    + '<path d="M50 34 L16 118 L84 118 Z" fill="' + st.cape + '"/>'
+    + '<path d="M34 62 Q50 52 66 62 L72 118 L28 118 Z" fill="' + st.body + '" stroke="' + st.trim + '" stroke-width="2"/>'
+    + '<path d="M42 60 L50 76 L58 60 L54 118 L46 118 Z" fill="' + st.trim + '" opacity=".85"/>'
+    + longHair
+    + '<circle cx="50" cy="36" r="17" fill="#f2c9a4"/>'
+    + '<path d="M33 36 Q34 17 50 16 Q66 17 67 36 Q60 25 50 25 Q40 25 33 36 Z" fill="' + hair + '"/>'
+    + '<circle cx="44" cy="38" r="1.8" fill="#2a2a33"/><circle cx="56" cy="38" r="1.8" fill="#2a2a33"/>'
+    + '<path d="M45 46 Q50 49 55 46" fill="none" stroke="#9a6a4a" stroke-width="1.6" stroke-linecap="round"/>'
+    + weapon
+    + '<circle cx="20" cy="102" r="11" fill="#fff" stroke="' + st.cape + '" stroke-width="2.5"/>'
+    + '<text x="20" y="107" text-anchor="middle" font-size="12" font-weight="800" fill="#23272f">' + initial + '</text>'
+    + '</svg></div>';
+}
+function syncHeroArtMenu106() {
+  const b = document.getElementById("menuHeroArt106");
+  const on = heroArtEnabled106();
+  if (b) { b.textContent = on ? "🖼️ 主角團圖：開啟（半身／小圖）" : "🎨 主角團圖：關閉（程式繪製）"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  if (document.body) document.body.classList.toggle("heroArtOff106", !on);
+  return on;
+}
+function refreshHeroArtDom106() {
+  /* 切換即時生效：已開啟的 VN/編隊/裝備/HUD 就地換圖，不重整、不丟面板狀態 */
+  document.querySelectorAll("[data-hero-slot106]").forEach((box) => {
+    const id = box.getAttribute("data-hero-slot106"), kind = box.getAttribute("data-hero-kind106") || "bust";
+    const badge = box.querySelector(".dlgNameBadge");
+    const badgeHtml = badge ? badge.outerHTML : "";
+    if (!heroArtEnabled106()) { box.innerHTML = heroProcHtml106(id, kind) + badgeHtml; return; }
+    const cid = heroCanonId106(id);
+    if (kind === "small") { box.innerHTML = charAvatarHtmlInner106(cid); return; }
+    const p = charPortrait105(cid, (CHARACTER_ROSTER[cid] || {}).name || cid);
+    const src = p.bust || p.src;
+    box.innerHTML = '<img class="' + (box.getAttribute("data-hero-imgclass106") || "vnBustImg105") + '" src="' + src + '" data-bust-src="' + src + '" data-fallback-src="' + p.src + '" alt="" onload="this.classList.add(\'vnImgOk105\')" onerror="return window.__vnImgFallback105&&window.__vnImgFallback105(this)">' + badgeHtml;
+  });
+  const af = document.getElementById("avatarFace");
+  if (af) delete af.dataset.spriteSrc;
+  if (typeof updatePatch6UI === "function") updatePatch6UI();
+  syncHeroArtMenu106();
+}
+function charAvatarHtmlInner106(id) {
+  const cfg = charSpriteConfig(id), c = CHARACTER_ROSTER[id] || { name: id, color: "#3a4a7a" };
+  const fb = '<span class="charAvatarFallback" style="background:' + c.color + '" aria-hidden="true">' + String(c.name || id).charAt(0) + "</span>";
+  if (!cfg) return fb;
+  return fb + '<img class="charAvatarThumb" src="' + cfg.src + '" alt="' + c.name + '" loading="eager" decoding="async" onload="this.previousElementSibling.style.display=\'none\'" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src=\'' + cfg.src + '?v=66\';}else{this.style.display=\'none\';}">';
+}
+function toggleHeroArt106(force) {
+  const on = setHeroArt106(force !== undefined ? !!force : !heroArtEnabled106());
+  refreshHeroArtDom106();
+  return on;
+}
 function charAvatarHtml(id, cls) {
   const cfg = charSpriteConfig(id), c = CHARACTER_ROSTER[id] || { name: id, color: "#3a4a7a" };
   const fb = '<span class="charAvatarFallback" style="background:' + c.color + '" aria-hidden="true">' + String(c.name || id).charAt(0) + "</span>";
+  if (!heroArtEnabled106() && isHeroArtId106(id))
+    return '<span class="charAvatarFrame" data-avatar="' + id + '" data-hero-slot106="' + id + '" data-hero-kind106="small">' + heroProcHtml106(id, "small") + "</span>";
   if (!cfg)
     return '<span class="charAvatarFrame" data-avatar="' + id + '">' + fb + "</span>";
-  return '<span class="charAvatarFrame" data-avatar="' + id + '">' + fb + '<img class="' + (cls || "charAvatarThumb") + '" src="' + cfg.src + '" alt="' + c.name + `" loading="eager" decoding="async" onload="this.previousElementSibling.style.display='none'" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='` + cfg.src + `?v=66';}else{this.style.display='none';}"></span>`;
+  return '<span class="charAvatarFrame" data-avatar="' + id + '" data-hero-slot106="' + id + '" data-hero-kind106="small">' + fb + '<img class="' + (cls || "charAvatarThumb") + '" src="' + cfg.src + '" alt="' + c.name + `" loading="eager" decoding="async" onload="this.previousElementSibling.style.display='none'" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='` + cfg.src + `?v=66';}else{this.style.display='none';}"></span>`;
 }
 var NPC_HEAD_LINES = { shopItem: "歡迎光臨！藥水與水晶都備齊了，活著回來最重要。", shopEquip: "挑把順手的傢伙吧，裝備可是第二條命。", forge: "爐火正旺！把武器交給我，敲出它的極限。", squad: "攻略者，編隊與情報都在這裡——活著攻下下一層。", argo: "喲，情報可是要收費的喔。", gate: "轉移門運作正常，選擇你要前往的樓層。" };
 function npcHeadHtml(kind) {
@@ -29,7 +103,7 @@ function openSquad() {
   }
   const _bc = S.player.bossCleared || {}, _tf = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((f) => !_bc[f]) || 10;
   const _pc = S.player.partnerId ? CHARACTER_ROSTER[S.player.partnerId] : null;
-  let h = npcHeadHtml("squad") + "<h2>攻略組情報官 — 小隊編制所</h2><p>情報：" + (_bc[10] ? "前十層領主已全破，《前線攻略組英雄》！" : "下一目標第 " + _tf + " 層領主「" + BOSS_CONFIG[_tf].name + "」，血量剩 25% 進入狂暴，注意紅色預警範圍與安全區提示。") + "</p><p>隊長主控、搭檔AI自動戰鬥（普攻40%）。Q 真雙人控制權互換+連攜（冷卻10秒，硬直中不可切換），T奧義。搭檔力竭回城復活，不掉裝不陣亡。</p>";
+  let h = '<div class="squadWrap1014"><div class="squadScroll1014">' + npcHeadHtml("squad") + "<h2>攻略組情報官 — 小隊編制所</h2><p>情報：" + (_bc[10] ? "前十層領主已全破，《前線攻略組英雄》！" : "下一目標第 " + _tf + " 層領主「" + BOSS_CONFIG[_tf].name + "」，血量剩 25% 進入狂暴，注意紅色預警範圍與安全區提示。") + "</p><p>隊長主控、搭檔AI自動戰鬥（普攻40%）。Q 真雙人控制權互換+連攜（冷卻10秒，硬直中不可切換），T奧義。搭檔力竭回城復活，不掉裝不陣亡。</p>";
   const _teamOk = ensureTeamState();
   if (!_teamOk)
     h += "<p>\uD83D\uDD12 " + TEAM_LOCK_TEXT + "</p>";
@@ -39,14 +113,14 @@ function openSquad() {
     const c = CHARACTER_ROSTER[id], dead = (S.player.deadChars || []).includes(id), un = (S.player.unlockedChars || []).includes(id);
     const sel = id === S.player.leaderId ? " selLeader" : id === S.player.partnerId ? " selPartner" : "";
     const badge = id === S.player.leaderId ? '<span class="badge badgeLeader">\uD83D\uDC51 隊長</span>' : id === S.player.partnerId ? '<span class="badge badgePartner">⚔️ 搭檔</span>' : "";
-    h += '<div class="charCard' + sel + '" data-char="' + id + '"' + (dead ? ' style="filter:grayscale(1);opacity:.65"' : "") + ">" + charAvatarHtml(id) + "<b>" + c.name + "</b>" + badge + (c.badge ? '<span class="badge charBadge" data-char-badge="' + id + '">' + c.badge + "</span>" : "") + (c.origin ? '<div class="charOrigin" data-char-origin="' + id + '">' + c.origin + "</div>" : "") + "被動：" + c.passive + "（" + c.passiveDesc + "）<br>擅長" + WEAPON_TYPES[c.preferredWeapon].name + "｜奧義：" + c.ult.name + "（冷卻" + c.ult.cd + "秒）<br>Switch：" + c.switchSkill.name + (dead ? "<br>【已陣亡】" : un ? "" : "<br>【未解鎖：" + c.unlock + "】");
+    h += '<div class="charCard' + sel + '" data-char="' + id + '"' + (dead ? ' style="filter:grayscale(1);opacity:.65"' : "") + ">" + charAvatarHtml(id) + "<b>" + c.name + "</b>" + badge + (c.badge ? '<span class="badge charBadge" data-char-badge="' + id + '">' + c.badge + "</span>" : "") + (c.origin ? '<div class="charOrigin" data-char-origin="' + id + '">' + c.origin + "</div>" : "") + '<span class="charLine1056">被動：' + c.passive + '</span><span class="charLine1056 charSub1056">（' + c.passiveDesc + '）</span><span class="charLine1056">擅長' + WEAPON_TYPES[c.preferredWeapon].name + '｜奧義：' + c.ult.name + '</span><span class="charLine1056 charSub1056">冷卻' + c.ult.cd + '秒｜Switch：' + c.switchSkill.name + '</span>' + (dead ? "<br>【已陣亡】" : un ? "" : "<br>【未解鎖：" + c.unlock + "】");
     if (dead)
       h += '<button data-revive="' + id + '">\uD83D\uDC8E 高級復活水晶復活（持有 x' + (S.player.bag.REVIVE_CRYSTAL_ADVANCED || 0) + "）</button>";
     if (un && !dead)
       h += '<button data-leader="' + id + '">設為隊長</button>' + (_teamOk && (S.player.unlockedChars || []).length > 1 ? '<button data-partner="' + id + '">設為搭檔</button>' : _teamOk ? "" : "<span>\uD83D\uDD12 搭檔鎖定（F3 黑貓團後開放）</span>");
     h += "</div>";
   }
-  h += '</div><button data-partner="">單人出戰</button><button data-close="1">離開</button>';
+  h += '</div></div><div class="squadFoot1014"><button data-partner="">單人出戰</button><button data-close="1">離開</button></div></div>';
   showPanel(h);
   document.querySelectorAll("[data-leader]").forEach((b) => b.onclick = () => {
     if (b.dataset.leader === S.player.partnerId)
@@ -251,7 +325,10 @@ function updatePatch6UI() {
   {
     const _af = document.getElementById("avatarFace"), _acfg = charSpriteConfig(S.player.leaderId);
     if (_af) {
-      if (_acfg) {
+      if (!heroArtEnabled106()) { /* 10-6 HUD 小頭像程式繪製 */
+        const _akey = S.player.leaderId + "|proc106";
+        if (_af.dataset.spriteSrc !== _akey) { _af.dataset.spriteSrc = _akey; _af.innerHTML = heroProcHtml106(S.player.leaderId, "small"); }
+      } else if (_acfg) {
         const _akey = S.player.leaderId + "|" + _acfg.src;
         if (_af.dataset.spriteSrc !== _akey) {
           _af.dataset.spriteSrc = _akey;
@@ -268,6 +345,39 @@ function updatePatch6UI() {
   }
   _setText("hudName", (S.player.title ? "《" + S.player.title + "》" : "") + (S.player.playerName || "無名攻略者") + "・" + leader().name + " Lv" + S.player.level + (S.player.poison > 0 ? "  ☠中毒" : "") + (S.player.slowT > 0 ? "  ❄減速" : "") + (S.godMode ? "  \uD83D\uDEE1️無敵" : ""));
   _setText("hpText", "HP " + Math.ceil(S.player.hp) + " / " + maxHp());
+  { /* 10-5-17：隊長（上方 #hpBarWrap 短條）＋搭檔左側直排短條；無搭檔只顯示隊長 */
+    const _pb1017 = document.getElementById("partnerBar1017");
+    if (_pb1017) {
+      if (S.partner) {
+        _pb1017.hidden = false;
+        const _pmax1017 = partnerMaxHp(), _pp1017 = clamp(S.partner.hp / _pmax1017, 0, 1);
+        const _swOk1017 = (S.player.switchCd || 0) <= 0 && !S.partner.down && S.player.scene !== "TOWN" && !S.player.dead && S.player.stun <= 0 && S.player.state === "idle" && !S.paused && walkable(S.partner.x, S.partner.y) && walkable(S.player.x, S.player.y) && hasLOS(S.player, S.partner);
+        _setText("partnerLabel1017", CHARACTER_ROSTER[S.partner.id].name + " " + Math.ceil(S.partner.hp) + "/" + _pmax1017 + (S.partner.down ? " 力竭" : _swOk1017 ? " · SW READY" : (S.player.switchCd || 0) > 0 ? " · SW " + S.player.switchCd.toFixed(0) + "s" : ""));
+        const _pf1017 = document.getElementById("partnerFill1017");
+        if (_pf1017) { _pf1017.style.width = _pp1017 * 100 + "%"; _pf1017.style.background = S.partner.down ? "#888" : hpColor(_pp1017); }
+      } else _pb1017.hidden = true;
+    }
+    /* 10-5-17：首領房小地圖關閉、王血條右側多段（hpBars 有幾條放幾條，雙子每單位各一組） */
+    document.body.classList.toggle("bossRoom1017", S.player.scene === "BOSS");
+    const _bb1017 = document.getElementById("bossBars1017");
+    if (_bb1017) {
+      const _bosses1017 = S.player.scene === "BOSS" ? S.monsters.filter((m) => m.isBoss && m.hp > 0).slice(0, 2) : [];
+      const _sig1017 = _bosses1017.map((b) => b.cfg.name + ":" + Math.ceil(b.hp) + "/" + b.cfg.stats.maxHp + ":" + (b.cfg.hpBars || 3) + ":" + (b._twinReviveT > 0 ? b._twinReviveT.toFixed(1) : "")).join("|");
+      if (_uiCache.bossBars1017 !== _sig1017) {
+        _uiCache.bossBars1017 = _sig1017;
+        _bb1017.hidden = !_bosses1017.length;
+        _bb1017.innerHTML = _bosses1017.map((b) => {
+          const _n1017 = b.cfg.hpBars || 3, _rem1017 = clamp(b.hp / b.cfg.stats.maxHp, 0, 1) * _n1017;
+          let _segs1017 = "";
+          for (let _i1017 = 0; _i1017 < _n1017; _i1017++) { /* 上段先耗：段 i 填充 = clamp(rem-(n-1-i),0,1) */
+            const _f1017 = clamp(_rem1017 - (_n1017 - 1 - _i1017), 0, 1);
+            _segs1017 += '<div class="bossSeg1017"><div class="bossSegFill1017" style="width:' + (_f1017 * 100) + '%"></div></div>';
+          }
+          return '<div class="bossUnit1017" data-boss="' + b.cfg.name + '" data-bars="' + _n1017 + '"><div class="bossName1017">' + b.cfg.name + " x" + Math.ceil(_rem1017) + "條 " + Math.ceil(b.hp) + "/" + b.cfg.stats.maxHp + (b._twinReviveT > 0 ? " ⚠雙子復活 " + b._twinReviveT.toFixed(1) + "s" : "") + "</div>" + _segs1017 + "</div>";
+        }).join("");
+      }
+    }
+  }
   _setText("hudSub", "第 " + S.player.floor + " 層・" + { TOWN: "城鎮", FIELD: "野外", LABYRINTH: "迷宮", BOSS: "領主房" }[S.player.scene] + "・Col " + S.player.col + "・EXP " + S.player.exp + "/" + 500 * S.player.level);
   const dot = document.getElementById("freeDot");
   if (dot) {
@@ -298,19 +408,21 @@ function updatePatch6UI() {
   const ib = document.querySelector("#combat button[data-act=interact]");
   if (ib)
     ib.classList.toggle("ready", nearInteractable());
+  document.body.classList.toggle("inCombat109", S.player.scene !== "TOWN" && !S.player.dead); /* 10-5-9 戰鬥場景底部系統鈕低干擾 */
+  document.body.classList.toggle("inTown1010", S.player.scene === "TOWN"); /* 10-5-10 城鎮防疊情境標記 */
   {
     const _wt = weaponType(), _sig = S.player.leaderId + "|" + _wt.name + "|" + leader().ult.name;
     if (_uiCache.skillSig !== _sig) {
       _uiCache.skillSig = _sig;
-      const setBtn = (act, txt) => {
+      const setBtn = (act, top, name) => { /* 10-5-9 菱形內部回正層，手機隱藏快捷鍵字樣 */
         document.querySelectorAll("button[data-act=" + act + "]").forEach((b) => {
-          b.innerHTML = txt;
-          b.title = txt.replace(/<[^>]*>/g, " ");
+          b.innerHTML = '<span class="diaInner109"><span class="diaTop109">' + top + '</span><span class="diaName109">' + name + "</span></span>";
+          b.title = top + " " + name;
         });
       };
-      setBtn("sonic", "Y " + _wt.skill1.name);
-      setBtn("skill2", "R " + _wt.skill2.name);
-      setBtn("ult", "T " + leader().ult.name);
+      setBtn("sonic", "技能1", _wt.skill1.name);
+      setBtn("skill2", "技能2", _wt.skill2.name);
+      setBtn("ult", "奧義", leader().ult.name);
     }
   }
   if (S.banner && S.bannerT > 0 && S.banner !== S._lastBannerLogged) {
@@ -323,10 +435,10 @@ function updatePatch6UI() {
     npcLines[_n.kind] = _n.name + "：" + _n.greeting;
   npcLines.storyRapier = "受困的閃光細劍使：救命……先清光周圍的怪物！";
   npcLines.questSilica = "馴獸使少女：小龍受傷了，幫幫我……";
-  npcLines.storyAxe = "孤軍奮戰的巨斧戰士：暗影刺客太快了，幫我一把！";
-  npcLines.storyElf = "黑精靈騎士：水都的運河由我守護，攻略者。";
+  npcLines.storyAxe = "莉茲貝特：暗影刺客太快了，幫我一把！";
+  npcLines.storyElf = "幸：水都的運河很安靜，我們一起走吧。";
   npcLines.questBlack = "黑衣劍士：跟緊我的劍。";
-  npcLines.questElf9 = "黑精靈騎士：精靈戰爭的終點就在前方。";
+  npcLines.questElf9 = "幸：前面的路，我們一起走。";
   for (const pr of S.map.props) {
     if (npcLines[pr.kind] && dist(S.player, pr) < 2.4 && hasLOS(S.player, pr)) {
       const now = Date.now();
@@ -795,26 +907,33 @@ function applyEquipSwap(slot) {
   save(true);
   return true;
 }
+function equipBustHtml1018(who) {
+  const cid = equipCharId(who);
+  const label = who === "leader" ? "\uD83D\uDC51 隊長" : "⚔️ 搭檔";
+  if (!cid)
+    return '<aside class="equipBust1018 equipBustEmptyWrap1018" data-equip-bust="' + who + '" data-char=""><div class="equipBustLabel1018">' + label + '</div><div class="equipBustFrame1018 equipBustEmpty1018">（無搭檔）<small>單人出戰</small></div><div class="equipBustName1018">（無搭檔）</div><p class="equipHint">回城至小隊編制（P）編入搭檔。</p></aside>';
+  const name = CHARACTER_ROSTER[cid].name;
+  const portrait = charPortrait105(cid, name);
+  const src = portrait.bust || portrait.src;
+  const bustKey = { YUI: "yui", SACHI: "sachi", LISBETH: "lisbeth" }[cid] || "";
+  const frameInner = heroArtEnabled106()
+    ? '<img class="equipBustImg1018" src="' + src + '" data-fallback-src="' + portrait.src + '" alt="' + name + '半身圖" loading="eager" decoding="async" onerror="if(this.dataset.fallbackSrc&&!this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.fallbackSrc}else{this.style.display=\'none\'}">'
+    : heroProcHtml106(cid, "bust"); /* 10-6 關閉態程式繪製半身 */
+  return '<aside class="equipBust1018" data-equip-bust="' + who + '" data-char="' + cid + '"><div class="equipBustLabel1018">' + label + '</div><div class="equipBustFrame1018" data-hero-slot106="' + cid + '" data-hero-kind106="bust" data-hero-imgclass106="equipBustImg1018"' + (bustKey ? ' data-bust1015="' + bustKey + '"' : "") + '>' + frameInner + '</div><div class="equipBustName1018">' + name + "</div></aside>";
+}
 function openEquip(sel) {
   ensureCharStates();
   syncCharState();
-  let h = "<h2>⚔️ 雙人裝備</h2><p>共用背包；點裝備格列出可替換該部位的背包裝備，點選即換裝（舊裝備回背包）。</p>";
+  let h = '<div class="equipWrap1018"><div class="equipScroll1018"><h2>⚔️ 雙人裝備</h2><p class="equipIntro1018">左邊隊長半身圖・中間裝備 2×6（左欄隊長／右欄搭檔）・右邊搭檔半身圖；點裝備格列出可替換該部位的背包裝備，點選即換裝（舊裝備回背包）。飾品為第 7 槽，列於 2×6 下方。</p>';
   const sigs = activeSignatures();
   if (sigs.length)
     h += sigs.map((x) => '<p><span class="sigBadge">✨專屬技能已啟動【' + x.name + "】</span> " + x.charName + "：" + x.desc + "</p>").join("");
-  h += '<div class="equipCols">';
-  for (const who of ["leader", "partner"]) {
-    const cid = equipCharId(who);
-    h += '<div class="equipCol' + (cid ? "" : " equipNoPartner") + '"><h3>' + (who === "leader" ? "\uD83D\uDC51 隊長" : "⚔️ 搭檔") + "</h3>";
-    if (cid)
-      h += '<div class="equipWho">' + charAvatarHtml(cid) + "<b>" + CHARACTER_ROSTER[cid].name + "</b></div>";
-    else
-      h += '<p class="equipHint">尚未編入搭檔：回城至小隊編制（P）編入後即可替搭檔換裝。</p>';
-    for (const slot of EQUIP_SLOTS2)
-      h += equipSlotHtml(who, slot, sel);
-    h += "</div>";
+  h += '<div class="equip3col1018">' + equipBustHtml1018("leader") + '<div class="equipMid1018"><div class="equipGridHead1018"><span>\uD83D\uDC51 隊長裝備</span><span>⚔️ 搭檔裝備</span></div><div class="equipGrid2x6_1018">';
+  for (const slot of EQUIP_SLOTS) {
+    h += equipSlotHtml("leader", slot, sel);
+    h += equipSlotHtml("partner", slot, sel);
   }
-  h += "</div>";
+  h += '</div><div class="equipAccLabel1018">飾品（第 7 槽）</div><div class="equipAccRow1018">' + equipSlotHtml("leader", "ACCESSORY", sel) + equipSlotHtml("partner", "ACCESSORY", sel) + "</div></div>" + equipBustHtml1018("partner") + "</div>";
   if (sel && equipCharId(sel.who)) {
     const cid = equipCharId(sel.who), cur = equipOfChar(cid)[sel.slot];
     h += "<h3>" + (sel.who === "leader" ? "隊長" : "搭檔") + "・" + EQUIP_SLOT_NAME[sel.slot] + "可替換裝備</h3>";
@@ -839,7 +958,7 @@ function openEquip(sel) {
     if (cur)
       h += '<button data-equip-unequip="1">卸下' + ITEM_CONFIG[cur].name + "（回背包）</button>";
   }
-  h += '<button data-open-bag="1">\uD83C\uDF92 道具背包（B）</button><button data-close="1">關閉</button>';
+  h += '</div><div class="equipFoot1018"><button data-open-bag="1">\uD83C\uDF92 道具背包（B）</button><button data-close="1">關閉</button></div></div>';
   showPanel(h);
   document.querySelectorAll("[data-equip-slot]").forEach((b) => b.onclick = () => {
     const [who, slot] = b.dataset.equipSlot.split(":");
@@ -1023,52 +1142,70 @@ function updateTouchCd() { /* 10-4：技能可用亮黃高亮、冷卻中灰色�
 }
 var joy = document.getElementById("joy");
 var joyKnob = document.getElementById("joyKnob");
-function joyUpdate(e) {
-  const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), l = Math.hypot(dx, dy) || 1, c = Math.min(l, 29);
-  joyVec.x = dx / l * (c / 29);
-  joyVec.y = dy / l * (c / 29);
-  if (c / 29 > 0.25 && S.autoPath)
-    cancelAutoPath("manual");
-  joyKnob.style.left = 29 + dx / l * c + "px";
-  joyKnob.style.top = 29 + dy / l * c + "px";
+/* 10-5-12 搖桿修復：knob 置中依實際尺寸動態計算（舊寫死29px＋margin-12px
+   使蘑菇頭偏離中心）；pointer＋touch 雙通道、window 層追蹤 move/up，
+   不依賴 setPointerCapture 成功（真機 Safari/iframe 捕捉失敗或手勢接管
+   pointercancel 時 touch 通道仍可拖動），放開/取消/失焦一律回中停止。 */
+function joyKnobCenter() {
+  const r = joy.getBoundingClientRect(), k = joyKnob.getBoundingClientRect();
+  return { left: (r.width - k.width) / 2, top: (r.height - k.height) / 2, travel: Math.max(12, r.width / 2 - k.width / 2 - 1) };
 }
-var joyEnd = (e) => {
-  if (e.pointerId !== S.joyId)
-    return;
-  e.stopPropagation();
+function joyReset() {
   S.joyId = null;
+  S._joyTouchId = null;
   joyVec.x = 0;
   joyVec.y = 0;
-  joyKnob.style.left = "29px";
-  joyKnob.style.top = "29px";
+  const c = joyKnobCenter();
+  joyKnob.style.left = c.left + "px";
+  joyKnob.style.top = c.top + "px";
+}
+function joyUpdate(e) {
+  const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), l = Math.hypot(dx, dy);
+  const c = joyKnobCenter();
+  if (l < 4) { joyVec.x = 0; joyVec.y = 0; joyKnob.style.left = c.left + "px"; joyKnob.style.top = c.top + "px"; return; }
+  const mag = Math.min(l, 29) / 29, off = Math.min(l, c.travel);
+  joyVec.x = dx / l * mag;
+  joyVec.y = dy / l * mag;
+  if (mag > 0.25 && S.autoPath)
+    cancelAutoPath("manual");
+  joyKnob.style.left = c.left + dx / l * off + "px";
+  joyKnob.style.top = c.top + dy / l * off + "px";
+}
+var joyEnd = (e) => {
+  if (e && e.pointerId !== undefined && S.joyId !== null && e.pointerId !== S.joyId)
+    return;
+  if (e && e.stopPropagation)
+    e.stopPropagation();
+  joyReset();
 };
 function syncJoyKnob() {
-  if (S.joyId !== null)
+  if (S.joyId !== null || S._joyTouchId != null)
     return;
   const dx = (keys["d"] || keys["arrowright"] ? 1 : 0) - (keys["a"] || keys["arrowleft"] ? 1 : 0), dy = (keys["s"] || keys["arrowdown"] ? 1 : 0) - (keys["w"] || keys["arrowup"] ? 1 : 0), l = Math.hypot(dx, dy) || 1;
-  joyKnob.style.left = 29 + dx / l * (dx || dy ? 20 : 0) + "px";
-  joyKnob.style.top = 29 + dy / l * (dx || dy ? 20 : 0) + "px";
+  const c = joyKnobCenter(), off = dx || dy ? Math.min(20, c.travel) : 0;
+  joyKnob.style.left = c.left + dx / l * off + "px";
+  joyKnob.style.top = c.top + dy / l * off + "px";
 }
-function ensureSprintButton() {
-  const c = document.getElementById("combat");
+function ensureSprintButton() { /* 10-5-10：疾跑移出菱形群，歸左下搖桿旁 #joySide1010 緊湊圓鈕 */
+  const c = document.getElementById("joySide1010");
   if (!c)
     return null;
   let b = c.querySelector("button[data-act=sprint]");
   if (!b) {
     b = document.createElement("button");
     b.dataset.act = "sprint";
-    b.innerHTML = "疾跑<br><small>Shift</small>";
+    b.innerHTML = '疾跑<small>Shift</small>';
     c.prepend(b);
   }
   b.style.display = "block";
   b.style.visibility = "visible";
   b.style.opacity = "1";
-  b.style.right = "222px";
-  b.style.bottom = "22px";
+  b.style.right = "auto"; /* 10-5-10：清舊菱形群 inline 座標，位置全由 #joySide1010 容器決定 */
+  b.style.bottom = "auto";
   b.style.left = "auto";
   b.style.top = "auto";
-  b.style.width = "48px";
-  b.style.height = "48px";
+  b.style.width = "";
+  b.style.height = "";
   if (!b.dataset.bound) {
     b.dataset.bound = "1";
     b.addEventListener("pointerdown", (e) => {
@@ -1286,6 +1423,7 @@ function toggleSaoMenu(force) {
     syncMenuDot();
     syncSaoMenuLocks();
     syncSoundMenuItem();
+    syncHeroArtMenu106(); /* 10-6 */
   }
   return S.saoMenuOpen;
 }
@@ -1849,6 +1987,7 @@ function syncSaoMenuLocks() {
   return locked;
 }
 function drawMiniMap(force) {
+  if (S.player && S.player.scene === "BOSS") return; /* 10-5-17：近首領房小地圖關閉（CSS 同步隱藏，離開恢復） */
   const cv = document.getElementById("miniMap");
   if (!cv || !cv.getContext)
     return;
@@ -1993,6 +2132,7 @@ function drawMiniMap(force) {
   g.fillText("第" + S.player.floor + "層 " + { TOWN: "城鎮", FIELD: "野外", LABYRINTH: "迷宮", BOSS: "領主房" }[S.player.scene], 8, 20);
 }
 function initUi() {
+  syncHeroArtMenu106(); /* 10-6 依偏好同步系統開關文案/body class */
   initBsSplash();
   {
     const _qp = document.getElementById("questPanel");
@@ -2135,8 +2275,7 @@ function initUi() {
   addEventListener("blur", () => {
     for (const k in keys)
       keys[k] = false;
-    joyVec.x = 0;
-    joyVec.y = 0;
+    joyReset();
   });
   canvas.addEventListener("mousemove", (e) => {
     mouse.x = e.clientX;
@@ -2151,25 +2290,57 @@ function initUi() {
     if (e.button === 2)
       trySonic();
   });
-  document.querySelectorAll("#touch button,#combat button").forEach((b) => touchCdBtns[b.dataset.act] = b);
+  document.querySelectorAll("#touch button,#combat button,#joySide1010 button").forEach((b) => touchCdBtns[b.dataset.act] = b); /* 10-5-10：疾跑/閃避冷卻鈕改登記搖桿旁容器（最後登記覆蓋#touch隱藏複本） */
   document.getElementById("stun").oninput = (e) => document.getElementById("stunVal").textContent = e.target.value;
+  /* 10-5-12：pointer 主通道＋touch 備援通道，move/up 綁 window 追蹤 */
   joy.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
     e.preventDefault();
     S.joyId = e.pointerId;
-    try {
-      joy.setPointerCapture(e.pointerId);
-    } catch (_) {}
+    try { joy.setPointerCapture(e.pointerId); } catch (_) {}
     joyUpdate(e);
   });
-  joy.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== S.joyId)
+  addEventListener("pointermove", (e) => {
+    if (S.joyId === null || e.pointerId !== S.joyId)
       return;
-    e.stopPropagation();
     joyUpdate(e);
-  });
-  joy.addEventListener("pointerup", joyEnd);
-  joy.addEventListener("pointercancel", joyEnd);
+  }, { passive: false });
+  addEventListener("pointerup", joyEnd);
+  addEventListener("pointercancel", joyEnd);
+  joy.addEventListener("lostpointercapture", () => { if (S._joyTouchId == null) joyReset(); });
+  const _joyTouch = (e) => {
+    for (const tc of e.changedTouches || [])
+      if (S._joyTouchId == null || tc.identifier === S._joyTouchId)
+        return tc;
+    return null;
+  };
+  joy.addEventListener("touchstart", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const tc = _joyTouch(e);
+    if (!tc)
+      return;
+    S._joyTouchId = tc.identifier;
+    joyUpdate(tc);
+  }, { passive: false });
+  addEventListener("touchmove", (e) => {
+    if (S._joyTouchId == null)
+      return;
+    const tc = _joyTouch(e);
+    if (!tc)
+      return;
+    e.preventDefault();
+    joyUpdate(tc);
+  }, { passive: false });
+  const _joyTouchEnd = (e) => {
+    if (S._joyTouchId == null)
+      return;
+    for (const tc of e.changedTouches || [])
+      if (tc.identifier === S._joyTouchId) { joyReset(); return; }
+  };
+  addEventListener("touchend", _joyTouchEnd, { passive: false });
+  addEventListener("touchcancel", _joyTouchEnd, { passive: false });
+  joyReset();
   document.querySelectorAll("#touch button").forEach((b) => b.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
     e.preventDefault();
@@ -2357,7 +2528,7 @@ function initUi() {
       enterScene("TOWN");
     }
   });
-  document.querySelectorAll("#combat button").forEach((b) => {
+  document.querySelectorAll("#combat button,#joySide1010 button").forEach((b) => { /* 10-5-10：菱形群＋搖桿旁副鍵同一套 pointerdown 綁定 */
     b.dataset.bound = "1";
     b.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
@@ -2495,6 +2666,11 @@ function initUi() {
       syncSoundMenuItem();
       if (on)
         SoundSynth.playUiClick();
+      return;
+    }
+    if (a === "heroArt106") { /* 10-6 系統開關：即時切換不關選單，讓董事長看狀態 */
+      toggleHeroArt106();
+      SoundSynth.playUiClick();
       return;
     }
     if (a === "touchUi") { /* 10-4-5：改由左下鍵盤鈕切換（選單開關已移除，此為相容路徑） */
@@ -2762,7 +2938,12 @@ function dialoguePortraitHtml(speaker, title, bodyHtml) {
   if (!p)
     return "";
   const dlgSrc = p.bust || p.src; /* 10-5 半身優先，失敗退小圖→隱藏（禁破圖） */
-  return '<div class="dlgPortraitWrap' + (p.warn ? " warn" : "") + '"><img class="dlgPortrait" src="' + dlgSrc + '" data-bust-src="' + dlgSrc + '" data-fallback-src="' + p.src + '" alt=""' + (p.filter ? ' style="--charTint:' + p.filter + '" data-tint="1"' : "") + ` onerror="return window.__vnImgFallback105&&window.__vnImgFallback105(this)"><div class="dlgNameBadge">` + p.name + "</div></div>"; /* 10-5-4 分段重試同 A/B 槽 */
+  const bust1015 = String(dlgSrc).includes("bust_yui") ? "yui" : String(dlgSrc).includes("bust_sachi") ? "sachi" : String(dlgSrc).includes("bust_lisbeth") ? "lisbeth" : ""; /* 10-5-15 */
+  const hero106 = isHeroArtId106(p.key);
+  const inner106 = hero106 && !heroArtEnabled106()
+    ? heroProcHtml106(p.key, "bust") /* 10-6 主角對話半身程式繪製，NPC 不變 */
+    : '<img class="dlgPortrait" src="' + dlgSrc + '" data-bust-src="' + dlgSrc + '" data-fallback-src="' + p.src + '" alt=""' + (p.filter ? ' style="--charTint:' + p.filter + '" data-tint="1"' : "") + ' onerror="return window.__vnImgFallback105&&window.__vnImgFallback105(this)">';
+  return '<div class="dlgPortraitWrap' + (p.warn ? " warn" : "") + '"' + (bust1015 ? ' data-bust1015="' + bust1015 + '"' : "") + (hero106 ? ' data-hero-slot106="' + p.key + '" data-hero-kind106="bust" data-hero-imgclass106="dlgPortrait"' : "") + '>' + inner106 + '<div class="dlgNameBadge">' + p.name + "</div></div>"; /* 10-5-4 分段重試同 A/B 槽 */
 }
 function setGuidePortrait(speaker) {
   const box = document.getElementById("guideBox");
@@ -2832,7 +3013,7 @@ function vnSpeaker105(line) {
 }
 function vnBustRetryUrl1054(src, stage) {
   /* 10-5-4 cache-bust 重試 URL：繞過 GitHub Pages/瀏覽器快取的舊 404 與混版快取 */
-  return String(src || "").split("?")[0] + "?v=10-5-4&r=" + stage;
+  return String(src || "").split("?")[0] + "?v=10-6-1&r=" + stage;
 }
 function vnImgFallback105(img) {
   /* 10-5-4 GitHub Pages bust 空白根治。舊版 bust 失敗時 inline onerror 與
@@ -2929,13 +3110,17 @@ function vnFigureHtml105(p, active, role) {
   if (!p)
     return "";
   const bustKey = p.key === "shopItem" || p.bust && String(p.bust).includes("bust_sylvi") ? "sylvi" : "";
+  const bust1015 = p.bust && String(p.bust).includes("bust_yui") ? "yui" : p.bust && String(p.bust).includes("bust_sachi") ? "sachi" : p.bust && String(p.bust).includes("bust_lisbeth") ? "lisbeth" : ""; /* 10-5-15 留白補償標記 */
   let img = "";
-  if (p.bust)
+  const hero106 = isHeroArtId106(p.key) || role === "leader" || role === "partner";
+  if (hero106 && !heroArtEnabled106())
+    img = heroProcHtml106(p.key, "bust"); /* 10-6 A/B 槽主角半身程式繪製，NPC A 槽不變 */
+  else if (p.bust)
     img = '<img class="vnBustImg105" alt="" data-bust-src="' + p.bust + '"' + (bustKey ? ' data-bust-key="' + bustKey + '"' : "") + (p.src ? ' data-fallback-src="' + p.src + '"' : "") + (p.filter ? ' style="--charTint:' + p.filter + '" data-tint="1"' : "") + ' onload="this.classList.add(\'vnImgOk105\')" onerror="return window.__vnImgFallback105&&window.__vnImgFallback105(this)" src="' + p.bust + '">';
   else if (p.src)
     img = '<img class="vnSmallImg105" alt="" data-bust-src="' + p.src + '" data-fallback-src="' + p.src + '"' + (p.filter ? ' style="--charTint:' + p.filter + '" data-tint="1"' : "") + ' onload="this.classList.add(\'vnImgOk105\')" onerror="return window.__vnImgFallback105&&window.__vnImgFallback105(this)" src="' + p.src + '">';
   /* 10-5-2 框內零疊字：立繪框只放純立繪，名稱僅框外下方膠囊 */
-  return '<figure class="vnFigure105 ' + (active ? "vnActive" : "vnDim") + '" data-role="' + role + '"><div class="vnBustBox105">' + img + '</div><figcaption class="dlgNameBadge vnNameCapsule105">' + p.name + "</figcaption></figure>";
+  return '<figure class="vnFigure105 ' + (active ? "vnActive" : "vnDim") + '" data-role="' + role + '"' + (bust1015 ? ' data-bust1015="' + bust1015 + '"' : "") + '><div class="vnBustBox105"' + (hero106 ? ' data-hero-slot106="' + p.key + '" data-hero-kind106="bust" data-hero-imgclass106="vnBustImg105"' : "") + '>' + img + '</div><figcaption class="dlgNameBadge vnNameCapsule105">' + p.name + "</figcaption></figure>";
 }
 function _vnRightHtml105(who) {
   const hero = heroPortrait(), partner = partnerPortrait105();
@@ -3236,4 +3421,4 @@ function openStoryLog(floor, tab) {
   return true;
 }
 
-export { charAvatarHtml, NPC_HEAD_LINES, npcHeadHtml, openSquad, rarityOf, rarityTierOf, RARITY_TIER_NAME, itemIconKind, _SVG_PATHS, itemIconHtml, _logSeen, chatFilter, chatRows, questExpanded, hudCollapsed, logMsg, questText, nearInteractable, npcLines, _uiCache, _setText, updatePatch6UI, shopWindowEl105, isShopHtml105, shopWindowOpen105, openShopWindow105, closeShopWindow105, sylviWink105, showPanel, closePanel, _shopSel, shopDetailHtml, shopStockHtml, bindShopButtons, openItemShop, openEquipShop, openShop, openGate, requestFloor, confirmMeat, EQUIP_SLOTS2, EQUIP_SLOT_NAME, equipCharId, equipCompareText, bagDetailHtml, openBag, equipSlotHtml, applyEquipChange, applyEquipUnequip, applyEquipSwap, openEquip, openStats, upgradeTier, openForge, touchCdBtns, updateTouchCd, joy, joyKnob, joyUpdate, joyEnd, syncJoyKnob, ensureSprintButton, syncSwitchBox, applyChatExpanded, setChatExpanded, setQuestExpanded, toggleQuestExpanded, touchVisible1045, syncDlgTouch1051, syncKbdFab1045, applyTouchUi1045, toggleTouchUi1045, initKbdFab1045, setHudCollapsed, toggleHudCollapsed, setChatRows, syncChatDock, setChatDocked, toggleChatDock, _swBind, syncMenuDot, toggleSaoMenuGroup, syncSoundMenuItem, toggleSaoMenu, closeSaoMenu, openRename, returnToLinkStart, openVersion, obEl, bsSplashDismissed, dismissBsSplash, initBsSplash, showLinkStart, showOnboardBranch, showCreatePanel, finishOnboarding, revealHud1044, createCharacter, continueGame, clearSaveToLinkStart, showIntroWarning, startKayabaGuide, applyOpeningStep, applyGuideStep, nextGuideStep, skipGuide, finishOpeningToTutorial, finishGuide, openChatInput, closeChatInput, activateGM, sendChatMessage, dismissIntroWarning, syncSaoMenuLocks, drawMiniMap, initUi, LOCATION_NAMES, _locTimer, locationLabel, showLocationWatermark, resolveDialoguePortrait, dialoguePortraitHtml, setGuidePortrait, VN_STATE, CHAR_BUST_105, CHAR_SPEAKER_NAMES_105, charPortrait105, heroPortrait, partnerPortrait105, vnSpeaker105, vnImgFallback105, vnImgSweep1051, vnFigureHtml105, _vnRightHtml105, _vnSideHtml, vnLineSpeaker, _vnRender, openNpcHub, openStoryModal, storyChapterStatus, openStoryLog, chatDocked, _chatDockSig };
+export { heroProcHtml106, syncHeroArtMenu106, refreshHeroArtDom106, toggleHeroArt106, charAvatarHtml, NPC_HEAD_LINES, npcHeadHtml, openSquad, rarityOf, rarityTierOf, RARITY_TIER_NAME, itemIconKind, _SVG_PATHS, itemIconHtml, _logSeen, chatFilter, chatRows, questExpanded, hudCollapsed, logMsg, questText, nearInteractable, npcLines, _uiCache, _setText, updatePatch6UI, shopWindowEl105, isShopHtml105, shopWindowOpen105, openShopWindow105, closeShopWindow105, sylviWink105, showPanel, closePanel, _shopSel, shopDetailHtml, shopStockHtml, bindShopButtons, openItemShop, openEquipShop, openShop, openGate, requestFloor, confirmMeat, EQUIP_SLOTS2, EQUIP_SLOT_NAME, equipCharId, equipCompareText, bagDetailHtml, openBag, equipSlotHtml, equipBustHtml1018, applyEquipChange, applyEquipUnequip, applyEquipSwap, openEquip, openStats, upgradeTier, openForge, touchCdBtns, updateTouchCd, joy, joyKnob, joyUpdate, joyEnd, syncJoyKnob, ensureSprintButton, syncSwitchBox, applyChatExpanded, setChatExpanded, setQuestExpanded, toggleQuestExpanded, touchVisible1045, syncDlgTouch1051, syncKbdFab1045, applyTouchUi1045, toggleTouchUi1045, initKbdFab1045, setHudCollapsed, toggleHudCollapsed, setChatRows, syncChatDock, setChatDocked, toggleChatDock, _swBind, syncMenuDot, toggleSaoMenuGroup, syncSoundMenuItem, toggleSaoMenu, closeSaoMenu, openRename, returnToLinkStart, openVersion, obEl, bsSplashDismissed, dismissBsSplash, initBsSplash, showLinkStart, showOnboardBranch, showCreatePanel, finishOnboarding, revealHud1044, createCharacter, continueGame, clearSaveToLinkStart, showIntroWarning, startKayabaGuide, applyOpeningStep, applyGuideStep, nextGuideStep, skipGuide, finishOpeningToTutorial, finishGuide, openChatInput, closeChatInput, activateGM, sendChatMessage, dismissIntroWarning, syncSaoMenuLocks, drawMiniMap, initUi, LOCATION_NAMES, _locTimer, locationLabel, showLocationWatermark, resolveDialoguePortrait, dialoguePortraitHtml, setGuidePortrait, VN_STATE, CHAR_BUST_105, CHAR_SPEAKER_NAMES_105, charPortrait105, heroPortrait, partnerPortrait105, vnSpeaker105, vnImgFallback105, vnImgSweep1051, vnFigureHtml105, _vnRightHtml105, _vnSideHtml, vnLineSpeaker, _vnRender, openNpcHub, openStoryModal, storyChapterStatus, openStoryLog, chatDocked, _chatDockSig };

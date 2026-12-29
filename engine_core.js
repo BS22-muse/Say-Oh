@@ -1,9 +1,9 @@
-// 10-5-4（承接 10-5-3R）
+// 10-5-7（承接 10-5-6；原 10-5-4）
 // engine_core.js — 引擎核心（根目錄）：共享狀態 S、等距投影、碰撞、Y-Sorting 渲染、Web Audio、存檔 CRC32（由 10-5-3 託管單檔 bundle engine_core 區段拆出，數值不改）。
 
-import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor } from './data/index.js?v=10-5-4';
-import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-5-4';
-import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-5-4';
+import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor } from './data/index.js?v=10-6-1';
+import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-1';
+import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-1';
 
 var S = { saoMenuOpen: false, onboardingActive: true, introWarnOpen: false, audioCtx: null, vfxFx: [], switchFlashT: 0, groundDrops: [], partner: null, W: 0, H: 0, player: null, monsters: [], floaters: [], banner: "", bannerT: 0, bannerColor: null, shake: 0, paused: false, time: 0, hitstopT: 0, lastSave: 0, _staleTab: false, _tabId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), _knownSaveAt: {}, _conflictNotedAt: 0, _lastBannerLogged: "", _npcLogAt: {}, map: { w: 20, h: 20, walls: null, pillars: [], props: [], decor: [], traps: [], chest: null, bossDoor: null, seed: 0 }, fogSeen: new Set, lastFogCell: "", lastLabEntrance: null, fieldGuideT: 0, cam: { x: 0, y: 0 }, last: performance.now(), fps: 60, sprintTrail: [], joyId: null, isChatExpanded: false, /* 10-3-7 對話窗預設收合為💬鈕 */ _lastMiniDraw: 0, gmUnlocked: false, godMode: false, showSpriteBaseline: false, chatInputOpen: false, guideActive: false, guideStep: 0, guidePhase: "opening", guideTargetKind: null, camFocus: null, sakuraRainT: 0, weatherParticles: [], iceVel: { x: 0, y: 0 } };
 function drawSkillVfx() {
@@ -129,6 +129,83 @@ function walkable(x, y) {
 }
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
+
+/* ===== 10-5-7 draw 分段量測＋效能開關 A/B =====
+   分段：bg=底圖/地標（地磚底圖快取層＋河道/罩色＋地標/props drawable）、
+   decor=裝飾/天氣/陰影（decor/障礙/陷阱/掉落＋霧/照明/天氣/預警/浮字/VFX/橫幅/小地圖）、
+   entities=實體（怪物/搭檔/玩家 drawable）、save=存檔序列化（save() 內 buildSaveData+JSON+CRC+setItem）、
+   draw=draw() 總時。samples 上限 600/段，stats() 給平均/P95。
+   旗標：offscreenBgCache=底圖層（地磚底圖+邊緣填色，不含動畫 detail/河道/地標 Y-sort）離屏快取，
+   相機以 128px 量化＋256px 邊距 blit，移動時不逐幀重建；disableSoftShadowInDraw=shadowBlur 強制 0
+   ＋跳過櫻花雨/天氣粒子/迷宮照明重型疊層（霧效保留）。預設值見 flags，DV 以 setPerfFlag107 切換同口徑 A/B。 */
+/* ===== 10-6 主角團圖開關（董事長指令）／10-6-1 預設改程式繪圖 =====
+   開啟=既有主角團半身圖＋小圖（bust/sprite 圖檔）；關閉（10-6-1 預設）=程式繪製
+   （DOM 程序 SVG／canvas 既有 CHAR_STYLE 幾何 fallback），不顯示主角團圖檔。
+   10-6-1 遷移：偏好改用新 key sao_hero_art_1061（舊 sao_hero_art_106 不讀不刪、
+   回退 10-6 仍保留其偏好）；新 key 未存（新使用者或 10-6 已存開啟者首次進
+   10-6-1）一律預設關閉=先看到程式繪圖，之後使用者切換寫入新 key、重整保留。
+   偏好獨立 localStorage key（同效能設定前例），不動存檔本體/CRC32/數值。
+   範圍：主角團 9 人（NOVICE/BLACK_SWORDSMAN/FLASH_RAPIER/LISBETH/SACHI/
+   AGIL_AXE/KLEIN_KATANA/SILICA_TAMER/YUI，含 RED_SAMURAI/BEAST_TAMER 別名）
+   的對話 VN A/B 槽半身、編隊卡小圖、裝備三欄左右半身、HUD 小頭像、
+   地圖隊長/搭檔 sprite、羈絆 NPC 主角小圖。NPC/怪物/領主/地標/道具圖不變。 */
+var HERO_ART_KEY_106 = "sao_hero_art_1061"; /* 10-6-1 新 key：舊 sao_hero_art_106 不讀不刪（一次性重置為程式繪圖，見上） */
+var HERO_ART_106 = { enabled: false }; /* 10-6-1 預設關閉=程式繪製 */
+try { HERO_ART_106.enabled = localStorage.getItem(HERO_ART_KEY_106) === "1"; } catch (err) {}
+var HERO_ART_IDS_106 = { NOVICE:1, BLACK_SWORDSMAN:1, FLASH_RAPIER:1, LISBETH:1, SACHI:1, AGIL_AXE:1, KLEIN_KATANA:1, SILICA_TAMER:1, YUI:1, RED_SAMURAI:1, BEAST_TAMER:1 };
+var HERO_BUST_KEYS_106 = { kirito:1, asuna:1, novice:1, silica:1, lisbeth:1, yui:1, sachi:1, klein:1 };
+function heroArtEnabled106() { return HERO_ART_106.enabled; }
+function isHeroArtId106(id) { return !!HERO_ART_IDS_106[id]; }
+function setHeroArt106(on) {
+  HERO_ART_106.enabled = !!on;
+  try { localStorage.setItem(HERO_ART_KEY_106, HERO_ART_106.enabled ? "1" : "0"); } catch (err) {}
+  if (typeof document !== "undefined" && document.body)
+    document.body.classList.toggle("heroArtOff106", !HERO_ART_106.enabled);
+  if (HERO_ART_106.enabled && typeof SpriteAssets !== "undefined" && SpriteAssets.loadHeroArt106)
+    SpriteAssets.loadHeroArt106(); /* 關閉態開頁未預載主角圖，切回開啟即補載 canvas sprite */
+  return HERO_ART_106.enabled;
+}
+var PERF107 = {
+  flags: { offscreenBgCache: true, disableSoftShadowInDraw: true, weatherParticles: "LOW", fpsCap: 60 }, /* 10-5-7 A/B 實測全開最佳（見 DV_CHECKLIST_10_5_7），預設全開；setPerfFlag107 可切回 baseline 對照 */
+  measure: true,
+  samples: { bg: [], decor: [], entities: [], save: [], draw: [] },
+  cache: { canvas: null, key: "", hits: 0, misses: 0 },
+  reset() { for (const k in this.samples) this.samples[k] = []; this.cache.hits = 0; this.cache.misses = 0; },
+  push(seg, ms) { if (!this.measure) return; const a = this.samples[seg]; if (!a) return; a.push(ms); if (a.length > 600) a.shift(); },
+  stats() {
+    const out = { flags: { ...this.flags }, cache: { hits: this.cache.hits, misses: this.cache.misses } };
+    for (const k in this.samples) {
+      const a = [...this.samples[k]].sort((x, y) => x - y);
+      out[k] = a.length ? { n: a.length, avg: +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(3),
+        p95: +a[Math.min(a.length - 1, Math.floor(a.length * 0.95))].toFixed(3),
+        max: +a[a.length - 1].toFixed(3) } : { n: 0, avg: 0, p95: 0, max: 0 };
+    }
+    return out;
+  }
+};
+function setPerfFlag107(name, val) {
+  if (!(name in PERF107.flags)) return false;
+  if (name === "weatherParticles") { if (!["OFF","LOW","HIGH"].includes(val)) return false; PERF107.flags[name] = val; }
+  else if (name === "fpsCap") { if (![30,60].includes(+val)) return false; PERF107.flags[name] = +val; }
+  else PERF107.flags[name] = !!val;
+  PERF107.cache.key = ""; /* 切換旗標即失效快取，避免舊層殘留 */
+  return true;
+}
+var _shadowBlurDesc107 = null;
+function installShadowGuard107(c) {
+  try {
+    if (!_shadowBlurDesc107) _shadowBlurDesc107 = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "shadowBlur");
+    if (!_shadowBlurDesc107 || c._shadowGuard107) return;
+    let v = 0;
+    Object.defineProperty(c, "shadowBlur", {
+      configurable: true,
+      get() { return v; },
+      set(nv) { v = nv; _shadowBlurDesc107.set.call(c, PERF107.flags.disableSoftShadowInDraw ? 0 : nv); }
+    });
+    c._shadowGuard107 = true;
+  } catch (e) { /* 不支援時旗標僅跳過重型疊層，量測照常 */ }
+}
+installShadowGuard107(ctx);
 function resize() {
   const w = Math.max(320, Math.round(innerWidth)), h = Math.max(320, Math.round(innerHeight));
   if (canvas.width !== w || canvas.height !== h) {
@@ -487,6 +564,7 @@ function save(force, manual) {
   if (!force && now - S.lastSave < 1000)
     return false;
   S.lastSave = now;
+  const _saveT0_107 = performance.now(); /* 10-5-7：存檔序列化分段計時（格式/CRC32 不改） */
   try {
     const data = buildSaveData();
     const body = JSON.stringify(data);
@@ -495,8 +573,10 @@ function save(force, manual) {
     localStorage.setItem(key, JSON.stringify({ v: 2, player: data, ck: checksum(body), crc: saveCrc32(data), savedAt: savedAt, tabId: S._tabId }));
     S._knownSaveAt = S._knownSaveAt || {};
     S._knownSaveAt[key] = savedAt;
+    PERF107.push("save", performance.now() - _saveT0_107);
     return true;
   } catch (e) {
+    PERF107.push("save", performance.now() - _saveT0_107);
     return false;
   }
 }
@@ -609,6 +689,7 @@ function load(manual) {
     const _hadAch103 = !!(s.player && s.player.achievements);
     const _snap = JSON.stringify(S.player);
     try {
+      migratePartnerIds1055(s.player); /* 10-5-5：CRC32 已先驗原檔，再遷移舊搭檔 ID */
       const _known = new Set(Object.keys(newPlayer()));
       Object.assign(S.player, s.player);
       for (const k in S.player)
@@ -960,14 +1041,18 @@ var SpriteAssets = {
   started: false,
   entries() {
     const out = [];
-    for (const k of Object.keys(ASSET_CONFIG.CHARS))
+    for (const k of Object.keys(ASSET_CONFIG.CHARS)) {
+      if (!heroArtEnabled106()) continue; /* 10-6 關閉態開頁不載入主角團小圖 */
       out.push(["char:" + k, ASSET_CONFIG.CHARS[k]]);
+    }
     for (const k of Object.keys(ASSET_CONFIG.BOSSES))
       out.push(["boss:" + k, ASSET_CONFIG.BOSSES[k]]);
     for (const k of Object.keys(ASSET_CONFIG.NPCS || {}))
       out.push(["npc:" + k, ASSET_CONFIG.NPCS[k]]);
-    for (const k of Object.keys(ASSET_CONFIG.BUSTS || {}))
+    for (const k of Object.keys(ASSET_CONFIG.BUSTS || {})) {
+      if (!heroArtEnabled106() && HERO_BUST_KEYS_106[k]) continue; /* 10-6 關閉態不預載主角半身，NPC 半身照常 */
       out.push(["bust:" + k, ASSET_CONFIG.BUSTS[k]]); /* 10-5 半身預載（對話A/B槽即開即顯，失敗走fallback鏈） */
+    }
     for (const k of Object.keys(ASSET_CONFIG.MOBS || {}))
       out.push(["mob:" + k, { src: "./assets/mobs/" + ASSET_CONFIG.MOBS[k] + ".webp", scale: 1, offsetY: 0, flipDefault: false }]);
     for (const k of Object.keys(ASSET_CONFIG.PROPS || {}))
@@ -980,6 +1065,12 @@ var SpriteAssets = {
     this.started = true;
     for (const [k, cfg] of this.entries())
       this.loadOne(k, cfg);
+    return true;
+  },
+  loadHeroArt106() { /* 10-6 切回開啟：補載主角 char/bust（已 ready/loading 者 loadOne 自行跳過） */
+    for (const k of Object.keys(ASSET_CONFIG.CHARS)) this.loadOne("char:" + k, ASSET_CONFIG.CHARS[k]);
+    for (const k of Object.keys(ASSET_CONFIG.BUSTS || {}))
+      if (HERO_BUST_KEYS_106[k]) this.loadOne("bust:" + k, ASSET_CONFIG.BUSTS[k]);
     return true;
   },
   loadOne(key, cfg) {
@@ -1003,7 +1094,7 @@ var SpriteAssets = {
         /* 10-5-4 預載失敗 cache-bust 重試一次（Pages 快取舊 404/混版），再失敗才標 error */
         if (!img.getAttribute("data-retry1054")) {
           img.setAttribute("data-retry1054", "1");
-          img.src = String(cfg.src).split("?")[0] + "?v=10-5-4&r=1";
+          img.src = String(cfg.src).split("?")[0] + "?v=10-6-1&r=1";
           return;
         }
         settled = true;
@@ -1098,7 +1189,7 @@ function drawHero(e, id, r, isPlayer, cx, cy) {
   const down = e.down || isPlayer && S.player.dead;
   const st0 = CHAR_STYLE[id] || CHAR_STYLE.NOVICE;
   const st = down ? { cape: "#4a4a52", body: "#6a6a72", trim: "#9a9aa2", weapon: "#8a8a92", kind: st0.kind } : isPlayer && CAPE_COLORS[S.player.capeColor] ? Object.assign({}, st0, { cape: CAPE_COLORS[S.player.capeColor].hex }) : st0, flash = e.flash > 0;
-  const _scfg = charSpriteConfig(id), _simg = SpriteAssets.getChar(id);
+  const _scfg = charSpriteConfig(id), _simg = heroArtEnabled106() ? SpriteAssets.getChar(id) : null; /* 10-6 關閉走下方 CHAR_STYLE 幾何繪製 */
   if (_simg && _scfg) {
     const _down = e.down || isPlayer && S.player.dead, _bob = _down ? 0 : Math.sin(S.time * 9 + (e.x + e.y) * 2) * 1.6, _rect = spriteDrawRect(e, _scfg, r, cx, cy - (e.z || 0) * 40 + _bob, "char");
     ctx.save();
@@ -1132,7 +1223,7 @@ function drawHero(e, id, r, isPlayer, cx, cy) {
     }
     return _rect;
   }
-  const wide = id === "HEAVY_AXE" || id === "AGIL_AXE" ? 1.25 : 1, bob = down ? 0 : Math.sin(S.time * 9 + (e.x + e.y) * 2) * 1.6, by = cy - r * 1.35 - (e.z || 0) * 40 + bob;
+  const wide = id === "AGIL_AXE" ? 1.25 : 1, bob = down ? 0 : Math.sin(S.time * 9 + (e.x + e.y) * 2) * 1.6, by = cy - r * 1.35 - (e.z || 0) * 40 + bob;
   const fx = Math.cos(e.face), fy = Math.sin(e.face);
   if (id === "FLASH_RAPIER" && !flash && !down)
     for (let i = 1;i <= 3; i++)
@@ -1166,7 +1257,7 @@ function drawHero(e, id, r, isPlayer, cx, cy) {
   ctx.stroke();
   ell(cx, by - r * 0.18, r * 0.72 * wide, r * 0.78, flash ? "#fff" : st.trim);
   circ(cx, by - r * 1.05, r * 0.52, flash ? "#fff" : down ? "#9a9aa2" : id === "AGIL_AXE" ? "#8a5a34" : "#f2c9a0");
-  const hair = down ? "#55555e" : id === "FLASH_RAPIER" ? "#7a4a26" : id === "HEAVY_AXE" ? "#4a3520" : "#16181f";
+  const hair = down ? "#55555e" : id === "FLASH_RAPIER" ? "#7a4a26" : id === "LISBETH" ? "#d96a8a" : id === "SACHI" ? "#2c3a55" : id === "YUI" ? "#1a1a22" : "#16181f";
   if (id !== "AGIL_AXE") {
     for (let hi2 = -2;hi2 <= 2; hi2++)
       poly([[cx + hi2 * r * 0.22 - r * 0.13, by - r * 1.32], [cx + hi2 * r * 0.22 + r * 0.13, by - r * 1.32], [cx + hi2 * r * 0.3, by - r * (1.72 - Math.abs(hi2) * 0.13)]], flash ? "#fff" : hair);
@@ -1181,7 +1272,7 @@ function drawHero(e, id, r, isPlayer, cx, cy) {
   drawWeaponShape(cx + fx * r * 0.7, by + 2, swingA, kind, flash ? "#fff" : glow || st.weapon, r / 15, glow);
   if (id === "BLACK_SWORDSMAN" && isPlayer && S.player.ultCd > 15 && S.player.state === "sonicStun")
     drawWeaponShape(cx - fx * r * 0.7, by + 2, swingA + 2.6, "SWORD", flash ? "#fff" : "#7bc4ff", r / 15, "#3d7bd6");
-  if (id === "HEAVY_AXE" && !flash) {
+  if (id === "LISBETH" && !flash) {
     line(cx - r * wide, by - r * 0.5, cx + r * wide, by - r * 0.5, st.trim, 3);
     circ(cx, by - r * 0.1, 4, st.trim);
   }
@@ -1663,7 +1754,7 @@ function drawEntity(e, color, r, label, isPlayer) {
   }
   if (label) drawLabel(label, cx, cy - r * 2.6 - (e.z || 0) * 40, "#ffffff", 12); /* 10-4-6 A2：高對比名牌 Pill＋避讓 */
 }
-var NPC_PROP_SPRITE = { questBlack: "BLACK_SWORDSMAN", storyRapier: "FLASH_RAPIER", storyElf: "DARK_ELF_KNIGHT", questElf9: "DARK_ELF_KNIGHT", storyAxe: "HEAVY_AXE", questAxe6: "AGIL_AXE", questSilica: "SILICA_TAMER", questKlein: "KLEIN_KATANA", questRapier: "FLASH_RAPIER", questPaladin: "PALADIN" };
+var NPC_PROP_SPRITE = { questBlack: "BLACK_SWORDSMAN", storyRapier: "FLASH_RAPIER", storyElf: "SACHI", questElf9: "SACHI", storyAxe: "LISBETH", questAxe6: "AGIL_AXE", questSilica: "SILICA_TAMER", questKlein: "KLEIN_KATANA", questRapier: "FLASH_RAPIER", questPaladin: "YUI" };
 function npcSpriteFor(p) {
   if (!p)
     return null;
@@ -1671,8 +1762,10 @@ function npcSpriteFor(p) {
   if (npcCfg)
     return { cfg: npcCfg, img: SpriteAssets.getNpc(p.kind), source: "npc" };
   const charId = NPC_PROP_SPRITE[p.kind] || (p.kind && p.kind.startsWith("bond_") ? p.kind.slice(5) : null); /* 10-4-6 A1：羈絆 NPC（含艾基爾型）用角色立繪，不退化色球 */
-  if (charId && charSpriteConfig(charId))
+  if (charId && charSpriteConfig(charId)) {
+    if (!heroArtEnabled106()) return { cfg: null, img: null, source: "charProc106", charId }; /* 10-6 羈絆主角改程式繪製 */
     return { cfg: charSpriteConfig(charId), img: SpriteAssets.getChar(charId), source: "char", charId };
+  }
   return null;
 }
 function npcDrawRect(p, cfg, cx, cy) {
@@ -1695,6 +1788,13 @@ function drawNpcProp(p) {
     drawSpriteBaseline(rect);
     if (p.label) drawLabel(p.label, cx, rect.y - 8, "#ffffff", 12); /* 10-4-6 A2：高對比名牌 Pill */
     return { mode: "image", source: sp.source, rect };
+  }
+  if (sp && sp.source === "charProc106") { /* 10-6 主角羈絆 NPC：既有幾何角色繪製＋名牌 */
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.beginPath(); ctx.ellipse(cx, cy, 17, 8.5, 0, 0, 7); ctx.fill();
+    drawHero({ x: p.x, y: p.y, face: Math.PI / 2, flash: 0, down: false, swing: 0 }, sp.charId, 15, false, cx, cy);
+    if (p.label) drawLabel(p.label, cx, cy - 76, "#ffffff", 12);
+    return { mode: "proc106", source: sp.source, charId: sp.charId };
   }
   if (p.kind === "lost") {
     const _dm = SpriteAssets.getProp("death_marker");
@@ -1896,7 +1996,7 @@ function drawExitPortal(p) {
   ctx.textAlign = "center";
   ctx.shadowBlur = 10;
   ctx.shadowColor = "#00E5FF";
-  ctx.fillText("出城 ➔ 野外 (E)", cx, cy - 162);
+  ctx.fillText(stripKeyHint1011("出城 ➔ 野外 (E)"), cx, cy - 162); /* 10-5-11 */
   ctx.restore();
   ctx.textAlign = "left";
   return { mode: "exitPortal", particles: S.exitParticles.length };
@@ -1997,8 +2097,9 @@ function weatherKind() {
   return floorTheme().weatherEffect || "none";
 }
 function weatherCap() {
-  const th = floorTheme();
-  return th.maxParticles || 0;
+  const th = floorTheme(), base = th.maxParticles || 0, mode = PERF107.flags.weatherParticles || "LOW";
+  if (mode === "OFF") return 0;
+  return mode === "LOW" ? Math.ceil(base * 0.35) : base;
 }
 function updateWeatherParticles(dt) {
   const kind = weatherKind(), cap = weatherCap();
@@ -2282,13 +2383,23 @@ function labelBandAlpha1044(cy) {
   const top = S.H * 0.2 - 44, bot = S.H * 0.2 + 108;
   return cy >= top && cy <= bot ? 0.25 : 1;
 }
+function stripKeyHint1011(text) { /* 10-5-11：手機直立名牌剝桌機快捷鍵字樣（（E）/(E)/按 E），搖桿底層不再透出 E) 邊角；桌機不變 */
+  if (typeof text !== "string" || S.W > 560 || S.H < S.W) return text;
+  return text.replace(/（E）/g, "").replace(/\(E\)/g, "").replace(/^按 E /, "互動：");
+}
+function labelOnScreen1017(cx, cy) { /* 10-5-17：本體離屏名牌不顯示（不 clamp 到左右/上下邊緣）；僅部分入鏡（中心距邊緣<=32px）才顯示並 clamp 進畫面 */
+  return cx >= -32 && cx <= S.W + 32 && cy >= -8 && cy <= S.H - 8;
+}
 function queueTopLabel1044(text, cx, cy, color, size, prompt) {
-  (S._topLabels1044 = S._topLabels1044 || []).push({ text, cx, cy, color, size, prompt: !!prompt });
+  if (!labelOnScreen1017(cx, cy)) { (S._labelsSkipped1017 = S._labelsSkipped1017 || []).push(text); return; }
+  (S._topLabels1044 = S._topLabels1044 || []).push({ text: stripKeyHint1011(text), cx, cy, color, size, prompt: !!prompt });
 }
 function drawTopLabels1044() {
   const q = S._topLabels1044 || [];
   S._topLabels1044 = [];
   for (const L of q) {
+    if (!labelOnScreen1017(L.cx, L.cy)) { (S._labelsSkipped1017 = S._labelsSkipped1017 || []).push(L.text); continue; }
+    (S._labelsDrawn1017 = S._labelsDrawn1017 || []).push(L.text);
     ctx.save();
     ctx.font = "bold " + (L.size || 13) + "px sans-serif";
     const tw = ctx.measureText(L.text).width + 22;
@@ -2342,7 +2453,7 @@ var NPC_TEMPLATE_1046 = {
   sideBento: { body: "#a84a5e", trim: "#fff2d8", skin: "#f0c098", hat: "scarf", acc: "tray", label: "便當攤" },
   sideLiberation: { body: "#e8e2d2", trim: "#c9a227", skin: "#e8b88a", hat: "none", acc: "book", label: "紀念碑管理人" },
   sideHerbalist: { body: "#5e8a4a", trim: "#fff2d8", skin: "#f0c8a8", hat: "hood", acc: "basket", label: "花丘採藥人" }, /* 10-5：花丘採藥人模板fallback（sprite優先，載入失敗不走通用小劍模板） */
-  questPaladin: { body: "#f2f2f8", trim: "#c22e3a", skin: "#f0c8a8", hat: "none", acc: "shield", label: "聖騎士團長" }
+  questPaladin: { body: "#fff2f7", trim: "#d88ab0", skin: "#f0c8a8", hat: "none", acc: "none", label: "結衣" }
 };
 function drawNpcTemplate1046(p, cx, cy) { /* A1：人形模板（影/腿/袍甲/頭臉/帽飾/專屬配件），依 kind 配色 */
   const cfg = NPC_TEMPLATE_1046[p.kind] || { body: p.color && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#3d7bd6", trim: "#ffd76a", skin: "#eec39a", hat: "hood", acc: "sword" };
@@ -2411,6 +2522,9 @@ function drawNpcTemplate1046(p, cx, cy) { /* A1：人形模板（影/腿/袍甲/
   if (p.label) drawLabel(p.label, cx, top - 12, "#ffffff", 12);
 }
 function drawLabel(text, cx, cy, color, size) {
+  const _origText1011 = text; text = stripKeyHint1011(text); /* 10-5-11：顯示剝鍵位、查核用原名 */
+  if (!labelOnScreen1017(cx, cy)) { (S._labelsSkipped1017 = S._labelsSkipped1017 || []).push(_origText1011); return; } /* 10-5-17：離屏不畫名牌（城鎮防疊 alpha 邏輯保留於下方） */
+  (S._labelsDrawn1017 = S._labelsDrawn1017 || []).push(_origText1011);
   /* 10-4-6 A2/B6：高對比名牌 Pill（深墨底＋亮字＋描邊，依群系切換）＋同幀避讓＋右上小地圖安全區避讓 */
   ctx.save();
   const _sz = size || 12;
@@ -2427,7 +2541,18 @@ function drawLabel(text, cx, cy, color, size) {
     cy = _mini.bottom + 22; /* 武具商等名牌移至小地圖下方，不被蓋住 */
   cx = clamp(cx, _w / 2 + 6, Math.max(_w / 2 + 6, S.W - _w / 2 - 6));
   _rects.push({ x: cx, y: cy, w: _w, h: _h });
-  ctx.globalAlpha = labelBandAlpha1044(cy);
+  let _alpha1010 = labelBandAlpha1044(cy);
+  if (S.player && S.player.scene === "TOWN" && S.W <= 560 && S._townPropLabels1010 && S._townPropLabels1010[_origText1011]) {
+    /* 10-5-10：TOWN 手機名牌防疊——非最近距（或最近但超出互動距 2.9）名牌
+       落入右下菱形群區（右 224px × 下 352px）降至 0.15，不穿鈕搶視線；
+       最近距且在互動範圍內全亮，配合情境 E 鍵近距浮現。 */
+    const _near1010 = S._townNear1010;
+    const _isNear1010 = !!_near1010 && _origText1011 === _near1010.label && _near1010.dist <= 2.9;
+    const _inDia1010 = cx + _w / 2 > S.W - 224 && cy > S.H - 352;
+    if (_inDia1010 && !_isNear1010) _alpha1010 *= 0.15;
+    if (S._townLabelAlpha1010) S._townLabelAlpha1010[_origText1011] = _alpha1010;
+  }
+  ctx.globalAlpha = _alpha1010;
   const _grp = S.player ? biomeGroup1045(S.player.floor) : 0;
   const _pill = _grp === 3 ? "rgba(16,28,48,.88)" : _grp === 2 ? "rgba(8,22,18,.86)" : "rgba(12,16,28,.84)";
   const _edge = _grp === 3 ? "rgba(160,210,255,.9)" : _grp === 1 ? "rgba(255,180,110,.9)" : _grp === 2 ? "rgba(110,255,200,.85)" : "rgba(255,215,106,.85)";
@@ -4140,127 +4265,181 @@ function drawBossGate(bd) {
   ctx.restore();
 }
 function draw() {
+  const _drawT0_107 = performance.now(); /* 10-5-7 分段量測起點 */
+  let _segBg107 = 0, _segDecor107 = 0, _segEnt107 = 0, _mark107 = _drawT0_107;
+  const _lap107 = (seg) => { const n = performance.now(); if (seg === "bg") _segBg107 += n - _mark107; else if (seg === "entities") _segEnt107 += n - _mark107; else _segDecor107 += n - _mark107; _mark107 = n; };
   S._labelRects1045 = []; /* 10-4-5：名牌避讓矩形每幀重置 */
-  { const _mm1046 = document.getElementById("miniMap"); S._miniRect1046 = _mm1046 ? _mm1046.getBoundingClientRect() : null; } /* 10-4-6 B6：名牌避小地圖 */
+  S._labelsDrawn1017 = []; S._labelsSkipped1017 = []; /* 10-5-17：名牌繪製/離屏略過紀錄（DV 量測） */
+  { /* 10-5-10 城鎮防疊：每幀算最近距可互動 prop 名牌，非最近名牌穿右下菱形區時 drawLabel 降透明 */
+    S._townLabelAlpha1010 = {};
+    S._townNear1010 = null;
+    S._townPropLabels1010 = {};
+    if (S.player && S.player.scene === "TOWN") {
+      for (const p of S.map.props || []) {
+        if (!p.label) continue;
+        S._townPropLabels1010[p.label] = 1;
+        const _d1010 = dist(S.player, p);
+        if (!S._townNear1010 || _d1010 < S._townNear1010.dist) S._townNear1010 = { label: p.label, kind: p.kind, dist: _d1010 };
+      }
+    }
+  }
+  { const _mm1046 = document.getElementById("miniMap"); S._miniRect1046 = (_mm1046 && S.player.scene !== "BOSS") ? _mm1046.getBoundingClientRect() : null; } /* 10-4-6 B6：名牌避小地圖；10-5-17 首領房小地圖關閉不避讓 */
   if (canvas.width !== Math.round(innerWidth) || canvas.height !== Math.round(innerHeight))
     resize();
   ctx.fillStyle = S.player.scene === "TOWN" ? townThemeForFloor(S.player.floor).bg : S.player.scene === "BOSS" ? "#1e1226" : floorTheme().fieldBgColor;
   ctx.fillRect(0, 0, S.W, S.H);
-  drawEdgeFill1046R(); /* 10-4-6R B4：純色邊緣填色，消除深藍露底（無剪影層） */
-  const _focus = S.guideActive && S.camFocus ? S.camFocus : S.player;
-  const ps = worldToScreen(_focus.x, _focus.y);
-  S.cam.x += (-ps.x - S.cam.x) * 0.08;
-  S.cam.y += (-ps.y - S.cam.y) * 0.08;
-  const shx = S.shake > 0 ? (Math.random() - 0.5) * 10 : 0, shy = S.shake > 0 ? (Math.random() - 0.5) * 10 : 0;
-  ctx.save();
-  ctx.translate(shx, shy);
-  {
-    const _vb = visibleTileBounds();
-    for (let y = _vb.y0;y <= _vb.y1; y++)
-      for (let x = _vb.x0;x <= _vb.x1; x++) {
-        if (!inCullView(x + 0.5, y + 0.5))
-          continue;
-        const wall = S.map.walls && S.map.walls[y][x] === 1;
-        if (wall) {
-          drawTile(x + 0.5, y + 0.5, S.player.scene === "LABYRINTH" ? floorTheme().wallColor : "#2c2c3e");
-          if (S.player.scene === "LABYRINTH") {
-            const _wc = scr(x + 0.5, y + 0.5);
-            ctx.save();
-            ctx.strokeStyle = "rgba(255,255,255,.95)";
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(_wc.x - CONFIG.TILE_W / 2, _wc.y);
-            ctx.lineTo(_wc.x, _wc.y - CONFIG.TILE_H / 2);
-            ctx.lineTo(_wc.x + CONFIG.TILE_W / 2, _wc.y);
-            ctx.stroke();
-            ctx.restore();
-          }
-          if (S.player.scene === "LABYRINTH" && S.player.floor === 10) {
-            const c0 = scr(x + 0.5, y + 0.5);
-            ctx.save();
-            ctx.strokeStyle = "rgba(60,40,24,.8)";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(c0.x - 22, c0.y - 6);
-            ctx.lineTo(c0.x + 22, c0.y - 6);
-            ctx.moveTo(c0.x - 11, c0.y - 13);
-            ctx.lineTo(c0.x - 11, c0.y + 6);
-            ctx.moveTo(c0.x + 11, c0.y - 13);
-            ctx.lineTo(c0.x + 11, c0.y + 6);
-            ctx.stroke();
-            ctx.restore();
-          } else if (S.player.scene === "LABYRINTH" && S.player.floor === 7) {
-            const c0 = scr(x + 0.5, y + 0.5);
-            ctx.save();
-            ctx.strokeStyle = "rgba(20,14,12,.75)";
-            ctx.lineWidth = 2.2;
-            for (let i = -1;i <= 1; i++) {
-              ctx.beginPath();
-              ctx.moveTo(c0.x + i * 13, c0.y - 13);
-              ctx.lineTo(c0.x + i * 13, c0.y + 9);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-        } else {
-          const zn = sceneZoneAt(x, y);
-          if (S.player.scene === "LABYRINTH") {
-            drawTile(x + 0.5, y + 0.5, zn.color);
-            const hc = hash2(x, y);
-            if (hc < 0.22) {
-              const c0 = scr(x + 0.5, y + 0.5);
+  /* 10-5-7：底圖層（邊緣填色＋地磚底圖）可離屏快取；動畫 detail/河道/罩色逐幀疊上，
+     地標/props 維持 drawable Y-sort 不入快取（遮擋半透明不變）。旗標關閉時與開啟走同一繪製路徑，A/B 只差快取。 */
+  { /* 10-5-13 大地圖相機跟隨：每幀更新（不可放進底圖快取重建——快取命中不重建、
+       key 以 S.cam 量化、miss 時 finally 還原，三者使 S.cam 凍結大地圖靜止）。
+       一般移動 0.08 lerp 平滑跟隨；傳送/換場/換樓層等大位移直接 snap 重定位不長距離平移。 */
+    const _focus1013 = S.guideActive && S.camFocus ? S.camFocus : S.player;
+    const _ps1013 = worldToScreen(_focus1013.x, _focus1013.y);
+    const _tx1013 = -_ps1013.x, _ty1013 = -_ps1013.y;
+    if (Math.hypot(_tx1013 - S.cam.x, _ty1013 - S.cam.y) > 360) { S.cam.x = _tx1013; S.cam.y = _ty1013; }
+    else { S.cam.x += (_tx1013 - S.cam.x) * 0.08; S.cam.y += (_ty1013 - S.cam.y) * 0.08; }
+  }
+  const _renderBgBase107 = () => {
+    drawEdgeFill1046R(); /* 10-4-6R B4：純色邊緣填色，消除深藍露底（無剪影層） */
+    /* 10-5-13：此函式只繪底圖，不再更新相機（快取重建時 S.cam 為量化值、繪完還原） */
+    const shx = S.shake > 0 ? (Math.random() - 0.5) * 10 : 0, shy = S.shake > 0 ? (Math.random() - 0.5) * 10 : 0;
+    ctx.save();
+    ctx.translate(shx, shy);
+    {
+      const _vb = visibleTileBounds();
+      for (let y = _vb.y0;y <= _vb.y1; y++)
+        for (let x = _vb.x0;x <= _vb.x1; x++) {
+          if (!inCullView(x + 0.5, y + 0.5))
+            continue;
+          const wall = S.map.walls && S.map.walls[y][x] === 1;
+          if (wall) {
+            drawTile(x + 0.5, y + 0.5, S.player.scene === "LABYRINTH" ? floorTheme().wallColor : "#2c2c3e");
+            if (S.player.scene === "LABYRINTH") {
+              const _wc = scr(x + 0.5, y + 0.5);
               ctx.save();
-              ctx.strokeStyle = "rgba(0,0,0,.5)";
-              ctx.lineWidth = 1.4;
+              ctx.strokeStyle = "rgba(255,255,255,.95)";
+              ctx.lineWidth = 2.4;
               ctx.beginPath();
-              ctx.moveTo(c0.x - 14, c0.y - 3);
-              ctx.lineTo(c0.x - 3, c0.y + 2);
-              ctx.lineTo(c0.x + 8, c0.y - 2);
-              ctx.lineTo(c0.x + 16, c0.y + 4);
+              ctx.moveTo(_wc.x - CONFIG.TILE_W / 2, _wc.y);
+              ctx.lineTo(_wc.x, _wc.y - CONFIG.TILE_H / 2);
+              ctx.lineTo(_wc.x + CONFIG.TILE_W / 2, _wc.y);
               ctx.stroke();
               ctx.restore();
-            } else if (hc > 0.86) {
-              const c0 = scr(x + 0.5, y + 0.5);
-              ctx.fillStyle = "rgba(255,255,255,.14)";
-              ctx.beginPath();
-              ctx.ellipse(c0.x + 8, c0.y + 3, 6, 3, 0, 0, 7);
-              ctx.fill();
             }
-            drawThemeTileDetail(x, y, zn.zone);
+            if (S.player.scene === "LABYRINTH" && S.player.floor === 10) {
+              const c0 = scr(x + 0.5, y + 0.5);
+              ctx.save();
+              ctx.strokeStyle = "rgba(60,40,24,.8)";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(c0.x - 22, c0.y - 6);
+              ctx.lineTo(c0.x + 22, c0.y - 6);
+              ctx.moveTo(c0.x - 11, c0.y - 13);
+              ctx.lineTo(c0.x - 11, c0.y + 6);
+              ctx.moveTo(c0.x + 11, c0.y - 13);
+              ctx.lineTo(c0.x + 11, c0.y + 6);
+              ctx.stroke();
+              ctx.restore();
+            } else if (S.player.scene === "LABYRINTH" && S.player.floor === 7) {
+              const c0 = scr(x + 0.5, y + 0.5);
+              ctx.save();
+              ctx.strokeStyle = "rgba(20,14,12,.75)";
+              ctx.lineWidth = 2.2;
+              for (let i = -1;i <= 1; i++) {
+                ctx.beginPath();
+                ctx.moveTo(c0.x + i * 13, c0.y - 13);
+                ctx.lineTo(c0.x + i * 13, c0.y + 9);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
           } else {
-            drawFloorTile(x + 0.5, y + 0.5, zn.color);
-            if (S.player.scene === "TOWN" || S.player.scene === "FIELD") {
-              ctx.save();
-              ctx.globalAlpha = S.player.floor >= 4 && S.player.scene === "FIELD" ? 0.85 : 0.42;
+            const zn = sceneZoneAt(x, y);
+            if (S.player.scene === "LABYRINTH") {
               drawTile(x + 0.5, y + 0.5, zn.color);
-              ctx.restore();
-            }
-            if (S.player.scene === "FIELD")
-              drawThemeTileDetail(x, y, zn.zone);
+              const hc = hash2(x, y);
+              if (hc < 0.22) {
+                const c0 = scr(x + 0.5, y + 0.5);
+                ctx.save();
+                ctx.strokeStyle = "rgba(0,0,0,.5)";
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(c0.x - 14, c0.y - 3);
+                ctx.lineTo(c0.x - 3, c0.y + 2);
+                ctx.lineTo(c0.x + 8, c0.y - 2);
+                ctx.lineTo(c0.x + 16, c0.y + 4);
+                ctx.stroke();
+                ctx.restore();
+              } else if (hc > 0.86) {
+                const c0 = scr(x + 0.5, y + 0.5);
+                ctx.fillStyle = "rgba(255,255,255,.14)";
+                ctx.beginPath();
+                ctx.ellipse(c0.x + 8, c0.y + 3, 6, 3, 0, 0, 7);
+                ctx.fill();
+              }
+            } else {
+              drawFloorTile(x + 0.5, y + 0.5, zn.color);
+              if (S.player.scene === "TOWN" || S.player.scene === "FIELD") {
+                ctx.save();
+                ctx.globalAlpha = S.player.floor >= 4 && S.player.scene === "FIELD" ? 0.85 : 0.42;
+                drawTile(x + 0.5, y + 0.5, zn.color);
+                ctx.restore();
+              }
+              }
           }
         }
+    }
+  };
+  if (PERF107.flags.offscreenBgCache) {
+    const _M107 = 128, _qx107 = Math.round(S.cam.x / _M107) * _M107, _qy107 = Math.round(S.cam.y / _M107) * _M107;
+    if (!S.map._perfId107) S.map._perfId107 = Math.random().toString(36).slice(2);
+    const _key107 = [S.player.scene, S.player.floor, S.W, S.H, S.map._perfId107, _qx107, _qy107].join("|");
+    if (PERF107.cache.key !== _key107 || !PERF107.cache.canvas) {
+      PERF107.cache.misses++;
+      if (!PERF107.cache.canvas) PERF107.cache.canvas = document.createElement("canvas");
+      const _oc107 = PERF107.cache.canvas;
+      _oc107.width = S.W + _M107 * 2; _oc107.height = S.H + _M107 * 2;
+      const _octx107 = _oc107.getContext("2d"); installShadowGuard107(_octx107);
+      const _mainCtx107 = ctx, _camX107 = S.cam.x, _camY107 = S.cam.y, _w107 = S.W, _h107 = S.H;
+      ctx = _octx107; S.cam.x = _qx107; S.cam.y = _qy107; S.W = _w107 + _M107 * 2; S.H = _h107 + _M107 * 2;
+      try { _renderBgBase107(); } finally { ctx = _mainCtx107; S.cam.x = _camX107; S.cam.y = _camY107; S.W = _w107; S.H = _h107; }
+      PERF107.cache.key = _key107;
+    } else PERF107.cache.hits++;
+    ctx.drawImage(PERF107.cache.canvas, -_M107 - (_qx107 - S.cam.x), -_M107 - (_qy107 - S.cam.y));
+  } else {
+    _renderBgBase107();
+  }
+  { /* 動畫 detail pass（迷宮/野外 theme detail，逐幀） */
+    const _vbD107 = visibleTileBounds();
+    for (let y = _vbD107.y0; y <= _vbD107.y1; y++)
+      for (let x = _vbD107.x0; x <= _vbD107.x1; x++) {
+        if (!inCullView(x + 0.5, y + 0.5)) continue;
+        if (S.map.walls && S.map.walls[y][x] === 1) continue;
+        if (S.player.scene === "LABYRINTH" || S.player.scene === "FIELD")
+          drawThemeTileDetail(x, y, sceneZoneAt(x, y).zone);
       }
   }
   if (S.player.scene === "TOWN") drawTownRiver1041(); /* 10-4-1：河道/橋面在地板之上、物件之下 */
-  if (S.player.scene === "TOWN" || S.player.scene === "FIELD") { /* 10-4-5：群系氛圍罩色（地板/河道之上、物件之下） */
+  if (S.player.scene === "TOWN" || S.player.scene === "FIELD") { /* 10-4-5：群系氛圍罩色 */
     ctx.fillStyle = biomeForFloor1045(S.player.floor).wash;
     ctx.fillRect(-16, -16, S.W + 32, S.H + 32);
   }
+  _lap107("bg");
   const drawables = [];
   for (const d of S.groundDrops)
     if (d.scene === S.player.scene && d.floor === S.player.floor)
-      drawables.push({ x: d.x, y: d.y, d: d.x + d.y - 0.1, fn: () => {
+      drawables.push({ seg: "decor", x: d.x, y: d.y, d: d.x + d.y - 0.1, fn: () => {
         const s = worldToScreen(d.x, d.y);
         drawGroundDrop(d, s.x + S.W / 2 + S.cam.x, s.y + S.H / 2 + S.cam.y);
       } });
   for (const p of S.map.pillars)
-    drawables.push({ x: p.x, y: p.y, d: p.x + p.y, fn: () => drawPillar(p) });
+    drawables.push({ seg: "bg", x: p.x, y: p.y, d: p.x + p.y, fn: () => drawPillar(p) });
   for (const d of S.map.decor || [])
-    drawables.push({ x: d.x, y: d.y, d: d.x + d.y - 0.05, fn: () => drawDecor(d) });
+    drawables.push({ seg: "decor", x: d.x, y: d.y, d: d.x + d.y - 0.05, fn: () => drawDecor(d) });
   for (const o of S.map.obstacles || []) /* 10-4：不可穿越物件 */
-    drawables.push({ x: o.x, y: o.y, d: o.x + o.y, fn: () => drawObstacle104(o) });
+    drawables.push({ seg: "decor", x: o.x, y: o.y, d: o.x + o.y, fn: () => drawObstacle104(o) });
   for (const tr of S.map.traps || [])
-    drawables.push({ x: tr.x, y: tr.y, d: tr.x + tr.y - 0.2, fn: () => {
+    drawables.push({ seg: "decor", x: tr.x, y: tr.y, d: tr.x + tr.y - 0.2, fn: () => {
       const c0 = scr(tr.x, tr.y), ph = trapPhaseAt(tr, S.time);
       ctx.save();
       ctx.fillStyle = "#3f3f4e";
@@ -4300,9 +4479,9 @@ function draw() {
     } });
   for (const p of S.map.landmarks || [])
     if (p.kind === "landmark")
-      drawables.push({ x: p.x, y: p.y, d: p.x + p.y, fn: () => drawLandmark(p) });
+      drawables.push({ seg: "bg", x: p.x, y: p.y, d: p.x + p.y, fn: () => drawLandmark(p) });
   for (const p of S.map.props)
-    drawables.push({ x: p.x, y: p.y, d: p.x + p.y, fn: () => {
+    drawables.push({ seg: "bg", x: p.x, y: p.y, d: p.x + p.y, fn: () => {
       if (p.kind === "portal") {
         drawLandmark(p);
       } else if (p.kind === "dummy") {
@@ -4359,12 +4538,12 @@ function draw() {
       }
     } });
   if (S.map.chest && !S.map.chest.opened)
-    drawables.push({ x: S.map.chest.x, y: S.map.chest.y, d: S.map.chest.x + S.map.chest.y, fn: () => drawTreasureChest(S.map.chest) });
+    drawables.push({ seg: "bg", x: S.map.chest.x, y: S.map.chest.y, d: S.map.chest.x + S.map.chest.y, fn: () => drawTreasureChest(S.map.chest) });
   if (S.map.bossDoor)
-    drawables.push({ x: S.map.bossDoor.x, y: S.map.bossDoor.y, d: S.map.bossDoor.x + S.map.bossDoor.y, fn: () => drawBossGate(S.map.bossDoor) });
+    drawables.push({ seg: "bg", x: S.map.bossDoor.x, y: S.map.bossDoor.y, d: S.map.bossDoor.x + S.map.bossDoor.y, fn: () => drawBossGate(S.map.bossDoor) });
   for (const m of S.monsters)
     if (m.hp > 0)
-      drawables.push({ x: m.x, y: m.y, d: m.x + m.y, fn: () => { /* 10-4-7：群聚名牌血條防疊——普通怪群聚只留最近名牌，血條階梯錯位 */
+      drawables.push({ seg: "entities", x: m.x, y: m.y, d: m.x + m.y, fn: () => { /* 10-4-7：群聚名牌血條防疊——普通怪群聚只留最近名牌，血條階梯錯位 */
         const _nb1047 = S.monsters.filter((o) => o !== m && o.hp > 0 && Math.hypot(o.x - m.x, o.y - m.y) < 2.3);
         const _rank1047 = _nb1047.filter((o) => dist(o, S.player) < dist(m, S.player)).length;
         const _showName1047 = m.isBoss || m.cfg.isElite || m.windup || _rank1047 === 0;
@@ -4378,8 +4557,8 @@ function draw() {
         }
       } });
   if (S.partner)
-    drawables.push({ d: S.partner.x + S.partner.y, fn: () => drawEntity(S.partner, S.partner.down ? "#888" : CHARACTER_ROSTER[S.partner.id].color, 15, CHARACTER_ROSTER[S.partner.id].name + (S.partner.down ? "（力竭）" : " 搭檔"), false) });
-  drawables.push({ d: S.player.x + S.player.y, fn: () => drawEntity(S.player, S.player.dead ? "#7bc4ff" : "#2e2e3e", 16, "Lv" + S.player.level + " 你", true) });
+    drawables.push({ seg: "entities", d: S.partner.x + S.partner.y, fn: () => drawEntity(S.partner, S.partner.down ? "#888" : CHARACTER_ROSTER[S.partner.id].color, 15, CHARACTER_ROSTER[S.partner.id].name + (S.partner.down ? "（力竭）" : " 搭檔"), false) });
+  drawables.push({ seg: "entities", d: S.player.x + S.player.y, fn: () => drawEntity(S.player, S.player.dead ? "#7bc4ff" : "#2e2e3e", 16, "Lv" + S.player.level + " 你", true) });
   for (const tr of S.sprintTrail) {
     const s = worldToScreen(tr.x, tr.y);
     ctx.save();
@@ -4420,7 +4599,8 @@ function draw() {
       ctx.textAlign = "left";
     }
   }
-  drawables.filter((o) => o.x == null || shouldDrawObject(o.x, o.y) && inCullView(o.x, o.y)).sort((a, b) => a.d - b.d).forEach((o) => o.fn());
+  _lap107("decor"); /* drawable 建構/排序計入 decor */
+  drawables.filter((o) => o.x == null || shouldDrawObject(o.x, o.y) && inCullView(o.x, o.y)).sort((a, b) => a.d - b.d).forEach((o) => { o.fn(); _lap107(o.seg || "decor"); });
   if (fogActive()) {
     ctx.save();
     const _vb2 = visibleTileBounds();
@@ -4435,8 +4615,8 @@ function draw() {
       }
     ctx.restore();
   }
-  drawDungeonLight1046(); /* 10-4-6 B3：迷宮照明＋領主門導引 */
-  if (S.sakuraRainT > 0) {
+  if (!PERF107.flags.disableSoftShadowInDraw) drawDungeonLight1046(); /* 10-4-6 B3 迷宮照明；10-5-7 降陰影旗標跳過重型疊層（霧效保留） */
+  if (S.sakuraRainT > 0 && !PERF107.flags.disableSoftShadowInDraw) { /* 10-5-7 降陰影跳過櫻花雨疊層 */
     ctx.save();
     for (let i = 0;i < 70; i++) {
       const _sx = (i * 137.5 + S.time * 36 * (1 + i % 5 * 0.22)) % (S.W + 40) - 20, _sy = (i * 89.3 + S.time * 62 * (1 + i % 4 * 0.3)) % (S.H + 30) - 15;
@@ -4448,7 +4628,7 @@ function draw() {
     }
     ctx.restore();
   }
-  drawWeatherParticles();
+  if (PERF107.flags.weatherParticles !== "OFF") drawWeatherParticles(); /* 10-5-8 天氣粒子獨立檔位 */
   const _tg1047 = S.monsters.filter((m) => m.windup && shouldDrawObject(m.x, m.y)).sort((a, b) => dist(a, S.player) - dist(b, S.player)); /* 10-4-7：紅框/AOE 疊加收斂——依距離優先序 */
   for (const m of S.monsters) {
     if (m.windup && shouldDrawObject(m.x, m.y)) {
@@ -4623,46 +4803,16 @@ function draw() {
     ctx.restore();
     ctx.textAlign = "left";
   }
-  ctx.save();
-  if (S.partner) {
-    ctx.fillStyle = "#000a";
-    ctx.fillRect(16, 164, Math.min(220, S.W - 32), 12);
-    ctx.fillStyle = S.partner.down ? "#888" : "#7be495";
-    ctx.fillRect(16, 164, Math.min(220, S.W - 32) * clamp(S.partner.hp / partnerMaxHp(), 0, 1), 12);
-    ctx.fillStyle = "#fff";
-    ctx.font = "11px sans-serif";
-    ctx.fillText(CHARACTER_ROSTER[S.partner.id].name + " " + Math.ceil(S.partner.hp) + "/" + partnerMaxHp() + (S.partner.down ? " 力竭" : ""), 20, 174);
-    const swOk = (S.player.switchCd || 0) <= 0 && !S.partner.down && S.player.scene !== "TOWN" && !S.player.dead && S.player.stun <= 0 && S.player.state === "idle" && !S.paused && walkable(S.partner.x, S.partner.y) && walkable(S.player.x, S.player.y) && hasLOS(S.player, S.partner);
-    circ(16 + Math.min(220, S.W - 32) + 14, 170, 6, swOk ? "#3ddc5a" : "#556");
-    ctx.fillStyle = swOk ? "#bfffc9" : "#8a94a8";
-    ctx.font = "10px sans-serif";
-    ctx.fillText(S.W < 480 ? swOk ? "SW READY" : "SW " + (S.partner.down ? "力竭" : (S.player.switchCd || 0) > 0 ? S.player.switchCd.toFixed(0) + "s" : "--") : swOk ? "SWITCH READY" : "SWITCH " + (S.partner.down ? "力竭" : S.player.scene === "TOWN" ? "城鎮不可用" : (S.player.switchCd || 0) > 0 ? S.player.switchCd.toFixed(1) + "s" : "不可用"), 16 + Math.min(220, S.W - 32) + 24, 174);
-  }
+  ctx.save(); /* 10-5-17：搭檔血條改左側 DOM 短條（#partnerBar1017，ui_core updatePatch6UI），不再 canvas 橫跨 */
   const lab = S.map.props.find((q) => q.kind === "lab");
   if (lab && S.player.scene === "FIELD") {
     const dd = Math.round(dist(S.player, lab));
     const ang = Math.atan2(lab.y - S.player.y, lab.x - S.player.x);
     const dirs = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
-    ctx.fillText("🧭 迷宮入口 " + dirs[Math.round((ang + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8] + " " + dd + " 格", 16, 196); /* 10-4：方向/距離同步隨機入口 prop */
+    ctx.fillStyle = "#fff"; ctx.font = "11px sans-serif"; ctx.fillText("🧭 迷宮入口 " + dirs[Math.round((ang + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8] + " " + dd + " 格", 16, 196); /* 10-4：方向/距離同步隨機入口 prop */
   }
   ctx.restore();
-  const _bosses = S.monsters.filter((m) => m.isBoss && m.hp > 0).slice(0, 2);
-  _bosses.forEach((boss, _bi) => {
-    const bp = clamp(boss.hp / boss.cfg.stats.maxHp, 0, 1);
-    ctx.fillStyle = "rgba(10,15,25,.85)";
-    const bbw = Math.max(160, Math.min(520, S.W - 32)), bx = clamp(S.W / 2 - bbw / 2, 16, Math.max(16, S.W - 16 - bbw)), byy = (S.W <= 600 ? 228 : 196) + _bi * 44;
-    ctx.fillRect(bx, byy, bbw, 18);
-    ctx.fillStyle = hpColor(bp);
-    ctx.fillRect(bx, byy, bbw * bp, 18);
-    ctx.strokeStyle = "#00E5FF";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(bx, byy, bbw, 18);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(boss.cfg.name + "  x" + Math.ceil(bp * (boss.cfg.hpBars || 3)) + " 條血" + (boss._twinReviveT > 0 ? "  ⚠ 雙子復活倒數 " + boss._twinReviveT.toFixed(1) + "s" : ""), bx + bbw / 2, byy + 36);
-    ctx.textAlign = "left";
-  });
+  /* 10-5-17：王血條改右側 DOM 多段條（#bossBars1017，ui_core updatePatch6UI），有幾條放幾條 */
   /* 10-4-4：迷宮入口/出口靠近提示（3.4 格內、360 度）＋頂層標籤於橫幅/HUD 之後繪製 */
   for (const _pp1044 of S.map.props || []) {
     if ((_pp1044.kind === "lab" || _pp1044.kind === "field") && dist(S.player, _pp1044) < 3.4 && !S.paused && !S.player.dead) {
@@ -4673,6 +4823,9 @@ function draw() {
   drawTopLabels1044();
   drawMiniMap();
   const cs2 = getComputedStats();
+  _lap107("decor"); /* 霧/天氣/預警/浮字/VFX/橫幅/血條/小地圖計入 decor */
+  PERF107.push("bg", _segBg107); PERF107.push("decor", _segDecor107);
+  PERF107.push("entities", _segEnt107); PERF107.push("draw", performance.now() - _drawT0_107);
   document.getElementById("dvInfo").textContent = "FPS " + Math.round(S.fps) + " 怪物 " + S.monsters.filter((m) => m.hp > 0).length + " 攻" + cs2.atk + " 速" + cs2.moveSpeed.toFixed(2) + " 硬直" + cs2.recovery.toFixed(2) + "s 自由點" + (S.player.freePoints || 0);
 }
 var SOUND_SETTING_KEY = "sao_sound_enabled_v1";
@@ -4964,4 +5117,4 @@ function initEngine() {
   });
 }
 
-export { S, drawSkillVfx, isWaterCell, walkable, canvas, ctx, resize, AssetLoader, TileAssets, LandmarkAssets, landmarkDrawSize, landmarkBehindAlpha, drawLandmark, TILE_DRAW, drawFloorTile, drawPillar, worldToScreen, screenToWorld, mulberry, clamp, dist, angDiff, keys, mouse, checksum, SAVE_CRC_SALT_1036, _crcTable1036, canonicalSaveString, crc32Hex, saveCrc32, SAVE_KEYS_1032, sanitizeSaveText, buildSaveData, _saveEnvelopeMeta, snapshotKnownSaveAt, noteSaveConflict, saveConflictCheck, save, exportSaveData, parseSaveBackup, importSaveData, downloadSaveBackup, load, isWall, moveEntity, mouseWorld, hasLOS, joyVec, drawTile, poly, circ, ell, line, drawWeaponShape, CHAR_SPRITE_ALIAS, charSpriteKey, charSpriteConfig, bossSpriteFloor, bossSpriteConfig, SpriteAssets, spriteFlip, spriteDrawRect, drawSpriteImage, drawSpriteBaseline, drawHero, drawMonsterArt, drawEntity, NPC_PROP_SPRITE, npcSpriteFor, npcDrawRect, drawNpcProp, DROP_PARTICLE_MAX, dropStyleOf, _dropIconCache, dropIconImage, drawGroundDrop, EXIT_PARTICLE_MAX, drawExitPortal, hpColor, drawCentralPortal, fogActive, CULL_MARGIN_PX, VIEWPORT_LOCK, visibleTileBounds, screenPos, inCullView, isExploredTile, shouldDrawObject, floorTheme, weatherKind, weatherCap, updateWeatherParticles, drawWeatherParticles, drawThemeTileDetail, drawGear, hash2, sceneZoneAt, trapPhaseAt, scr, labelBandAlpha1044, queueTopLabel1044, drawTopLabels1044, drawEdgeFill1046R, drawDungeonLight1046, NPC_TEMPLATE_1046, drawNpcTemplate1046, drawLabel, OCCLUSION_1041, occlusionAlpha1041, drawTownRiver1041, drawDecor, drawDummy, drawObstacle104, drawDungeonEntrance, drawReturnCircle, drawExitStairs, drawTreasureChest, drawBossGate, draw, SOUND_SETTING_KEY, _soundSettingLoad, SoundSynth, unlockAudio, peekSave, clearAllSaves, initEngine };
+export { S, HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, PERF107, setPerfFlag107, drawSkillVfx, isWaterCell, walkable, canvas, ctx, resize, AssetLoader, TileAssets, LandmarkAssets, landmarkDrawSize, landmarkBehindAlpha, drawLandmark, TILE_DRAW, drawFloorTile, drawPillar, worldToScreen, screenToWorld, mulberry, clamp, dist, angDiff, keys, mouse, checksum, SAVE_CRC_SALT_1036, _crcTable1036, canonicalSaveString, crc32Hex, saveCrc32, SAVE_KEYS_1032, sanitizeSaveText, buildSaveData, _saveEnvelopeMeta, snapshotKnownSaveAt, noteSaveConflict, saveConflictCheck, save, exportSaveData, parseSaveBackup, importSaveData, downloadSaveBackup, load, isWall, moveEntity, mouseWorld, hasLOS, joyVec, drawTile, poly, circ, ell, line, drawWeaponShape, CHAR_SPRITE_ALIAS, charSpriteKey, charSpriteConfig, bossSpriteFloor, bossSpriteConfig, SpriteAssets, spriteFlip, spriteDrawRect, drawSpriteImage, drawSpriteBaseline, drawHero, drawMonsterArt, drawEntity, NPC_PROP_SPRITE, npcSpriteFor, npcDrawRect, drawNpcProp, DROP_PARTICLE_MAX, dropStyleOf, _dropIconCache, dropIconImage, drawGroundDrop, EXIT_PARTICLE_MAX, drawExitPortal, hpColor, drawCentralPortal, fogActive, CULL_MARGIN_PX, VIEWPORT_LOCK, visibleTileBounds, screenPos, inCullView, isExploredTile, shouldDrawObject, floorTheme, weatherKind, weatherCap, updateWeatherParticles, drawWeatherParticles, drawThemeTileDetail, drawGear, hash2, sceneZoneAt, trapPhaseAt, scr, labelBandAlpha1044, labelOnScreen1017, queueTopLabel1044, drawTopLabels1044, drawEdgeFill1046R, drawDungeonLight1046, NPC_TEMPLATE_1046, drawNpcTemplate1046, drawLabel, OCCLUSION_1041, occlusionAlpha1041, drawTownRiver1041, drawDecor, drawDummy, drawObstacle104, drawDungeonEntrance, drawReturnCircle, drawExitStairs, drawTreasureChest, drawBossGate, draw, SOUND_SETTING_KEY, _soundSettingLoad, SoundSynth, unlockAudio, peekSave, clearAllSaves, initEngine };
