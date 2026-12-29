@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-4）
 // engine_core.js — 引擎核心（根目錄）：共享狀態 S、等距投影、碰撞、Y-Sorting 渲染、Web Audio、存檔 CRC32（由 10-5-3 託管單檔 bundle engine_core 區段拆出，數值不改）。
 
-import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor } from './data/index.js?v=10-6-1';
-import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-1';
-import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-1';
+import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065 } from './data/index.js?v=10-6-5';
+import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-5';
+import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-5';
 
 var S = { saoMenuOpen: false, onboardingActive: true, introWarnOpen: false, audioCtx: null, vfxFx: [], switchFlashT: 0, groundDrops: [], partner: null, W: 0, H: 0, player: null, monsters: [], floaters: [], banner: "", bannerT: 0, bannerColor: null, shake: 0, paused: false, time: 0, hitstopT: 0, lastSave: 0, _staleTab: false, _tabId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), _knownSaveAt: {}, _conflictNotedAt: 0, _lastBannerLogged: "", _npcLogAt: {}, map: { w: 20, h: 20, walls: null, pillars: [], props: [], decor: [], traps: [], chest: null, bossDoor: null, seed: 0 }, fogSeen: new Set, lastFogCell: "", lastLabEntrance: null, fieldGuideT: 0, cam: { x: 0, y: 0 }, last: performance.now(), fps: 60, sprintTrail: [], joyId: null, isChatExpanded: false, /* 10-3-7 對話窗預設收合為💬鈕 */ _lastMiniDraw: 0, gmUnlocked: false, godMode: false, showSpriteBaseline: false, chatInputOpen: false, guideActive: false, guideStep: 0, guidePhase: "opening", guideTargetKind: null, camFocus: null, sakuraRainT: 0, weatherParticles: [], iceVel: { x: 0, y: 0 } };
 function drawSkillVfx() {
@@ -104,6 +104,10 @@ function walkable(x, y) {
   if (isWaterCell(x, y))
     return false;
   if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y)) /* 10-4-1：河道不可穿越（橋面除外） */
+    return false;
+  if (S.player && S.player.scene === "TOWN" && S.player.floor === 1 && townRingCanalAt1065(x, y)) /* 10-6-5：環形水道不可涉水，僅橋可跨 */
+    return false;
+  if (S.player && S.player.scene === "FIELD" && (fieldShapeBlocked1065(S.player.floor, x, y) && !(S.map.labEntrance104 && Math.hypot(x - S.map.labEntrance104.x, y - S.map.labEntrance104.y) <= 3.2) || fieldRiverAt1065(S.player.floor, x, y))) /* 10-6-5：野外有機邊界山壁＋蜿蜒河道（橋面除外） */
     return false;
   if (S.map.walls) {
     const gx = Math.floor(x), gy = Math.floor(y);
@@ -902,6 +906,10 @@ function isWall(x, y) {
     return true;
   if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y)) /* 10-4-1：河道擋移動（橋面除外） */
     return true;
+  if (S.player && S.player.scene === "TOWN" && S.player.floor === 1 && townRingCanalAt1065(x, y)) /* 10-6-5：環形水道擋移動（橋面除外） */
+    return true;
+  if (S.player && S.player.scene === "FIELD" && (fieldShapeBlocked1065(S.player.floor, x, y) && !(S.map.labEntrance104 && Math.hypot(x - S.map.labEntrance104.x, y - S.map.labEntrance104.y) <= 3.2) || fieldRiverAt1065(S.player.floor, x, y))) /* 10-6-5：野外山壁邊界＋河道擋移動 */
+    return true;
   if (x < 0.6 || y < 0.6 || x > S.map.w - 0.6 || y > S.map.h - 0.6)
     return true;
   if (S.map.walls) {
@@ -1094,7 +1102,7 @@ var SpriteAssets = {
         /* 10-5-4 預載失敗 cache-bust 重試一次（Pages 快取舊 404/混版），再失敗才標 error */
         if (!img.getAttribute("data-retry1054")) {
           img.setAttribute("data-retry1054", "1");
-          img.src = String(cfg.src).split("?")[0] + "?v=10-6-1&r=1";
+          img.src = String(cfg.src).split("?")[0] + "?v=10-6-5&r=1";
           return;
         }
         settled = true;
@@ -1691,10 +1699,11 @@ function drawEntity(e, color, r, label, isPlayer) {
   ctx.beginPath();
   ctx.ellipse(cx, cy, r, r / 2, 0, 0, 7);
   ctx.fill();
+  let _heroRect1062 = null;
   if (isPlayer)
-    drawHero(e, S.player.leaderId, r, true, cx, cy);
+    _heroRect1062 = drawHero(e, S.player.leaderId, r, true, cx, cy);
   else if (e.id && CHAR_STYLE[e.id])
-    drawHero(e, e.id, r, false, cx, cy);
+    _heroRect1062 = drawHero(e, e.id, r, false, cx, cy);
   else if (e.cfg)
     drawMonsterArt(e, r, cx, cy);
   else {
@@ -1752,7 +1761,16 @@ function drawEntity(e, color, r, label, isPlayer) {
     ctx.stroke();
     ctx.restore();
   }
-  if (label) drawLabel(label, cx, cy - r * 2.6 - (e.z || 0) * 40, "#ffffff", 12); /* 10-4-6 A2：高對比名牌 Pill＋避讓 */
+  if (label) {
+    const _isHero1062 = isPlayer || (S.partner && e === S.partner);
+    if (_isHero1062) { /* 10-6-2 隊長/搭檔名牌在全身小圖上方、底邊與小圖頂邊留 8px 間距完全不蓋小圖（兩態）；NPC/怪物走原偏移不動 */
+      const _spriteTop1062 = _heroRect1062 && typeof _heroRect1062.y === "number" ? _heroRect1062.y : cy - r * 3.07 - 4 - (e.z || 0) * 40; /* 透明圖=sprite rect 頂邊；程式繪圖=髮頂(by-r*1.72,by=cy-r*1.35+bob)再扣 bob/武器最高點保守 4px */
+      const _labelCy1062 = _spriteTop1062 - 8 - 4; /* 名牌 Pill 底邊=cy+4，故底邊距小圖頂邊恰 8px（避讓只會再往上） */
+      const _drawn1062 = drawLabel(label, cx, _labelCy1062, "#ffffff", 12);
+      S._heroLabel1062 = S._heroLabel1062 || {};
+      S._heroLabel1062[isPlayer ? "player" : "partner"] = { text: label, spriteTop: _spriteTop1062, labelBottom: _drawn1062 ? _drawn1062.bottom : null, gap: _drawn1062 ? _spriteTop1062 - _drawn1062.bottom : null, mode: _heroRect1062 ? "sprite" : "proc", drawn: !!_drawn1062 };
+    } else drawLabel(label, cx, cy - r * 2.6 - (e.z || 0) * 40, "#ffffff", 12); /* 10-4-6 A2：高對比名牌 Pill＋避讓（怪物/NPC 不變） */
+  }
 }
 var NPC_PROP_SPRITE = { questBlack: "BLACK_SWORDSMAN", storyRapier: "FLASH_RAPIER", storyElf: "SACHI", questElf9: "SACHI", storyAxe: "LISBETH", questAxe6: "AGIL_AXE", questSilica: "SILICA_TAMER", questKlein: "KLEIN_KATANA", questRapier: "FLASH_RAPIER", questPaladin: "YUI" };
 function npcSpriteFor(p) {
@@ -2317,6 +2335,14 @@ function sceneZoneAt(x, y) {
       return { zone: "townBridge1041", color: alt ? th2.bridgeStone : th2.bridgeStoneAlt };
     if (townRiverAt1041(cx, cy))
       return { zone: "townRiver1041", color: alt ? th2.river[1] : th2.river[2] };
+    if (f === 1 && townRingCanalAt1065(cx, cy)) /* 10-6-5 環形水道 */
+      return { zone: "townRingCanal1065", color: alt ? th2.river[1] : th2.river[2] };
+    if (f === 1 && townRingBridgeAt1065(cx, cy))
+      return { zone: "townRingBridge1065", color: alt ? th2.bridgeStone : th2.bridgeStoneAlt };
+    if (f === 1 && Math.hypot(cx - RADIAL_TOWN_1065.cx, cy - RADIAL_TOWN_1065.cy) <= 3.8)
+      return { zone: "radialPlaza1065", color: alt ? "#d8dce6" : "#c2c9d8" };
+    if (f === 1 && townRadialRoadAt1065(cx, cy))
+      return { zone: "radialRoad1065", color: alt ? th2.road : th2.roadAlt };
     if (Math.hypot(cx - T.plaza.cx, cy - T.plaza.cy) <= T.plaza.r)
       return { zone: "plaza", color: alt ? th2.plaza[0] : th2.plaza[1] };
     if (Math.abs(cx - 16) <= 1.2 || Math.abs(cy - 13) <= 1.2)
@@ -2334,6 +2360,12 @@ function sceneZoneAt(x, y) {
       return { zone: "outpost", color: alt ? bp1045.outpost[0] : bp1045.outpost[1] };
     if (Math.hypot(cx - F.start.x, cy - F.start.y) <= F.start.r)
       return { zone: "fieldStart", color: alt ? bp1045.start[0] : bp1045.start[1] };
+    if (f !== 4 && fieldShapeBlocked1065(f, cx, cy)) /* 10-6-5 山谷邊界山壁 */
+      return { zone: "fieldMountain1065", color: alt ? "#5a5e52" : "#4c5044" };
+    if (fieldRiverAt1065(f, cx, cy)) /* 10-6-5 蜿蜒河道 */
+      return { zone: "fieldRiver1065", color: alt ? bp1045.river[1] : bp1045.river[2] };
+    if (f !== 4 && fieldRiverBridgeAt1065(cx, cy))
+      return { zone: "fieldBridge1065", color: alt ? "#b8a888" : "#a89878" };
     if (f === 4) {
       if (Math.abs(cx - 21) <= 1.3 || Math.abs(cy - 21) <= 1.3 || Math.abs(cy - 3) <= 1.3 || Math.abs(cy - 39) <= 1.3 || Math.abs(cx - 39) <= 1.3)
         return { zone: "bridge", color: alt ? th.bridgeColor : th.bridgeAlt };
@@ -2347,6 +2379,8 @@ function sceneZoneAt(x, y) {
     }
     if (f === 10 && Math.abs(cx - 21) <= 1.6)
       return { zone: "carpet", color: alt ? th.carpetColor : "#6a1e2e" };
+    if (fieldPathAt1065(cx, cy)) /* 10-6-5 蜿蜒土路 */
+      return { zone: "fieldPath1065", color: alt ? "#c9b18a" : "#bfa87e" };
     if (f >= 4)
       return { zone: "theme", color: alt ? th.tileMainColor : th.tileSubColor };
     return { zone: "grassland", color: alt ? th.tileMainColor : th.tileSubColor };
@@ -2523,7 +2557,7 @@ function drawNpcTemplate1046(p, cx, cy) { /* A1：人形模板（影/腿/袍甲/
 }
 function drawLabel(text, cx, cy, color, size) {
   const _origText1011 = text; text = stripKeyHint1011(text); /* 10-5-11：顯示剝鍵位、查核用原名 */
-  if (!labelOnScreen1017(cx, cy)) { (S._labelsSkipped1017 = S._labelsSkipped1017 || []).push(_origText1011); return; } /* 10-5-17：離屏不畫名牌（城鎮防疊 alpha 邏輯保留於下方） */
+  if (!labelOnScreen1017(cx, cy)) { (S._labelsSkipped1017 = S._labelsSkipped1017 || []).push(_origText1011); return null; } /* 10-5-17：離屏不畫名牌（城鎮防疊 alpha 邏輯保留於下方） */
   (S._labelsDrawn1017 = S._labelsDrawn1017 || []).push(_origText1011);
   /* 10-4-6 A2/B6：高對比名牌 Pill（深墨底＋亮字＋描邊，依群系切換）＋同幀避讓＋右上小地圖安全區避讓 */
   ctx.save();
@@ -2567,6 +2601,7 @@ function drawLabel(text, cx, cy, color, size) {
   ctx.fillText(text, cx, cy);
   ctx.restore();
   ctx.textAlign = "left";
+  return { cx, cy, w: _w + 14, h: _h, top: cy - _sz - 3, bottom: cy - _sz - 3 + _h }; /* 10-6-2 名牌 Pill 幾何（供隊長/搭檔間距量測） */
 }
 /* ===== 10-4-1 遮擋半透明（雙平台同一套）=====
    等角投影下物件深度 = x+y；玩家深度較小（在物件後方）且螢幕水平位置
@@ -2665,12 +2700,218 @@ function drawTownRiver1041() {
   }
   ctx.restore();
 }
+
+/* ===== 10-6-5 放射主城／野外有機地形疊繪（地板之上、物件之下，無柔和陰影）===== */
+function drawRadialTown1065() {
+  if (!S.player || S.player.floor !== 1) return;
+  const th2 = townThemeForFloor(1), R = RADIAL_TOWN_1065;
+  ctx.save();
+  /* 放射石板大道 */
+  ctx.lineCap = "round";
+  for (const r of R.roads) {
+    const a = scr(r[0], r[1]), b = scr(r[2], r[3]);
+    ctx.strokeStyle = "rgba(90,78,60,.55)"; ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = th2.road; ctx.lineWidth = 28;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,250,235,.5)"; ctx.lineWidth = 2; ctx.setLineDash([10, 12]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 環形水道（護城河）＋石岸 */
+  const ringPts = (rr) => { const pts = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2; pts.push(scr(R.cx + Math.cos(a) * rr, R.cy + Math.sin(a) * rr)); } return pts; };
+  const strokeRing = (rr, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ringPts(rr).forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.stroke(); };
+  strokeRing(R.ringR, th2.bank, 30);
+  strokeRing(R.ringR, th2.river[1], 22);
+  strokeRing(R.ringR, rgba1045(th2.river[0], 0.45), 10);
+  /* 環形水道橋面（五座） */
+  for (const ba of R.bridgeAng) {
+    const a = scr(R.cx + Math.cos(ba) * (R.ringR - 1.1), R.cy + Math.sin(ba) * (R.ringR - 1.1));
+    const b = scr(R.cx + Math.cos(ba) * (R.ringR + 1.1), R.cy + Math.sin(ba) * (R.ringR + 1.1));
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 30;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y + 5); ctx.lineTo(b.x, b.y + 5); ctx.stroke();
+    ctx.strokeStyle = th2.bridgeStone; ctx.lineWidth = 26;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = th2.bridgeStoneAlt; ctx.lineWidth = 2;
+    for (let k = -2; k <= 2; k++) { const t = 0.5 + k * 0.16, px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t; ctx.beginPath(); ctx.moveTo(px - 11, py - 6); ctx.lineTo(px + 11, py + 6); ctx.stroke(); }
+  }
+  /* 中央廣場同心石紋＋噴泉（環繞傳送門） */
+  for (const rr of [3.8, 3.0, 2.2]) strokeRing(rr, "rgba(120,128,145,.55)", 3);
+  const fc = scr(R.cx, R.cy);
+  ctx.fillStyle = "rgba(70,150,200,.5)";
+  ctx.beginPath(); ctx.ellipse(fc.x, fc.y + 8, 62, 30, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#9aa4b4"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(fc.x, fc.y + 8, 62, 30, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = "rgba(190,230,255,.85)"; ctx.lineWidth = 2.5;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + S.time * 0.4; ctx.beginPath(); ctx.moveTo(fc.x, fc.y - 26); ctx.quadraticCurveTo(fc.x + Math.cos(a) * 34, fc.y - 34, fc.x + Math.cos(a) * 54, fc.y + 8 + Math.sin(a) * 24); ctx.stroke(); }
+  /* 外圍城牆（南門缺口留出城大道） */
+  ctx.strokeStyle = "#6e7686"; ctx.lineWidth = 10;
+  const wallSeg = (x1, y1, x2, y2) => { const a = scr(x1, y1), b = scr(x2, y2); ctx.beginPath(); ctx.moveTo(a.x, a.y - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke(); };
+  wallSeg(0.4, 0.4, 27.6, 0.4); wallSeg(0.4, 0.4, 0.4, 27.6); wallSeg(27.6, 0.4, 27.6, 27.6);
+  wallSeg(0.4, 27.6, 14.2, 27.6); wallSeg(17.8, 27.6, 27.6, 27.6);
+  ctx.restore();
+}
+function drawFieldTerrain1065() {
+  if (!S.player || S.player.floor === 4) return; /* F4 水都維持既有橋面水域 */
+  const bp = biomeForFloor1045(S.player.floor);
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  /* 蜿蜒河道＋石岸 */
+  const riverPts = (off) => { const pts = []; for (let y = -0.5; y <= 42.5; y += 0.7) pts.push(scr(fieldRiverCenterX1065(y) + off, y)); return pts; };
+  const strokePts = (pts, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); };
+  strokePts(riverPts(0), bp.bank || "#8a7a5c", 34);
+  strokePts(riverPts(0), bp.river[1], 24);
+  strokePts(riverPts(0), rgba1045(bp.river[0], 0.4), 11);
+  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 22; i++) { const y = (i * 1.97 + S.time * 0.7) % 42, a = scr(fieldRiverCenterX1065(y) - 0.3, y), b = scr(fieldRiverCenterX1065(y) + 0.25, y + 0.5); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  /* 三座石橋 */
+  for (const by of FIELD_SHAPE_1065.riverBridgesY) {
+    const cxr = fieldRiverCenterX1065(by), a = scr(cxr - 2.3, by), b = scr(cxr + 2.3, by);
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 32; ctx.beginPath(); ctx.moveTo(a.x, a.y + 6); ctx.lineTo(b.x, b.y + 6); ctx.stroke();
+    ctx.strokeStyle = "#b8a888"; ctx.lineWidth = 27; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = "rgba(90,78,60,.6)"; ctx.lineWidth = 2;
+    for (let k = -3; k <= 3; k++) { const t = 0.5 + k * 0.13, px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t; ctx.beginPath(); ctx.moveTo(px - 8, py - 12); ctx.lineTo(px + 8, py + 12); ctx.stroke(); }
+    const lc = scr(cxr, by + 1.7); drawLabel("石橋", lc.x, lc.y + 12, "#dff2ff", 12);
+  }
+  /* 山谷邊界：沿有機邊界畫岩壁折線＋松樹剪影（碰撞同 fieldShapeBlocked1065） */
+  ctx.fillStyle = "rgba(52,56,46,.85)";
+  for (let y = 0.5; y <= 41.5; y += 1.6) for (const side of [0, 1]) {
+    const x = side ? 41.3 - 1.7 * Math.pow(Math.max(0, Math.sin(y * 0.37 + 4.0)), 2) : 0.7 + 1.7 * Math.pow(Math.max(0, Math.sin(y * 0.42 + 1.3)), 2);
+    if (Math.hypot(x - 2, y - 2) <= 3.4) continue;
+    const q = scr(side ? x + 0.7 : x - 0.7, y);
+    ctx.beginPath(); ctx.moveTo(q.x - 26, q.y + 8); ctx.lineTo(q.x, q.y - 42 - ((y * 7) % 18)); ctx.lineTo(q.x + 26, q.y + 8); ctx.closePath(); ctx.fill();
+  }
+  for (let x = 0.5; x <= 41.5; x += 1.6) for (const side of [0, 1]) {
+    const y = side ? 41.3 - 1.7 * Math.pow(Math.max(0, Math.sin(x * 0.34 + 0.7)), 2) : 0.7 + 1.7 * Math.pow(Math.max(0, Math.sin(x * 0.40 + 2.6)), 2);
+    if (Math.hypot(x - 2, y - 2) <= 3.4) continue;
+    const q = scr(x, side ? y + 0.7 : y - 0.7);
+    ctx.beginPath(); ctx.moveTo(q.x - 26, q.y + 8); ctx.lineTo(q.x, q.y - 42 - ((x * 5) % 18)); ctx.lineTo(q.x + 26, q.y + 8); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawDecor(d) {
   const c = scr(d.x, d.y), { x: cx, y: cy } = c, t = S.time, th2 = townThemeForFloor(S.player && S.player.floor || 1), grp1045 = biomeGroup1045(S.player && S.player.floor || 1);
   ctx.save();
   const _occ1041 = occlusionAlpha1041(d); /* 10-4-1：玩家在物件後方時半透明 */
   ctx.globalAlpha = _occ1041;
-  if (d.kind === "stall" || d.kind === "workshop") {
+  if (d.kind === "cathedral1065" || d.kind === "clockTower1065" || d.kind === "colonnade1065" || d.kind === "cart1065" || d.kind === "barrel1065" || d.kind === "crate1065" || d.kind === "bench1065" || d.kind === "wallTower1065" || d.kind === "cliff1065" || d.kind === "pine1065" || d.kind === "signpost1065" || d.kind === "fence1065") {
+    /* 10-6-5 放射主城／野外地形元件（程式繪製、純色幾何、無柔和陰影） */
+    const biome1065 = biomeForFloor1045(S.player && S.player.floor || 1);
+    ctx.fillStyle = "rgba(0,0,0,.32)";
+    ctx.beginPath(); ctx.ellipse(cx, cy + 2, d.kind === "cathedral1065" ? 92 : d.kind === "cliff1065" ? 58 : 30, d.kind === "cathedral1065" ? 20 : 10, 0, 0, 7); ctx.fill();
+    if (d.kind === "cathedral1065") {
+      /* 黑鋼大聖堂：石基座＋雙尖塔＋中央圓頂＋玫瑰窗 */
+      ctx.fillStyle = "#3a3f4a"; ctx.fillRect(cx - 86, cy - 92, 172, 92);
+      ctx.fillStyle = "#2c3038"; ctx.fillRect(cx - 86, cy - 92, 34, 92); ctx.fillRect(cx + 52, cy - 92, 34, 92);
+      ctx.fillStyle = "#4a505e"; ctx.fillRect(cx - 92, cy - 100, 184, 12);
+      for (const sx of [-69, 69]) {
+        ctx.fillStyle = "#22262e"; ctx.beginPath(); ctx.moveTo(cx + sx - 20, cy - 98); ctx.lineTo(cx + sx, cy - 178); ctx.lineTo(cx + sx + 20, cy - 98); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffd76a"; ctx.fillRect(cx + sx - 2, cy - 188, 4, 12); ctx.fillRect(cx + sx - 6, cy - 184, 12, 3);
+        ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(cx + sx, cy - 66, 7, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = "#1f232c"; ctx.beginPath(); ctx.arc(cx, cy - 96, 58, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#343a46"; ctx.beginPath(); ctx.arc(cx - 14, cy - 96, 44, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffd76a"; ctx.fillRect(cx - 2, cy - 176, 4, 24); ctx.fillRect(cx - 8, cy - 168, 16, 4);
+      ctx.strokeStyle = "#8a94a8"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy - 58, 24, 0, 7); ctx.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(cx, cy - 58); ctx.lineTo(cx + Math.cos(a) * 24, cy - 58 + Math.sin(a) * 24); ctx.stroke(); }
+      ctx.fillStyle = "#7ab8d8"; ctx.beginPath(); ctx.arc(cx, cy - 58, 9, 0, 7); ctx.fill();
+      ctx.fillStyle = "#171a20"; ctx.beginPath(); ctx.moveTo(cx - 18, cy); ctx.lineTo(cx - 18, cy - 34); ctx.arc(cx, cy - 34, 18, Math.PI, 0); ctx.lineTo(cx + 18, cy); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#c8b88a"; ctx.lineWidth = 3; ctx.stroke();
+      for (const wx of [-44, 44]) { ctx.fillStyle = "#ffe9a8"; ctx.fillRect(cx + wx - 6, cy - 44, 12, 26); }
+      if (d.label) drawLabel(d.label, cx, cy - 198, "#ffe9c4", 14);
+    } else if (d.kind === "clockTower1065") {
+      ctx.fillStyle = "#8a7a62"; ctx.fillRect(cx - 24, cy - 132, 48, 132);
+      ctx.fillStyle = "#6e5f4c"; ctx.fillRect(cx - 24, cy - 132, 12, 132);
+      ctx.fillStyle = "#a89880"; ctx.fillRect(cx - 30, cy - 140, 60, 12);
+      ctx.fillStyle = "#7a3a2e"; ctx.beginPath(); ctx.moveTo(cx - 34, cy - 138); ctx.lineTo(cx, cy - 190); ctx.lineTo(cx + 34, cy - 138); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f6f0dc"; ctx.beginPath(); ctx.arc(cx, cy - 108, 19, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#4a3a28"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy - 108, 19, 0, 7); ctx.stroke();
+      const ha = t * 0.02, ma = t * 0.24;
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy - 108); ctx.lineTo(cx + Math.sin(ha) * 10, cy - 108 - Math.cos(ha) * 10); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - 108); ctx.lineTo(cx + Math.sin(ma) * 15, cy - 108 - Math.cos(ma) * 15); ctx.stroke();
+      ctx.fillStyle = "#3a2e20"; ctx.fillRect(cx - 9, cy - 42, 18, 42);
+      if (d.label) drawLabel(d.label, cx, cy - 200, "#ffe9c4", 13);
+    } else if (d.kind === "colonnade1065") {
+      ctx.fillStyle = "#b3a58e"; ctx.fillRect(cx - 15, cy - 8, 30, 8);
+      ctx.fillStyle = "#d8cbb2"; ctx.fillRect(cx - 10, cy - 78, 20, 70);
+      ctx.fillStyle = "#b3a58e"; ctx.fillRect(cx - 10, cy - 78, 6, 70);
+      ctx.strokeStyle = "rgba(110,95,76,.55)"; ctx.lineWidth = 2;
+      for (const gx of [-4, 2, 8]) { ctx.beginPath(); ctx.moveTo(cx + gx, cy - 76); ctx.lineTo(cx + gx, cy - 10); ctx.stroke(); }
+      ctx.fillStyle = "#c9b896"; ctx.fillRect(cx - 16, cy - 90, 32, 12);
+      ctx.fillStyle = "#a89880"; ctx.fillRect(cx - 18, cy - 96, 36, 7);
+    } else if (d.kind === "cart1065") {
+      ctx.fillStyle = "#6e5238"; ctx.fillRect(cx - 42, cy - 42, 84, 30);
+      ctx.fillStyle = "#8a6a44"; ctx.fillRect(cx - 42, cy - 42, 84, 8);
+      ctx.strokeStyle = "#4a3826"; ctx.lineWidth = 3;
+      for (const px of [-28, -9, 9, 28]) { ctx.beginPath(); ctx.moveTo(cx + px, cy - 42); ctx.lineTo(cx + px, cy - 12); ctx.stroke(); }
+      ctx.fillStyle = "rgba(232,220,196,.95)"; ctx.beginPath(); ctx.arc(cx - 8, cy - 42, 30, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#b3a58e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx - 8, cy - 42, 30, Math.PI, 0); ctx.stroke();
+      for (const wx of [-28, 28]) {
+        ctx.fillStyle = "#4a3428"; ctx.beginPath(); ctx.arc(cx + wx, cy - 10, 15, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + wx, cy - 10, 11, 0, 7); ctx.stroke();
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(cx + wx - Math.cos(a) * 11, cy - 10 - Math.sin(a) * 11); ctx.lineTo(cx + wx + Math.cos(a) * 11, cy - 10 + Math.sin(a) * 11); ctx.stroke(); }
+      }
+      ctx.strokeStyle = "#6e5238"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx + 42, cy - 26); ctx.lineTo(cx + 66, cy - 8); ctx.stroke();
+      if (d.label) drawLabel(d.label, cx, cy - 86, "#ffe9c4", 12);
+    } else if (d.kind === "barrel1065") {
+      ctx.fillStyle = "#7a5a3a"; ctx.beginPath(); ctx.moveTo(cx - 15, cy); ctx.quadraticCurveTo(cx - 20, cy - 22, cx - 13, cy - 42); ctx.lineTo(cx + 13, cy - 42); ctx.quadraticCurveTo(cx + 20, cy - 22, cx + 15, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#9a744a"; ctx.beginPath(); ctx.ellipse(cx, cy - 42, 13, 5, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#3a3f4a"; ctx.lineWidth = 4;
+      for (const by of [-34, -20, -7]) { ctx.beginPath(); ctx.moveTo(cx - 17, cy + by); ctx.lineTo(cx + 17, cy + by); ctx.stroke(); }
+    } else if (d.kind === "crate1065") {
+      ctx.fillStyle = "#9a744a"; ctx.fillRect(cx - 22, cy - 40, 44, 40);
+      ctx.fillStyle = "#b38a56"; ctx.fillRect(cx - 22, cy - 40, 44, 9);
+      ctx.strokeStyle = "#6e5238"; ctx.lineWidth = 4; ctx.strokeRect(cx - 22, cy - 40, 44, 40);
+      ctx.beginPath(); ctx.moveTo(cx - 22, cy - 40); ctx.lineTo(cx + 22, cy); ctx.moveTo(cx + 22, cy - 40); ctx.lineTo(cx - 22, cy); ctx.stroke();
+    } else if (d.kind === "bench1065") {
+      ctx.fillStyle = "#8a6a44"; ctx.fillRect(cx - 34, cy - 24, 68, 8);
+      ctx.fillStyle = "#6e5238"; ctx.fillRect(cx - 34, cy - 44, 68, 7); ctx.fillRect(cx - 34, cy - 34, 68, 5);
+      ctx.fillStyle = "#4a4a52"; ctx.fillRect(cx - 30, cy - 16, 7, 16); ctx.fillRect(cx + 23, cy - 16, 7, 16);
+      ctx.fillRect(cx - 32, cy - 44, 6, 28); ctx.fillRect(cx + 26, cy - 44, 6, 28);
+    } else if (d.kind === "wallTower1065") {
+      ctx.fillStyle = "#9a8f7c"; ctx.fillRect(cx - 30, cy - 108, 60, 108);
+      ctx.fillStyle = "#7c7260"; ctx.fillRect(cx - 30, cy - 108, 16, 108);
+      ctx.fillStyle = "#b3a58e";
+      for (let i = 0; i < 4; i++) ctx.fillRect(cx - 32 + i * 17, cy - 126, 12, 20);
+      ctx.fillStyle = "#a89880"; ctx.fillRect(cx - 34, cy - 110, 68, 10);
+      ctx.fillStyle = "#7a3a2e"; ctx.beginPath(); ctx.moveTo(cx - 26, cy - 124); ctx.lineTo(cx, cy - 162); ctx.lineTo(cx + 26, cy - 124); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffe9a8"; ctx.fillRect(cx - 6, cy - 88, 12, 20);
+      ctx.strokeStyle = "#c63a2e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy - 162); ctx.lineTo(cx, cy - 184); ctx.stroke();
+      ctx.fillStyle = "#c63a2e"; ctx.beginPath(); ctx.moveTo(cx, cy - 184); ctx.lineTo(cx + 22, cy - 178 + Math.sin(t * 3 + d.x) * 2); ctx.lineTo(cx, cy - 170); ctx.closePath(); ctx.fill();
+      if (d.label) drawLabel(d.label, cx, cy - 196, "#ffe9c4", 12);
+    } else if (d.kind === "cliff1065") {
+      const rock = biome1065.rock || ["#5d6472", "#6b7280", "#7a8194"];
+      ctx.fillStyle = rock[0]; ctx.beginPath(); ctx.moveTo(cx - 56, cy); ctx.lineTo(cx - 40, cy - 66); ctx.lineTo(cx - 12, cy - 96); ctx.lineTo(cx + 22, cy - 78); ctx.lineTo(cx + 52, cy - 34); ctx.lineTo(cx + 56, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = rock[1]; ctx.beginPath(); ctx.moveTo(cx - 12, cy - 96); ctx.lineTo(cx + 22, cy - 78); ctx.lineTo(cx + 30, cy); ctx.lineTo(cx - 6, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = rock[2]; ctx.beginPath(); ctx.moveTo(cx - 40, cy - 66); ctx.lineTo(cx - 12, cy - 96); ctx.lineTo(cx - 6, cy - 40); ctx.lineTo(cx - 30, cy - 30); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.28)"; ctx.lineWidth = 3;
+      for (const ly of [-58, -38, -18]) { ctx.beginPath(); ctx.moveTo(cx - 42, cy + ly + 14); ctx.lineTo(cx + 44, cy + ly); ctx.stroke(); }
+      ctx.fillStyle = biome1065.rockMoss || "rgba(90,160,90,.8)";
+      ctx.beginPath(); ctx.ellipse(cx - 8, cy - 92, 30, 8, -0.18, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 30, cy - 64, 18, 6, 0.2, 0, 7); ctx.fill();
+    } else if (d.kind === "pine1065") {
+      const can = biome1065.canopy || ["#2e6e3e", "#3d8a4e", "#57a85e"];
+      ctx.fillStyle = biome1065.trunk || "#4a3428"; ctx.fillRect(cx - 6, cy - 34, 12, 34);
+      for (let i = 0; i < 3; i++) {
+        const w2 = 46 - i * 11, y2 = cy - 26 - i * 30;
+        ctx.fillStyle = can[Math.min(i, can.length - 1)];
+        ctx.beginPath(); ctx.moveTo(cx - w2, y2); ctx.lineTo(cx, y2 - 48); ctx.lineTo(cx + w2, y2); ctx.closePath(); ctx.fill();
+      }
+      if ((S.player && S.player.floor || 1) >= 16) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.moveTo(cx - 14, cy - 116); ctx.lineTo(cx, cy - 144); ctx.lineTo(cx + 14, cy - 116); ctx.closePath(); ctx.fill(); }
+    } else if (d.kind === "signpost1065") {
+      ctx.fillStyle = "#6e5238"; ctx.fillRect(cx - 4, cy - 62, 8, 62);
+      ctx.fillStyle = "#9a744a"; ctx.beginPath(); ctx.moveTo(cx - 4, cy - 62); ctx.lineTo(cx + 38, cy - 62); ctx.lineTo(cx + 48, cy - 54); ctx.lineTo(cx + 38, cy - 46); ctx.lineTo(cx - 4, cy - 46); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#8a6a44"; ctx.beginPath(); ctx.moveTo(cx + 4, cy - 42); ctx.lineTo(cx - 34, cy - 42); ctx.lineTo(cx - 44, cy - 35); ctx.lineTo(cx - 34, cy - 28); ctx.lineTo(cx + 4, cy - 28); ctx.closePath(); ctx.fill();
+      if (d.label) drawLabel(d.label, cx, cy - 74, "#ffe9c4", 12);
+    } else if (d.kind === "fence1065") {
+      ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx - 38, cy - 30); ctx.lineTo(cx + 38, cy - 38); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 38, cy - 14); ctx.lineTo(cx + 38, cy - 22); ctx.stroke();
+      ctx.lineCap = "butt";
+      ctx.fillStyle = "#6e5238";
+      for (const px of [-32, 0, 32]) ctx.fillRect(cx + px - 5, cy - 46 + (px === 32 ? -6 : 0), 10, 46);
+    }
+  } else
+ if (d.kind === "stall" || d.kind === "workshop") {
     const w = d.kind === "workshop" ? 104 : 88, h = d.kind === "workshop" ? 86 : 70;
     ctx.fillStyle = "rgba(0,0,0,.35)";
     ctx.beginPath();
@@ -4283,7 +4524,7 @@ function draw() {
       }
     }
   }
-  { const _mm1046 = document.getElementById("miniMap"); S._miniRect1046 = (_mm1046 && S.player.scene !== "BOSS") ? _mm1046.getBoundingClientRect() : null; } /* 10-4-6 B6：名牌避小地圖；10-5-17 首領房小地圖關閉不避讓 */
+  { const _mm1046 = document.getElementById("miniMap"); S._miniRect1046 = (_mm1046 && S.player.scene !== "BOSS" && !document.body.classList.contains("miniBig1062") && !document.body.classList.contains("miniIcon1062")) ? _mm1046.getBoundingClientRect() : null; } /* 10-4-6 B6：名牌避小地圖；10-5-17 首領房不避讓；10-6-2 大地圖置中/小圖示段不避讓（不把名牌推到大地圖下方） */
   if (canvas.width !== Math.round(innerWidth) || canvas.height !== Math.round(innerHeight))
     resize();
   ctx.fillStyle = S.player.scene === "TOWN" ? townThemeForFloor(S.player.floor).bg : S.player.scene === "BOSS" ? "#1e1226" : floorTheme().fieldBgColor;
@@ -4419,7 +4660,8 @@ function draw() {
           drawThemeTileDetail(x, y, sceneZoneAt(x, y).zone);
       }
   }
-  if (S.player.scene === "TOWN") drawTownRiver1041(); /* 10-4-1：河道/橋面在地板之上、物件之下 */
+  if (S.player.scene === "TOWN") { drawTownRiver1041(); drawRadialTown1065(); } /* 10-4-1 河道/橋面；10-6-5 放射主城（F1）地板之上、物件之下 */
+  if (S.player.scene === "FIELD") drawFieldTerrain1065(); /* 10-6-5 野外河道石橋/山谷邊界 */
   if (S.player.scene === "TOWN" || S.player.scene === "FIELD") { /* 10-4-5：群系氛圍罩色 */
     ctx.fillStyle = biomeForFloor1045(S.player.floor).wash;
     ctx.fillRect(-16, -16, S.W + 32, S.H + 32);
@@ -4436,8 +4678,8 @@ function draw() {
     drawables.push({ seg: "bg", x: p.x, y: p.y, d: p.x + p.y, fn: () => drawPillar(p) });
   for (const d of S.map.decor || [])
     drawables.push({ seg: "decor", x: d.x, y: d.y, d: d.x + d.y - 0.05, fn: () => drawDecor(d) });
-  for (const o of S.map.obstacles || []) /* 10-4：不可穿越物件 */
-    drawables.push({ seg: "decor", x: o.x, y: o.y, d: o.x + o.y, fn: () => drawObstacle104(o) });
+  for (const o of S.map.obstacles || []) /* 10-4：不可穿越物件（10-6-5 decorOnly 只碰撞不重複繪製） */
+    if (!o.decorOnly1065) drawables.push({ seg: "decor", x: o.x, y: o.y, d: o.x + o.y, fn: () => drawObstacle104(o) });
   for (const tr of S.map.traps || [])
     drawables.push({ seg: "decor", x: tr.x, y: tr.y, d: tr.x + tr.y - 0.2, fn: () => {
       const c0 = scr(tr.x, tr.y), ph = trapPhaseAt(tr, S.time);
@@ -5117,4 +5359,4 @@ function initEngine() {
   });
 }
 
-export { S, HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, PERF107, setPerfFlag107, drawSkillVfx, isWaterCell, walkable, canvas, ctx, resize, AssetLoader, TileAssets, LandmarkAssets, landmarkDrawSize, landmarkBehindAlpha, drawLandmark, TILE_DRAW, drawFloorTile, drawPillar, worldToScreen, screenToWorld, mulberry, clamp, dist, angDiff, keys, mouse, checksum, SAVE_CRC_SALT_1036, _crcTable1036, canonicalSaveString, crc32Hex, saveCrc32, SAVE_KEYS_1032, sanitizeSaveText, buildSaveData, _saveEnvelopeMeta, snapshotKnownSaveAt, noteSaveConflict, saveConflictCheck, save, exportSaveData, parseSaveBackup, importSaveData, downloadSaveBackup, load, isWall, moveEntity, mouseWorld, hasLOS, joyVec, drawTile, poly, circ, ell, line, drawWeaponShape, CHAR_SPRITE_ALIAS, charSpriteKey, charSpriteConfig, bossSpriteFloor, bossSpriteConfig, SpriteAssets, spriteFlip, spriteDrawRect, drawSpriteImage, drawSpriteBaseline, drawHero, drawMonsterArt, drawEntity, NPC_PROP_SPRITE, npcSpriteFor, npcDrawRect, drawNpcProp, DROP_PARTICLE_MAX, dropStyleOf, _dropIconCache, dropIconImage, drawGroundDrop, EXIT_PARTICLE_MAX, drawExitPortal, hpColor, drawCentralPortal, fogActive, CULL_MARGIN_PX, VIEWPORT_LOCK, visibleTileBounds, screenPos, inCullView, isExploredTile, shouldDrawObject, floorTheme, weatherKind, weatherCap, updateWeatherParticles, drawWeatherParticles, drawThemeTileDetail, drawGear, hash2, sceneZoneAt, trapPhaseAt, scr, labelBandAlpha1044, labelOnScreen1017, queueTopLabel1044, drawTopLabels1044, drawEdgeFill1046R, drawDungeonLight1046, NPC_TEMPLATE_1046, drawNpcTemplate1046, drawLabel, OCCLUSION_1041, occlusionAlpha1041, drawTownRiver1041, drawDecor, drawDummy, drawObstacle104, drawDungeonEntrance, drawReturnCircle, drawExitStairs, drawTreasureChest, drawBossGate, draw, SOUND_SETTING_KEY, _soundSettingLoad, SoundSynth, unlockAudio, peekSave, clearAllSaves, initEngine };
+export { S, HERO_ART_KEY_106, HERO_ART_106, heroArtEnabled106, isHeroArtId106, setHeroArt106, PERF107, setPerfFlag107, drawSkillVfx, isWaterCell, walkable, canvas, ctx, resize, AssetLoader, TileAssets, LandmarkAssets, landmarkDrawSize, landmarkBehindAlpha, drawLandmark, TILE_DRAW, drawFloorTile, drawPillar, worldToScreen, screenToWorld, mulberry, clamp, dist, angDiff, keys, mouse, checksum, SAVE_CRC_SALT_1036, _crcTable1036, canonicalSaveString, crc32Hex, saveCrc32, SAVE_KEYS_1032, sanitizeSaveText, buildSaveData, _saveEnvelopeMeta, snapshotKnownSaveAt, noteSaveConflict, saveConflictCheck, save, exportSaveData, parseSaveBackup, importSaveData, downloadSaveBackup, load, isWall, moveEntity, mouseWorld, hasLOS, joyVec, drawTile, poly, circ, ell, line, drawWeaponShape, CHAR_SPRITE_ALIAS, charSpriteKey, charSpriteConfig, bossSpriteFloor, bossSpriteConfig, SpriteAssets, spriteFlip, spriteDrawRect, drawSpriteImage, drawSpriteBaseline, drawHero, drawMonsterArt, drawEntity, NPC_PROP_SPRITE, npcSpriteFor, npcDrawRect, drawNpcProp, DROP_PARTICLE_MAX, dropStyleOf, _dropIconCache, dropIconImage, drawGroundDrop, EXIT_PARTICLE_MAX, drawExitPortal, hpColor, drawCentralPortal, fogActive, CULL_MARGIN_PX, VIEWPORT_LOCK, visibleTileBounds, screenPos, inCullView, isExploredTile, shouldDrawObject, floorTheme, weatherKind, weatherCap, updateWeatherParticles, drawWeatherParticles, drawThemeTileDetail, drawGear, hash2, sceneZoneAt, trapPhaseAt, scr, labelBandAlpha1044, labelOnScreen1017, queueTopLabel1044, drawTopLabels1044, drawEdgeFill1046R, drawDungeonLight1046, NPC_TEMPLATE_1046, drawNpcTemplate1046, drawLabel, OCCLUSION_1041, occlusionAlpha1041, drawTownRiver1041, drawRadialTown1065, drawFieldTerrain1065, drawDecor, drawDummy, drawObstacle104, drawDungeonEntrance, drawReturnCircle, drawExitStairs, drawTreasureChest, drawBossGate, draw, SOUND_SETTING_KEY, _soundSettingLoad, SoundSynth, unlockAudio, peekSave, clearAllSaves, initEngine };
