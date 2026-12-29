@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-3R）
 // ui_core.js — 介面系統（根目錄）：LINK START、頭像選單、編隊、商店鐵匠、VN 對話 A/B 槽、觸控鍵盤（由 10-5-3 託管單檔 bundle ui_core 區段拆出，數值不改）。
 
-import { ASSET_CONFIG, BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CHARACTER_STORIES, CHARACTER_STORY_LINES, CHAT_CONFIG, CONFIG, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, EQUIP_SLOTS, EQUIP_SLOT_NAMES, FLOOR_CONFIG, FLOOR_STORY_THEMES, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, LOOT_TABLES, MAIN_QUESTS, MEDAL_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, STORY_SCRIPTS, TOWN_RIVER_1041, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, forgeTierFor, getUpgradeLv, isDuplicateOrLowGold, openAchievements, questRewardCol, rarityOfItem, salvageYieldText, sellPriceFor, townRiverCenterY1041, RADIAL_TOWN_1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldShapeBlocked1065 } from './data/index.js?v=10-6-5';
-import { S, SoundSynth, canvas, charSpriteConfig, heroArtEnabled106, isHeroArtId106, setHeroArt106, clamp, clearAllSaves, dist, downloadSaveBackup, fogActive, hasLOS, hpColor, importSaveData, joyVec, keys, line, load, mouse, mulberry, parseSaveBackup, peekSave, sanitizeSaveText, save, unlockAudio, walkable, worldToScreen } from './engine_core.js?v=10-6-5';
-import { TEAM_LOCK_TEXT, activeSignatures, addItem, alchemy, argoUnlocked, bossDropText, buyItem, cancelAutoPath, currentQuest, damagePlayer, ensureCharStates, ensureQuestState, ensureSideState, ensureTeamState, enterScene, equipOfChar, equipPower, exchangeMedal, forgeEquipOf, forgeMaxLv, forgeUpgradeSlot, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, interact, isUpgradeEquip, itemDesc, leader, makeMonster, maxHp, medalStatus, newPlayer, openStoryLine, partnerMaxHp, playerAtk, playerDef, questMonsterTargetIds, questStepText, revealFog, salvageEquip, sellItem, sideQuestAvailable, skipTutorialQ0, spawnRabbit, startAutoPath, startTutorialQ0, storyLineAvailable, storyLineLockReason, syncCharState, syncPartner, toggleGodMode, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tutorialOnEquip, tutorialQ0Text, updateQuestMarkers, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType } from './gameplay_core.js?v=10-6-5';
+import { ASSET_CONFIG, BOSS_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, CHARACTER_STORIES, CHARACTER_STORY_LINES, CHAT_CONFIG, CONFIG, DIALOGUE_PORTRAITS, DIALOGUE_PORTRAIT_ALIASES, EQUIP_SLOTS, EQUIP_SLOT_NAMES, FLOOR_CONFIG, FLOOR_STORY_THEMES, FLOOR_THEMES, INITIAL_QUEST_GUIDE, ITEM_CONFIG, KAYABA_GUIDE_STEPS, KAYABA_OPENING_FOCUS, KAYABA_OPENING_LINES, LOOT_TABLES, MAIN_QUESTS, MEDAL_CONFIG, MONSTER_CONFIG, NPC_CONFIG, ONBOARDING_FLOW, POTION_TIERS_1023, RARITY_TIERS, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, STORY_SCRIPTS, TOWN_RIVER_1041, UPGRADE_CONFIG, VERSION_INFO, WEAPON_TYPES, WEAPON_TYPE_OF, forgeTierFor, getUpgradeLv, isDuplicateOrLowGold, openAchievements, questRewardCol, rarityOfItem, salvageYieldText, sellPriceFor, townRiverCenterY1041, townScale1066, townRiverBridges1066, RADIAL_TOWN_1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldShapeBlocked1065 } from './data/index.js?v=10-6-6';
+import { S, SoundSynth, canvas, charSpriteConfig, heroArtEnabled106, isHeroArtId106, setHeroArt106, clamp, clearAllSaves, dist, downloadSaveBackup, fogActive, hasLOS, hpColor, importSaveData, joyVec, keys, line, load, mouse, mulberry, parseSaveBackup, peekSave, sanitizeSaveText, save, unlockAudio, walkable, worldToScreen } from './engine_core.js?v=10-6-6';
+import { TEAM_LOCK_TEXT, activeSignatures, addItem, alchemy, argoUnlocked, bossDropText, buyItem, cancelAutoPath, currentQuest, damagePlayer, ensureCharStates, ensureQuestState, ensureSideState, ensureTeamState, enterScene, equipOfChar, equipPower, exchangeMedal, forgeEquipOf, forgeMaxLv, forgeUpgradeSlot, getComputedStats, gmAdvanceQuestStep, gmCompleteQuest, gmFullClear, gmKillAll, interact, isUpgradeEquip, itemDesc, leader, makeMonster, maxHp, medalStatus, newPlayer, openStoryLine, partnerMaxHp, playerAtk, playerDef, questMonsterTargetIds, questStepText, revealFog, salvageEquip, sellItem, sideQuestAvailable, skipTutorialQ0, spawnRabbit, startAutoPath, startTutorialQ0, storyLineAvailable, storyLineLockReason, syncCharState, syncPartner, toggleGodMode, tryAttack, tryDodge, trySkill2, trySonic, trySprint, trySwitch, tryUlt, tutorialOnEquip, tutorialQ0Text, updateQuestMarkers, useAntidote, useCrystal, usePotion, usePowerPotion, weaponType } from './gameplay_core.js?v=10-6-6';
 
 
 /* ===== 10-6 主角團程式繪製圖（關閉態）=====
@@ -557,16 +557,43 @@ function closePanel() {
   syncDlgTouch1051(); /* 10-5-1 對話關閉後觸控鍵盤恢復顯示（依手動偏好） */
 }
 var _shopSel = {};
+/* ===== 10-6-6 道具商店數量選擇（董事長指令）=====
+   範圍：道具商店「購買」分頁的消耗品（無 slot）每個可買物品在詳情區有 －／數量／＋；
+   武具商店裝備為單件自動裝備、鍛造為強化/拆解、煉金為固定配方，皆不適用數量（維持原流程）。
+   數量下限 1、上限 min(99, floor(持有Col/單價))；即時總價與買後餘額/不足提示；
+   買不起/未解鎖時確認購買 disabled 且不扣款不入帳；關閉重開（及切換物品/購買後重繪）重置 1。 */
+var _shopQty1066 = 1;
+function shopQtyMax1066(it) { return Math.max(0, Math.min(99, Math.floor(S.player.col / Math.max(1, it.price)))); }
+function shopQtyState1066(cfg, id) {
+  const it = ITEM_CONFIG[id], e = cfg.itemsForSale.find((x) => x.itemId === id);
+  const locked = !!(e && S.player.unlocked < e.unlockFloor), equipped = !!(it.slot && S.player.equip[it.slot] === id);
+  const max = shopQtyMax1066(it);
+  if (max >= 1) _shopQty1066 = Math.max(1, Math.min(max, _shopQty1066));
+  else _shopQty1066 = 1;
+  const total = it.price * _shopQty1066, afford = S.player.col >= total;
+  return { it, locked, equipped, max, qty: _shopQty1066, total, afford, canBuy: !locked && !equipped && afford };
+}
 function shopDetailHtml(cfg, id) {
   const it = ITEM_CONFIG[id];
   if (!it)
     return "";
   const e = cfg.itemsForSale.find((x) => x.itemId === id), locked = e && S.player.unlocked < e.unlockFloor;
-  const equipped = it.slot && S.player.equip[it.slot] === id, afford = S.player.col >= it.price;
+  const equipped = it.slot && S.player.equip[it.slot] === id;
+  const useQty1066 = cfg.shopId === "ITEM_SHOP" && !it.slot; /* 10-6-6 僅道具商店消耗品 */
+  const st1066 = useQty1066 ? shopQtyState1066(cfg, id) : null;
+  const qty1066 = st1066 ? st1066.qty : 1, total1066 = it.price * qty1066, afford = S.player.col >= total1066;
   const canBuy = !locked && !equipped && afford;
   let h = '<div class="shopDetail"><div class="shopDetailName">' + itemIconHtml(id) + "<b>" + it.name + "</b>" + (isUpgradeEquip(id) ? ' <span class="upArrow">⬆</span>' : "") + "</div>";
-  h += "<p>" + itemDesc(id) + "</p><p>持有 x" + (S.player.bag[id] || 0) + (equipped ? "（已裝備）" : "") + "／價格 " + it.price + " Col（持有 " + S.player.col + " Col）" + (locked ? "／第 " + e.unlockFloor + " 層解鎖" : "") + "</p>";
-  h += '<button data-confirm-buy="' + id + '"' + (canBuy ? "" : ' disabled class="buyGrey"') + ">\uD83D\uDCB0確認購買（" + it.price + " Col）" + (!afford ? "（柯爾不足）" : equipped ? "（已裝備）" : locked ? "（未解鎖）" : "") + "</button></div>";
+  h += "<p>" + itemDesc(id) + "</p><p>持有 x" + (S.player.bag[id] || 0) + (equipped ? "（已裝備）" : "") + "／單價 " + it.price + " Col（持有 " + S.player.col + " Col）" + (locked ? "／第 " + e.unlockFloor + " 層解鎖" : "") + "</p>";
+  if (useQty1066) {
+    h += '<div class="shopQty1066" data-shop-qty="' + id + '"><span class="shopQtyLabel1066">數量</span>'
+      + '<button type="button" data-qty-minus="' + id + '" aria-label="減少數量"' + (qty1066 <= 1 || locked ? " disabled" : "") + ">－</button>"
+      + '<span class="shopQtyVal1066" data-qty-val aria-live="polite">' + qty1066 + "</span>"
+      + '<button type="button" data-qty-plus="' + id + '" aria-label="增加數量"' + (qty1066 >= st1066.max || locked ? " disabled" : "") + ">＋</button>"
+      + '<span class="shopQtyMax1066">上限 ' + st1066.max + "（99 與可負擔取小）</span></div>";
+    h += '<p class="shopQtyTotal1066" data-qty-total>總價 ' + total1066 + " Col（" + it.price + " x " + qty1066 + "）／" + (afford ? "買後餘額 " + (S.player.col - total1066) + " Col" : "柯爾不足，還差 " + (total1066 - S.player.col) + " Col") + "</p>";
+  }
+  h += '<button data-confirm-buy="' + id + '" data-buy-qty="' + qty1066 + '"' + (canBuy ? "" : ' disabled class="buyGrey"') + ">\uD83D\uDCB0確認購買" + (useQty1066 ? " x" + qty1066 : "") + "（" + total1066 + " Col）" + (!afford ? "（柯爾不足）" : equipped ? "（已裝備）" : locked ? "（未解鎖）" : "") + "</button></div>";
   return h;
 }
 function shopStockHtml(cfg, after) {
@@ -584,14 +611,29 @@ function bindShopButtons(after) {
   const _root105 = shopWindowOpen105() ? document.getElementById("shopWindow105") : document; /* 10-5 商店視窗內按鈕只綁視窗範圍 */
   _root105.querySelectorAll("[data-select]").forEach((b) => b.onclick = () => {
     _shopSel[b.dataset.shop] = b.dataset.select;
+    _shopQty1066 = 1; /* 10-6-6 切換物品數量重置 */
     if (after)
       after();
+  });
+  _root105.querySelectorAll("[data-qty-plus],[data-qty-minus]").forEach((b) => b.onclick = () => {
+    const _id1066 = b.dataset.qtyPlus || b.dataset.qtyMinus, _cfg1066 = SHOP_CONFIG.ITEM_SHOP;
+    const _st0 = shopQtyState1066(_cfg1066, _id1066);
+    _shopQty1066 = Math.max(1, Math.min(Math.max(1, _st0.max), _shopQty1066 + (b.dataset.qtyPlus ? 1 : -1)));
+    const st = shopQtyState1066(_cfg1066, _id1066), root = b.closest(".shopDetail") || _root105;
+    const val = root.querySelector("[data-qty-val]"), tot = root.querySelector("[data-qty-total]"), buy = root.querySelector("[data-confirm-buy]");
+    const minus = root.querySelector("[data-qty-minus]"), plus = root.querySelector("[data-qty-plus]");
+    if (val) val.textContent = String(st.qty);
+    if (tot) tot.textContent = "總價 " + st.total + " Col（" + st.it.price + " x " + st.qty + "）／" + (st.afford ? "買後餘額 " + (S.player.col - st.total) + " Col" : "柯爾不足，還差 " + (st.total - S.player.col) + " Col");
+    if (minus) minus.disabled = st.qty <= 1 || st.locked;
+    if (plus) plus.disabled = st.qty >= st.max || st.locked;
+    if (buy) { buy.dataset.buyQty = String(st.qty); buy.disabled = !st.canBuy; buy.classList.toggle("buyGrey", !st.canBuy);
+      buy.textContent = "\uD83D\uDCB0確認購買 x" + st.qty + "（" + st.total + " Col）" + (!st.afford ? "（柯爾不足）" : st.locked ? "（未解鎖）" : ""); }
   });
   _root105.querySelectorAll("[data-confirm-buy]").forEach((b) => b.onclick = () => {
     if (b.disabled)
       return;
     b.disabled = true;
-    buyItem(b.dataset.confirmBuy, after);
+    buyItem(b.dataset.confirmBuy, after, Math.max(1, parseInt(b.dataset.buyQty || "1", 10) || 1)); /* 10-6-6 一次扣總價入帳數量 */
   });
   _root105.querySelectorAll("[data-sell]").forEach((b) => b.onclick = () => sellItem(b.dataset.sell, after));
   _root105.querySelectorAll("[data-alchemy]").forEach((b) => b.onclick = () => alchemy(+b.dataset.alchemy));
@@ -616,6 +658,7 @@ function bindShopButtons(after) {
     c.onclick = shopWindowOpen105() ? () => closeShopWindow105() : closePanel; /* 10-5 紅窗離開只關商店回對話 */
 }
 function openItemShop(tab) {
+  _shopQty1066 = 1; /* 10-6-6 關閉重開/切分頁/購買後重繪數量重置 1 */
   tab = tab || "buy";
   const cfg = SHOP_CONFIG.ITEM_SHOP;
   let h = npcHeadHtml("shopItem") + "<h2>" + cfg.npc + " — " + cfg.name + "（持有 " + S.player.col + ' Col）</h2><button data-tab="itemBuy">購買</button><button data-tab="alchemy">素材煉金</button>';
@@ -715,13 +758,15 @@ function requestFloor(f, dest, opts) {
   return true;
 }
 
-/* ===== 10-6-3 右側快捷列設定（董事長指令）=====
+/* ===== 10-6-3 右側快捷列設定（董事長指令）＋10-6-6 第四欄預設力量藥水 =====
    右側 #itemBar 只顯示圖示+x數量（名稱在 title/aria-label）；下拉選單「物品→⚡ 快捷列設定」
-   四格可選 回復藥水（合計）/解毒水晶/轉移水晶/狂暴力量藥劑/S級雜燴兔肉/（不顯示），
-   選到別格已有物品互換不重複；偏好獨立 localStorage key sao_item_bar_1063（不寫存檔本體）。
-   手機直立依格位只露前2格（css/fixes.css 10-6-3 權威層 nth-child）；鍵盤1~4固定物品不改派。 */
-var ITEM_BAR_KEY_1063 = "sao_item_bar_1063";
-var ITEM_BAR_DEFAULT_1063 = ["potion", "antidote", "crystal", "meat"];
+   四格可選 回復藥水（合計）/解毒水晶/轉移水晶/狂暴力量藥劑（董事長稱力量藥水，ID POTION_ATK_BUFF）/S級雜燴兔肉/（不顯示），
+   選到別格已有物品互換不重複。10-6-6 預設改藥水/解毒/轉移水晶/狂暴力量藥劑，偏好改新 key
+   sao_item_bar_1066 一次性重置（舊 sao_item_bar_1063 不讀不刪、回退舊版保留），之後自訂寫新 key
+   重整保留、不每次重置；不寫存檔本體。手機直立只露前2格、桌面4格；鍵盤1~4維持固定物品
+   （1藥水/2解毒/3轉移水晶/4兔肉）不隨快捷列改派（守鍵位不改，面板文案明示）。 */
+var ITEM_BAR_KEY_1063 = "sao_item_bar_1066";
+var ITEM_BAR_DEFAULT_1063 = ["potion", "antidote", "crystal", "power"];
 var ITEM_BAR_DEFS_1063 = {
   potion: { name: "回復藥水（合計）", icon: "./assets/items/icon_potion_hp.webp", cntId: "cntPotion" },
   antidote: { name: "解毒水晶", icon: "./assets/items/icon_crystal_anti.webp", cntId: "cntAntidote" },
@@ -791,7 +836,7 @@ function resetItemBar1063() { itemBarSlots1063 = ITEM_BAR_DEFAULT_1063.slice(); 
 function openShortcut1063() {
   const opts = ["potion", "antidote", "crystal", "power", "meat", "none"];
   let h = '<div class="shortcut1063"><h2>⚡ 快捷列設定</h2>'
-    + '<p>右側快捷列只顯示圖示＋數量，名稱在此設定。四格對應右側由上到下；手機直立顯示前2格、桌面顯示4格。選到已在別格的物品會與該格互換；選（不顯示）該格隱藏。桌面鍵盤 1~4 維持固定物品（1 藥水／2 解毒／3 轉移水晶／4 兔肉），不隨此設定改派。</p>';
+    + '<p>右側快捷列只顯示圖示＋數量，名稱在此設定。四格對應右側由上到下；手機直立顯示前2格、桌面顯示4格。預設為藥水／解毒／轉移水晶／狂暴力量藥劑。選到已在別格的物品會與該格互換；選（不顯示）該格隱藏。桌面鍵盤 1~4 維持固定物品（1 藥水／2 解毒／3 轉移水晶／4 兔肉），不隨此設定改派。</p>';
   for (let i = 0; i < 4; i++) {
     h += '<div class="shortcutRow1063"><label for="shortcutSel1063_' + i + '">第' + (i + 1) + '格</label>'
       + '<select id="shortcutSel1063_' + i + '" data-shortcut-slot="' + i + '" aria-label="快捷列第' + (i + 1) + '格">'
@@ -2259,7 +2304,7 @@ function drawMiniMap(force) {
   if (S.player.scene === "TOWN" && S.player.floor === 1) { /* 10-6-5：起始之鎮圓形放射小地圖 */
     g.save();
     const R1065 = RADIAL_TOWN_1065, ccx = ox + R1065.cx * sc, ccy = oy + R1065.cy * sc;
-    g.beginPath(); g.rect(0, 0, SZ, SZ); g.arc(ccx, ccy, 13.4 * sc, 0, 7, true);
+    g.beginPath(); g.rect(0, 0, SZ, SZ); g.arc(ccx, ccy, 26.8 * sc, 0, 7, true); /* 10-6-6 圓形輪廓 x2 世界單位 */
     g.fillStyle = "rgba(4,6,10,.88)"; g.fill("evenodd");
     g.strokeStyle = "#c9b18a"; g.lineWidth = Math.max(2, sc * 0.55); g.lineCap = "round";
     for (const r of R1065.roads) { g.beginPath(); g.moveTo(ox + r[0] * sc, oy + r[1] * sc); g.lineTo(ox + r[2] * sc, oy + r[3] * sc); g.stroke(); }
@@ -2268,10 +2313,10 @@ function drawMiniMap(force) {
     g.fillStyle = "#d8c49a";
     for (const ba of R1065.bridgeAng) { g.beginPath(); g.arc(ccx + Math.cos(ba) * R1065.ringR * sc, ccy + Math.sin(ba) * R1065.ringR * sc, Math.max(2.5, sc * 0.5), 0, 7); g.fill(); }
     g.strokeStyle = "rgba(230,238,248,.85)"; g.lineWidth = 2;
-    g.beginPath(); g.arc(ccx, ccy, 3.8 * sc, 0, 7); g.stroke();
-    g.beginPath(); g.arc(ccx, ccy, 13.4 * sc, 0, 7); g.stroke();
-    g.fillStyle = "#2c3038"; g.beginPath(); g.arc(ox + 14 * sc, oy + 2 * sc, Math.max(4, sc * 0.9), 0, 7); g.fill();
-    g.strokeStyle = "#ffd76a"; g.lineWidth = 1.6; g.beginPath(); g.arc(ox + 14 * sc, oy + 2 * sc, Math.max(4, sc * 0.9), 0, 7); g.stroke();
+    g.beginPath(); g.arc(ccx, ccy, 7.6 * sc, 0, 7); g.stroke();
+    g.beginPath(); g.arc(ccx, ccy, 26.8 * sc, 0, 7); g.stroke();
+    g.fillStyle = "#2c3038"; g.beginPath(); g.arc(ox + 28 * sc, oy + 4 * sc, Math.max(4, sc * 0.9), 0, 7); g.fill();
+    g.strokeStyle = "#ffd76a"; g.lineWidth = 1.6; g.beginPath(); g.arc(ox + 28 * sc, oy + 4 * sc, Math.max(4, sc * 0.9), 0, 7); g.stroke();
     g.restore();
   }
   if (S.player.scene === "FIELD" && S.player.floor !== 4) { /* 10-6-5：野外不規則輪廓＋蜿蜒河道/石橋/土路小地圖 */
@@ -2295,14 +2340,14 @@ function drawMiniMap(force) {
     g.lineWidth = Math.max(4, sc * 1.9);
     g.lineCap = "round";
     g.beginPath();
-    for (let _rx = 0;_rx <= 28; _rx += 1) {
-      const _px = ox + _rx * sc, _py = oy + townRiverCenterY1041(_rx) * sc;
+    for (let _rx = 0;_rx <= S.map.w; _rx += 1) {
+      const _px = ox + _rx * sc, _py = oy + townRiverCenterY1041(_rx, S.player.floor) * sc;
       if (_rx === 0) g.moveTo(_px, _py); else g.lineTo(_px, _py);
     }
     g.stroke();
     g.fillStyle = "#d8c49a";
-    for (const _b of TOWN_RIVER_1041.bridges)
-      g.fillRect(ox + (_b.x - _b.half) * sc, oy + (townRiverCenterY1041(_b.x) - 2.2) * sc, _b.half * 2 * sc, 4.4 * sc);
+    for (const _b of townRiverBridges1066(S.player.floor))
+      g.fillRect(ox + (_b.x - _b.half) * sc, oy + (townRiverCenterY1041(_b.x, S.player.floor) - 2.2 * townScale1066(S.player.floor)) * sc, _b.half * 2 * sc, 4.4 * townScale1066(S.player.floor) * sc);
     g.fillStyle = "#e07f3a";
     for (const _d of S.map.decor || [])
       if (_d.kind === "krumlovHouse") { g.beginPath(); g.arc(ox + _d.x * sc, oy + _d.y * sc, 3, 0, 7); g.fill(); }
@@ -3296,7 +3341,7 @@ function vnSpeaker105(line) {
 }
 function vnBustRetryUrl1054(src, stage) {
   /* 10-5-4 cache-bust 重試 URL：繞過 GitHub Pages/瀏覽器快取的舊 404 與混版快取 */
-  return String(src || "").split("?")[0] + "?v=10-6-5&r=" + stage;
+  return String(src || "").split("?")[0] + "?v=10-6-6&r=" + stage;
 }
 function vnImgFallback105(img) {
   /* 10-5-4 GitHub Pages bust 空白根治。舊版 bust 失敗時 inline onerror 與

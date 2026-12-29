@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-4）
 // engine_core.js — 引擎核心（根目錄）：共享狀態 S、等距投影、碰撞、Y-Sorting 渲染、Web Audio、存檔 CRC32（由 10-5-3 託管單檔 bundle engine_core 區段拆出，數值不改）。
 
-import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065 } from './data/index.js?v=10-6-5';
-import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-5';
-import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-5';
+import { ACH_DEFS_103, ASSET_CONFIG, CAPE_COLORS, CHARACTER_ROSTER, CHAR_STYLE, migratePartnerIds1055, CONFIG, FLOOR_THEMES, ITEM_CONFIG, SCENE_CONFIG, TOWN_RIVER_1041, VERSION_INFO, VFX_CONFIG, WEAPON_TYPE_OF, achCheck, achEnsure, biomeForFloor1045, biomeGroup1045, rgba1045, shade1045, townBridgeAt1041, townRiverAt1041, townRiverCenterY1041, townConfig1066, townScale1066, townRiverBridges1066, townThemeForFloor, RADIAL_TOWN_1065, townRingBridgeAt1065, townRingCanalAt1065, townRadialRoadAt1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, fieldRiverBridgeAt1065, fieldRiverAt1065, fieldShapeBlocked1065, fieldPathAt1065 } from './data/index.js?v=10-6-6';
+import { ensureSideState, getComputedStats, maxHp, newPlayer, partnerMaxHp, syncCharState, weaponGlowColor, weaponType, weaponUpgradeLv } from './gameplay_core.js?v=10-6-6';
+import { drawMiniMap, initKbdFab1045, logMsg, rarityOf, syncKbdFab1045 } from './ui_core.js?v=10-6-6';
 
 var S = { saoMenuOpen: false, onboardingActive: true, introWarnOpen: false, audioCtx: null, vfxFx: [], switchFlashT: 0, groundDrops: [], partner: null, W: 0, H: 0, player: null, monsters: [], floaters: [], banner: "", bannerT: 0, bannerColor: null, shake: 0, paused: false, time: 0, hitstopT: 0, lastSave: 0, _staleTab: false, _tabId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), _knownSaveAt: {}, _conflictNotedAt: 0, _lastBannerLogged: "", _npcLogAt: {}, map: { w: 20, h: 20, walls: null, pillars: [], props: [], decor: [], traps: [], chest: null, bossDoor: null, seed: 0 }, fogSeen: new Set, lastFogCell: "", lastLabEntrance: null, fieldGuideT: 0, cam: { x: 0, y: 0 }, last: performance.now(), fps: 60, sprintTrail: [], joyId: null, isChatExpanded: false, /* 10-3-7 對話窗預設收合為💬鈕 */ _lastMiniDraw: 0, gmUnlocked: false, godMode: false, showSpriteBaseline: false, chatInputOpen: false, guideActive: false, guideStep: 0, guidePhase: "opening", guideTargetKind: null, camFocus: null, sakuraRainT: 0, weatherParticles: [], iceVel: { x: 0, y: 0 } };
 function drawSkillVfx() {
@@ -103,7 +103,7 @@ function walkable(x, y) {
     return false;
   if (isWaterCell(x, y))
     return false;
-  if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y)) /* 10-4-1：河道不可穿越（橋面除外） */
+  if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y, S.player.floor)) /* 10-4-1：河道不可穿越（橋面除外） */
     return false;
   if (S.player && S.player.scene === "TOWN" && S.player.floor === 1 && townRingCanalAt1065(x, y)) /* 10-6-5：環形水道不可涉水，僅橋可跨 */
     return false;
@@ -904,7 +904,7 @@ function load(manual) {
 function isWall(x, y) {
   if (isWaterCell(x, y))
     return true;
-  if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y)) /* 10-4-1：河道擋移動（橋面除外） */
+  if (S.player && S.player.scene === "TOWN" && townRiverAt1041(x, y, S.player.floor)) /* 10-4-1：河道擋移動（橋面除外） */
     return true;
   if (S.player && S.player.scene === "TOWN" && S.player.floor === 1 && townRingCanalAt1065(x, y)) /* 10-6-5：環形水道擋移動（橋面除外） */
     return true;
@@ -1102,7 +1102,7 @@ var SpriteAssets = {
         /* 10-5-4 預載失敗 cache-bust 重試一次（Pages 快取舊 404/混版），再失敗才標 error */
         if (!img.getAttribute("data-retry1054")) {
           img.setAttribute("data-retry1054", "1");
-          img.src = String(cfg.src).split("?")[0] + "?v=10-6-5&r=1";
+          img.src = String(cfg.src).split("?")[0] + "?v=10-6-6&r=1";
           return;
         }
         settled = true;
@@ -2330,22 +2330,22 @@ function hash2(x, y) {
 function sceneZoneAt(x, y) {
   const sc = S.player.scene, cx = x + 0.5, cy = y + 0.5, alt = (x + y) % 2 === 0, th = floorTheme(), f = S.player.floor;
   if (sc === "TOWN") {
-    const T = SCENE_CONFIG.town, th2 = townThemeForFloor(f);
-    if (townBridgeAt1041(cx, cy))
+    const T = townConfig1066(f), th2 = townThemeForFloor(f); /* 10-6-6 F1 x2 */
+    if (townBridgeAt1041(cx, cy, f))
       return { zone: "townBridge1041", color: alt ? th2.bridgeStone : th2.bridgeStoneAlt };
-    if (townRiverAt1041(cx, cy))
+    if (townRiverAt1041(cx, cy, f))
       return { zone: "townRiver1041", color: alt ? th2.river[1] : th2.river[2] };
     if (f === 1 && townRingCanalAt1065(cx, cy)) /* 10-6-5 環形水道 */
       return { zone: "townRingCanal1065", color: alt ? th2.river[1] : th2.river[2] };
     if (f === 1 && townRingBridgeAt1065(cx, cy))
       return { zone: "townRingBridge1065", color: alt ? th2.bridgeStone : th2.bridgeStoneAlt };
-    if (f === 1 && Math.hypot(cx - RADIAL_TOWN_1065.cx, cy - RADIAL_TOWN_1065.cy) <= 3.8)
+    if (f === 1 && Math.hypot(cx - RADIAL_TOWN_1065.cx, cy - RADIAL_TOWN_1065.cy) <= 7.6) /* 10-6-6 廣場半徑 x2 */
       return { zone: "radialPlaza1065", color: alt ? "#d8dce6" : "#c2c9d8" };
     if (f === 1 && townRadialRoadAt1065(cx, cy))
       return { zone: "radialRoad1065", color: alt ? th2.road : th2.roadAlt };
     if (Math.hypot(cx - T.plaza.cx, cy - T.plaza.cy) <= T.plaza.r)
       return { zone: "plaza", color: alt ? th2.plaza[0] : th2.plaza[1] };
-    if (Math.abs(cx - 16) <= 1.2 || Math.abs(cy - 13) <= 1.2)
+    if (Math.abs(cx - T.plaza.cx) <= 1.2 * townScale1066(f) || Math.abs(cy - 13 * townScale1066(f)) <= 1.2 * townScale1066(f))
       return { zone: "road", color: alt ? th2.road : th2.roadAlt };
     if (cy <= T.shopStreet.maxY)
       return { zone: "shopStreet", color: alt ? th2.shop : th2.shopAlt };
@@ -2625,9 +2625,10 @@ function occlusionAlpha1041(d) {
 /* 10-4-1：河道水面（平滑蜿蜒帶＋河岸＋波光）與雙橋橋面/欄杆，畫在地板之上、物件之下 */
 function drawTownRiver1041() {
   const tNow = S.time, th2 = townThemeForFloor(S.player.floor), grp1045 = biomeGroup1045(S.player.floor);
+  const _k1066 = townScale1066(S.player.floor), _mw1066 = S.map.w; /* 10-6-6 F1 河道 x2 */
   const edge = (off) => {
     const pts = [];
-    for (let x = -0.5;x <= 28.5; x += 0.5) pts.push(scr(x, townRiverCenterY1041(x) + off));
+    for (let x = -0.5 * _k1066;x <= _mw1066 + 0.5 * _k1066; x += 0.5 * _k1066) pts.push(scr(x, townRiverCenterY1041(x, S.player.floor) + off));
     return pts;
   };
   const strokePts = (pts, color, w) => {
@@ -2637,30 +2638,30 @@ function drawTownRiver1041() {
     ctx.stroke();
   };
   ctx.save();
-  strokePts(edge(-TOWN_RIVER_1041.halfWidth - 0.16), th2.bank, 7);
-  strokePts(edge(TOWN_RIVER_1041.halfWidth + 0.16), th2.bankAlt, 7);
-  const north = edge(-TOWN_RIVER_1041.halfWidth), south = edge(TOWN_RIVER_1041.halfWidth).reverse();
-  const grad = ctx.createLinearGradient(0, scr(14, 7).y, 0, scr(14, 12.5).y);
+  strokePts(edge(-(TOWN_RIVER_1041.halfWidth + 0.16) * _k1066), th2.bank, 7 * _k1066);
+  strokePts(edge((TOWN_RIVER_1041.halfWidth + 0.16) * _k1066), th2.bankAlt, 7 * _k1066);
+  const north = edge(-TOWN_RIVER_1041.halfWidth * _k1066), south = edge(TOWN_RIVER_1041.halfWidth * _k1066).reverse();
+  const grad = ctx.createLinearGradient(0, scr(14 * _k1066, 7 * _k1066).y, 0, scr(14 * _k1066, 12.5 * _k1066).y);
   grad.addColorStop(0, th2.river[0]); grad.addColorStop(0.55, th2.river[1]); grad.addColorStop(1, th2.river[2]);
   ctx.fillStyle = grad;
   ctx.beginPath();
   north.concat(south).forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
   ctx.closePath(); ctx.fill();
-  const inN = edge(-0.42), inS = edge(0.42).reverse();
+  const inN = edge(-0.42 * _k1066), inS = edge(0.42 * _k1066).reverse();
   ctx.fillStyle = rgba1045(th2.river[0], 0.30);
   ctx.beginPath();
   inN.concat(inS).forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = rgba1045(th2.sparkle, 0.55); ctx.lineWidth = 2; ctx.lineCap = "round";
   for (let i = 0;i < 34; i++) {
-    const x = (i * 1.73 + tNow * 0.55) % 28.5 - 0.25;
-    const y = townRiverCenterY1041(x) + Math.sin(i * 2.3) * 0.45;
-    const a = scr(x, y), b = scr(x + 0.55, y + 0.07);
+    const x = (i * 1.73 * _k1066 + tNow * 0.55 * _k1066) % (_mw1066 + 0.5 * _k1066) - 0.25 * _k1066;
+    const y = townRiverCenterY1041(x, S.player.floor) + Math.sin(i * 2.3) * 0.45 * _k1066;
+    const a = scr(x, y), b = scr(x + 0.55 * _k1066, y + 0.07 * _k1066);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
-  for (const br of TOWN_RIVER_1041.bridges) {
-    const cyC = townRiverCenterY1041(br.x), stone = br.kind === "stone" || grp1045 >= 1; /* 10-4-5：秋楓石拱橋/沼澤青苔石橋/霜雪白石橋，僅起始溪谷保留木橋 */
-    const corners = [[br.x - br.half, cyC - 2.35], [br.x + br.half, cyC - 2.35], [br.x + br.half, cyC + 2.35], [br.x - br.half, cyC + 2.35]].map((q) => scr(q[0], q[1]));
+  for (const br of townRiverBridges1066(S.player.floor)) { /* 10-6-6 橋位/橋寬 x2 */
+    const cyC = townRiverCenterY1041(br.x, S.player.floor), stone = br.kind === "stone" || grp1045 >= 1; /* 10-4-5：秋楓石拱橋/沼澤青苔石橋/霜雪白石橋，僅起始溪谷保留木橋 */
+    const corners = [[br.x - br.half, cyC - 2.35 * _k1066], [br.x + br.half, cyC - 2.35 * _k1066], [br.x + br.half, cyC + 2.35 * _k1066], [br.x - br.half, cyC + 2.35 * _k1066]].map((q) => scr(q[0], q[1]));
     ctx.fillStyle = "rgba(0,0,0,.30)";
     ctx.beginPath();
     corners.forEach((q, i) => i ? ctx.lineTo(q.x, q.y + 7) : ctx.moveTo(q.x, q.y + 7));
@@ -2671,21 +2672,21 @@ function drawTownRiver1041() {
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = stone ? th2.bridgeStoneAlt : th2.bridgeWoodAlt; ctx.lineWidth = 2; ctx.stroke();
     ctx.strokeStyle = stone ? "rgba(90,78,60,.55)" : "rgba(60,42,26,.6)"; ctx.lineWidth = 1.6;
-    for (let yy = cyC - 2.1;yy <= cyC + 2.11; yy += 0.52) {
+    for (let yy = cyC - 2.1 * _k1066;yy <= cyC + 2.11 * _k1066; yy += 0.52 * _k1066) {
       const a = scr(br.x - br.half, yy), b = scr(br.x + br.half, yy);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
     for (const side of [-1, 1]) {
       const rx = br.x + side * br.half;
-      const a = scr(rx, cyC - 2.35), b = scr(rx, cyC + 2.35);
+      const a = scr(rx, cyC - 2.35 * _k1066), b = scr(rx, cyC + 2.35 * _k1066);
       ctx.strokeStyle = stone ? th2.bridgeStoneAlt : th2.bridgeWoodAlt; ctx.lineWidth = 4; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(a.x, a.y - 17); ctx.lineTo(b.x, b.y - 17); ctx.stroke();
       ctx.lineWidth = 3;
-      for (let yy = cyC - 2.35;yy <= cyC + 2.36; yy += 0.78) {
+      for (let yy = cyC - 2.35 * _k1066;yy <= cyC + 2.36 * _k1066; yy += 0.78 * _k1066) {
         const q = scr(rx, yy);
         ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y - 17); ctx.stroke();
       }
-      for (const yy of [cyC - 2.35, cyC + 2.35]) {
+      for (const yy of [cyC - 2.35 * _k1066, cyC + 2.35 * _k1066]) {
         const q = scr(rx, yy);
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
@@ -2695,7 +2696,7 @@ function drawTownRiver1041() {
         ctx.restore();
       }
     }
-    const lc = scr(br.x, cyC + 2.75);
+    const lc = scr(br.x, cyC + 2.75 * _k1066);
     drawLabel(grp1045 >= 1 ? br.label.replace("木橋", "石橋") : br.label, lc.x, lc.y + 14, "#dff2ff", 12);
   }
   ctx.restore();
@@ -2710,9 +2711,9 @@ function drawRadialTown1065() {
   ctx.lineCap = "round";
   for (const r of R.roads) {
     const a = scr(r[0], r[1]), b = scr(r[2], r[3]);
-    ctx.strokeStyle = "rgba(90,78,60,.55)"; ctx.lineWidth = 34;
+    ctx.strokeStyle = "rgba(90,78,60,.55)"; ctx.lineWidth = 54; /* 10-6-6 大道寬跟 x2 尺度 */
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.strokeStyle = th2.road; ctx.lineWidth = 28;
+    ctx.strokeStyle = th2.road; ctx.lineWidth = 46;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     ctx.strokeStyle = "rgba(255,250,235,.5)"; ctx.lineWidth = 2; ctx.setLineDash([10, 12]);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
@@ -2720,34 +2721,34 @@ function drawRadialTown1065() {
   /* 環形水道（護城河）＋石岸 */
   const ringPts = (rr) => { const pts = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2; pts.push(scr(R.cx + Math.cos(a) * rr, R.cy + Math.sin(a) * rr)); } return pts; };
   const strokeRing = (rr, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ringPts(rr).forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.stroke(); };
-  strokeRing(R.ringR, th2.bank, 30);
-  strokeRing(R.ringR, th2.river[1], 22);
-  strokeRing(R.ringR, rgba1045(th2.river[0], 0.45), 10);
+  strokeRing(R.ringR, th2.bank, 48);
+  strokeRing(R.ringR, th2.river[1], 36);
+  strokeRing(R.ringR, rgba1045(th2.river[0], 0.45), 16);
   /* 環形水道橋面（五座） */
   for (const ba of R.bridgeAng) {
-    const a = scr(R.cx + Math.cos(ba) * (R.ringR - 1.1), R.cy + Math.sin(ba) * (R.ringR - 1.1));
-    const b = scr(R.cx + Math.cos(ba) * (R.ringR + 1.1), R.cy + Math.sin(ba) * (R.ringR + 1.1));
-    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 30;
+    const a = scr(R.cx + Math.cos(ba) * (R.ringR - 2.2), R.cy + Math.sin(ba) * (R.ringR - 2.2));
+    const b = scr(R.cx + Math.cos(ba) * (R.ringR + 2.2), R.cy + Math.sin(ba) * (R.ringR + 2.2));
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 48;
     ctx.beginPath(); ctx.moveTo(a.x, a.y + 5); ctx.lineTo(b.x, b.y + 5); ctx.stroke();
-    ctx.strokeStyle = th2.bridgeStone; ctx.lineWidth = 26;
+    ctx.strokeStyle = th2.bridgeStone; ctx.lineWidth = 42;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     ctx.strokeStyle = th2.bridgeStoneAlt; ctx.lineWidth = 2;
     for (let k = -2; k <= 2; k++) { const t = 0.5 + k * 0.16, px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t; ctx.beginPath(); ctx.moveTo(px - 11, py - 6); ctx.lineTo(px + 11, py + 6); ctx.stroke(); }
   }
   /* 中央廣場同心石紋＋噴泉（環繞傳送門） */
-  for (const rr of [3.8, 3.0, 2.2]) strokeRing(rr, "rgba(120,128,145,.55)", 3);
+  for (const rr of [7.6, 6.0, 4.4]) strokeRing(rr, /* 10-6-6 廣場 x2 */ "rgba(120,128,145,.55)", 3);
   const fc = scr(R.cx, R.cy);
   ctx.fillStyle = "rgba(70,150,200,.5)";
-  ctx.beginPath(); ctx.ellipse(fc.x, fc.y + 8, 62, 30, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(fc.x, fc.y + 12, 108, 52, 0, 0, 7); ctx.fill(); /* 10-6-6 噴泉跟 x2 */
   ctx.strokeStyle = "#9aa4b4"; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.ellipse(fc.x, fc.y + 8, 62, 30, 0, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(fc.x, fc.y + 12, 108, 52, 0, 0, 7); ctx.stroke();
   ctx.strokeStyle = "rgba(190,230,255,.85)"; ctx.lineWidth = 2.5;
-  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + S.time * 0.4; ctx.beginPath(); ctx.moveTo(fc.x, fc.y - 26); ctx.quadraticCurveTo(fc.x + Math.cos(a) * 34, fc.y - 34, fc.x + Math.cos(a) * 54, fc.y + 8 + Math.sin(a) * 24); ctx.stroke(); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + S.time * 0.4; ctx.beginPath(); ctx.moveTo(fc.x, fc.y - 42); ctx.quadraticCurveTo(fc.x + Math.cos(a) * 58, fc.y - 52, fc.x + Math.cos(a) * 94, fc.y + 12 + Math.sin(a) * 42); ctx.stroke(); }
   /* 外圍城牆（南門缺口留出城大道） */
-  ctx.strokeStyle = "#6e7686"; ctx.lineWidth = 10;
+  ctx.strokeStyle = "#6e7686"; ctx.lineWidth = 14;
   const wallSeg = (x1, y1, x2, y2) => { const a = scr(x1, y1), b = scr(x2, y2); ctx.beginPath(); ctx.moveTo(a.x, a.y - 14); ctx.lineTo(b.x, b.y - 14); ctx.stroke(); };
-  wallSeg(0.4, 0.4, 27.6, 0.4); wallSeg(0.4, 0.4, 0.4, 27.6); wallSeg(27.6, 0.4, 27.6, 27.6);
-  wallSeg(0.4, 27.6, 14.2, 27.6); wallSeg(17.8, 27.6, 27.6, 27.6);
+  wallSeg(0.8, 0.8, 55.2, 0.8); wallSeg(0.8, 0.8, 0.8, 55.2); wallSeg(55.2, 0.8, 55.2, 55.2); /* 10-6-6 城牆 x2 */
+  wallSeg(0.8, 55.2, 28.4, 55.2); wallSeg(35.6, 55.2, 55.2, 55.2);
   ctx.restore();
 }
 function drawFieldTerrain1065() {
@@ -2790,6 +2791,7 @@ function drawFieldTerrain1065() {
 function drawDecor(d) {
   const c = scr(d.x, d.y), { x: cx, y: cy } = c, t = S.time, th2 = townThemeForFloor(S.player && S.player.floor || 1), grp1045 = biomeGroup1045(S.player && S.player.floor || 1);
   ctx.save();
+  if (d.scale1066 && d.scale1066 !== 1) { ctx.translate(cx, cy); ctx.scale(d.scale1066, d.scale1066); ctx.translate(-cx, -cy); } /* 10-6-6 F1 建築跟 x2 地圖放大 */
   const _occ1041 = occlusionAlpha1041(d); /* 10-4-1：玩家在物件後方時半透明 */
   ctx.globalAlpha = _occ1041;
   if (d.kind === "cathedral1065" || d.kind === "clockTower1065" || d.kind === "colonnade1065" || d.kind === "cart1065" || d.kind === "barrel1065" || d.kind === "crate1065" || d.kind === "bench1065" || d.kind === "wallTower1065" || d.kind === "cliff1065" || d.kind === "pine1065" || d.kind === "signpost1065" || d.kind === "fence1065") {

@@ -1,9 +1,9 @@
 // 10-5-7（承接 10-5-6；原 10-5-3R）
 // gameplay_core.js — 玩法系統（根目錄）：移動/劍技/怪物領主 AI/Switch/任務/經濟/鍛造/GM（由 10-5-3 託管單檔 bundle gameplay_core 區段拆出，數值不改）。
 
-import { ARGO_QUEST_CONFIG, BALANCE_1026, BOSS_CONFIG, BOSS_DROPS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CONFIG, FLOOR_THEMES, ITEM_CONFIG, LANDMARK_LAYOUT, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MEDAL_CONFIG, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, POTION_TIERS_1023, RABBIT_CFG, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, SPEED_MULT, STORY_SCRIPTS, TOWN_RIVER_1041, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF, achBossHit, achEvent, beginBattle, biomeForFloor1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, downgradeGuaranteedItem, endBattle, equipmentDropChance, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, noteBattleAggro, questRewardCol, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townRiverCenterY1041, townSolidRadius1041, fieldRiverAt1065, fieldShapeBlocked1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, townThemeForFloor, uniqueGuaranteedItem } from './data/index.js?v=10-6-5';
-import { S, SoundSynth, TileAssets, angDiff, clamp, dist, fogActive, hasLOS, hash2, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, trapPhaseAt, walkable } from './engine_core.js?v=10-6-5';
-import { closePanel, ensureSprintButton, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openShop, openSquad, openStoryModal, rarityOf, requestFloor, showLocationWatermark, showPanel, startKayabaGuide, sylviWink105, syncSaoMenuLocks, updatePatch6UI, showBossClear1064 } from './ui_core.js?v=10-6-5';
+import { ARGO_QUEST_CONFIG, BALANCE_1026, BOSS_CONFIG, BOSS_DROPS, CHARACTER_ROSTER, CHARACTER_STORIES, CHARACTER_STORY_LINES, CONFIG, FLOOR_THEMES, ITEM_CONFIG, LANDMARK_LAYOUT, LOOT_TABLES, MAIN_QUESTS, MAX_MOVE_SPEED, MEDAL_CONFIG, MIN_RECOVERY_TIME, MONSTER_CONFIG, NPC_CONFIG, POTION_TIERS_1023, RABBIT_CFG, RARITY_TIERS, SCENE_CONFIG, SHOP_CONFIG, SIDE_QUESTS, SIGNATURE_GEAR, SPEED_MULT, STORY_SCRIPTS, TOWN_RIVER_1041, townConfig1066, townScale1066, townRiverBridges1066, TUTORIAL_Q0, UPGRADE_CONFIG, VFX_CONFIG, VFX_SKILL_OF, VFX_ULT_OF, WEAPON_TYPES, WEAPON_TYPE_OF, achBossHit, achEvent, beginBattle, biomeForFloor1045, bossExtraGuaranteeCount, bossGuaranteeDowngrades, bossLastAttackItemFor, capGuaranteedRarityItem, downgradeGuaranteedItem, endBattle, equipmentDropChance, forgeMatDropsForFloor, forgeTierFor, getUpgradeLv, grantQuestRewardItem, noteBattleAggro, questRewardCol, questStateOf, rarityOfItem, rarityWeightsFor, rollEquipmentDrop, salvageYieldFor, salvageYieldText, scaledCol, sellPriceFor, setUpgradeLv, townRiverCenterY1041, townSolidRadius1041, fieldRiverAt1065, fieldShapeBlocked1065, FIELD_SHAPE_1065, fieldRiverCenterX1065, townThemeForFloor, uniqueGuaranteedItem } from './data/index.js?v=10-6-6';
+import { S, SoundSynth, TileAssets, angDiff, clamp, dist, fogActive, hasLOS, hash2, joyVec, keys, line, mouseWorld, moveEntity, mulberry, save, screenToWorld, trapPhaseAt, walkable } from './engine_core.js?v=10-6-6';
+import { closePanel, ensureSprintButton, logMsg, npcLines, openEquipShop, openForge, openGate, openItemShop, openNpcHub, openShop, openSquad, openStoryModal, rarityOf, requestFloor, showLocationWatermark, showPanel, startKayabaGuide, sylviWink105, syncSaoMenuLocks, updatePatch6UI, showBossClear1064 } from './ui_core.js?v=10-6-6';
 
 function vfxForSkill(slot) {
   const wt = WEAPON_TYPE_OF[S.player.equip.WEAPON] || "SWORD";
@@ -457,10 +457,10 @@ function updatePartner(dt) {
     }
   } else if (d > 1.4) {
     const ox = S.partner.x, oy = S.partner.y;
-    const _bank1041 = (e) => Math.sign(e.y - townRiverCenterY1041(e.x));
-    if (S.player.scene === "TOWN" && _bank1041(S.partner) !== _bank1041(S.player) && Math.abs(S.partner.y - townRiverCenterY1041(S.partner.x)) > 0.4) { /* 10-4-1：搭檔跨岸先走橋面路點，不涉水不卡岸 */
-      const _b1041 = TOWN_RIVER_1041.bridges.slice().sort((a, b) => Math.abs(a.x - S.partner.x) + Math.abs(a.x - S.player.x) - (Math.abs(b.x - S.partner.x) + Math.abs(b.x - S.player.x)))[0];
-      const _a1041 = Math.atan2(townRiverCenterY1041(_b1041.x) - S.partner.y, _b1041.x - S.partner.x);
+    const _bank1041 = (e) => Math.sign(e.y - townRiverCenterY1041(e.x, S.player.floor)); /* 10-6-6 F1 河道 x2 */
+    if (S.player.scene === "TOWN" && _bank1041(S.partner) !== _bank1041(S.player) && Math.abs(S.partner.y - townRiverCenterY1041(S.partner.x, S.player.floor)) > 0.4 * townScale1066(S.player.floor)) { /* 10-4-1：搭檔跨岸先走橋面路點，不涉水不卡岸 */
+      const _b1041 = townRiverBridges1066(S.player.floor).slice().sort((a, b) => Math.abs(a.x - S.partner.x) + Math.abs(a.x - S.player.x) - (Math.abs(b.x - S.partner.x) + Math.abs(b.x - S.player.x)))[0];
+      const _a1041 = Math.atan2(townRiverCenterY1041(_b1041.x, S.player.floor) - S.partner.y, _b1041.x - S.partner.x);
       S.partner.face = _a1041;
       moveEntity(S.partner, Math.cos(_a1041) * 5.1 * dt, Math.sin(_a1041) * 5.1 * dt);
     } else if (!partnerPathStep(dt)) {
@@ -1128,6 +1128,10 @@ function townDecor(floor) {
       { x: 26.4, y: 26.4, kind: "wallTower1065", label: "城牆塔樓" }
     );
   }
+  if (f === 1) { /* 10-6-6：F1 主城地圖 x2，全部街區元件座標 x2；繪製/碰撞依元件放大填補（角色本體不放大） */
+    const _ds1066 = { cathedral1065: 1.7, clockTower1065: 1.6, colonnade1065: 1.6, wallTower1065: 1.6, krumlovHouse: 1.5, stall: 1.5, furnace: 1.5, castleKeep1047: 1.5, castleTower1047: 1.5, arch1041: 1.6 };
+    for (const d of out) { d.x *= 2; d.y *= 2; d.scale1066 = _ds1066[d.kind] || 1.35; }
+  }
   return out;
 }
 function fieldDecor(floor) {
@@ -1273,7 +1277,7 @@ function updateTraps(dt) {
 function landmarkForFloor(floor, scene) {
   const f = +floor || 1;
   if (scene === "TOWN") {
-    const P = SCENE_CONFIG.town.portal;
+    const P = townConfig1066(f).portal; /* 10-6-6 F1 傳送門 (32,35) */
     return { floor: f, assetFloor: 1, scene, x: P.x, y: P.y, width: 160, scale: 1, collisionR: 0.8, name: "第 " + f + " 層城鎮中央轉移門", geometryKind: "portal", kind: "portal", label: "第 " + f + " 層中央傳送門（E）", color: "#00E5FF" };
   }
   const cfg = LANDMARK_LAYOUT[f];
@@ -1299,12 +1303,12 @@ function enterScene(scene, floor, opts) {
     if (!S.player.equip.WEAPON)
       S.player.equip.WEAPON = "WPN_TRAINING_SWORD";
     S.player.poison = 0;
-    const T = SCENE_CONFIG.town;
-    S.map = { w: T.map.w, h: T.map.h, walls: null, pillars: [], decor: townDecor(S.player.floor), traps: [], landmarks: [landmarkForFloor(S.player.floor, "TOWN")], props: [landmarkForFloor(S.player.floor, "TOWN"), ...T.dummies.map((d) => ({ x: d.x, y: d.y, label: "訓練木樁", kind: "dummy", hp: Infinity, wobbleT: 0, hits: 0, totalDamage: 0 })), ...NPC_CONFIG.TOWN_NPCS.filter((n) => (!n.requiresBossClear || S.player.bossCleared && S.player.bossCleared[n.requiresBossClear]) && (n.kind !== "argo" || S.player.floor >= 2)).map((n) => ({ x: n.gridPos.x, y: n.gridPos.y, label: n.name + "（E）", kind: n.kind, color: n.indicatorColor, resident: n.kind === "argo" })), { x: T.exit.x, y: T.exit.y, label: "出城光柱 → 野外（E）", kind: "exit" }] };
+    const T = townConfig1066(S.player.floor); /* 10-6-6：F1 56x56、出生/傳送門/出口/木樁/劇情點 x2 */
+    S.map = { w: T.map.w, h: T.map.h, walls: null, pillars: [], decor: townDecor(S.player.floor), traps: [], landmarks: [landmarkForFloor(S.player.floor, "TOWN")], props: [landmarkForFloor(S.player.floor, "TOWN"), ...T.dummies.map((d) => ({ x: d.x, y: d.y, label: "訓練木樁", kind: "dummy", hp: Infinity, wobbleT: 0, hits: 0, totalDamage: 0 })), ...NPC_CONFIG.TOWN_NPCS.filter((n) => (!n.requiresBossClear || S.player.bossCleared && S.player.bossCleared[n.requiresBossClear]) && (n.kind !== "argo" || S.player.floor >= 2)).map((n) => ({ x: n.gridPos.x * townScale1066(S.player.floor), y: n.gridPos.y * townScale1066(S.player.floor), /* 10-6-6 NPC/商店位置 x2 */ label: n.name + "（E）", kind: n.kind, color: n.indicatorColor, resident: n.kind === "argo" })), { x: T.exit.x, y: T.exit.y, label: "出城光柱 → 野外（E）", kind: "exit" }] };
     /* 10-4-1：城鎮物件統一碰撞（建築/山牆屋/攤位/熔爐/路燈/拱門雙柱不可穿越，拱門中央可通行） */
-    S.map.townSolids1041 = [...(S.map.decor || []).filter((d) => townSolidRadius1041(d.kind) > 0).map((d) => ({ x: d.x, y: d.y, r: townSolidRadius1041(d.kind), kind: d.kind })), { x: 14.85, y: 12.35, r: 0.34, kind: "archPillar" }, { x: 16.75, y: 12.35, r: 0.34, kind: "archPillar" }];
+    S.map.townSolids1041 = [...(S.map.decor || []).filter((d) => townSolidRadius1041(d.kind) > 0).map((d) => ({ x: d.x, y: d.y, r: townSolidRadius1041(d.kind) * (d.scale1066 || 1), kind: d.kind })), { x: 14.85 * townScale1066(S.player.floor), y: 12.35 * townScale1066(S.player.floor), r: 0.34 * (S.player.floor === 1 ? 1.6 : 1), kind: "archPillar" }, { x: 16.75 * townScale1066(S.player.floor), y: 12.35 * townScale1066(S.player.floor), r: 0.34 * (S.player.floor === 1 ? 1.6 : 1), kind: "archPillar" }]; /* 10-6-6 碰撞實體跟新尺度 */
     if (S.player.floor === 1)
-      S.map.props.push({ x: 22.5, y: 13.8, label: "攻略組情報官・情報代理（E）" /* 10-4-2：同阿爾戈新分區 */, kind: "argo", color: "#FFD76A", resident: true, proxy: true });
+      S.map.props.push({ x: 45, y: 27.6, label: "攻略組情報官・情報代理（E）" /* 10-6-6 x2 */ /* 10-4-2：同阿爾戈新分區 */, kind: "argo", color: "#FFD76A", resident: true, proxy: true });
     if (S.player.floor === 8) /* 10-3-1 成就專攻修復：解鎖後仍駐守，駐守劇情不永久錯過 */
       S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "馴獸使少女（E）", kind: "questSilica", color: "#e88ab0", resident: true, charId: "SILICA_TAMER" });
     if ([1, 3, 5, 9, 10].includes(S.player.floor))
@@ -1318,19 +1322,19 @@ function enterScene(scene, floor, opts) {
     if (S.player.floor === 7)
       S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "紅髮太刀使（E）", kind: "questKlein", color: "#ff8a65" });
     if ([9, 10].includes(S.player.floor))
-      S.map.props.push({ x: T.storySpots.story.x + 3, y: T.storySpots.story.y - 2.8, label: "閃光細劍使（E）" /* 10-4-2：西側廣場分區 */, kind: "questRapier", color: "#FF4081" });
+      S.map.props.push({ x: T.storySpots.story.x + 3 * townScale1066(S.player.floor), y: T.storySpots.story.y - 2.8 * townScale1066(S.player.floor), label: "閃光細劍使（E）" /* 10-4-2：西側廣場分區 */, kind: "questRapier", color: "#FF4081" });
     if (S.player.floor === 10)
       S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y, label: "重裝巨斧使．艾基爾型（E）", kind: "questAxe6", color: "#e8c98a" });
     for (const _bs of CHARACTER_STORIES) {
       if (S.player.floor === _bs.floor && (S.player.bossCleared && S.player.bossCleared[_bs.floor]) && (S.player.unlockedChars || []).includes(_bs.charId))
-        S.map.props.push({ x: T.storySpots.story.x - 3.2, y: T.storySpots.story.y - 3.4, label: "\uD83D\uDC9E " /* 10-4-2：羈絆 NPC 西側分區，不擠右下 */ + _bs.name + "（E）", kind: "bond_" + _bs.charId, color: "#ff7ab8", bondCharId: _bs.charId });
+        S.map.props.push({ x: T.storySpots.story.x - 3.2 * townScale1066(S.player.floor), y: T.storySpots.story.y - 3.4 * townScale1066(S.player.floor), label: "\uD83D\uDC9E " /* 10-4-2：羈絆 NPC 西側分區，不擠右下 */ + _bs.name + "（E）", kind: "bond_" + _bs.charId, color: "#ff7ab8", bondCharId: _bs.charId });
     }
     { let _sqi = 0; /* 10-3-3：同層多支線 NPC 固定錯開座標（不貼地圖邊緣），其後再做全域避讓 */
       const _sqOff = [[-2.8, -2.2], [2.8, -2.6], [-3, 1.8], [0, -4.2]]; /* 10-4-2：支線 NPC 西/中分區錯開，右下不留標籤 */
       for (const _sq of SIDE_QUESTS) {
         if (S.player.floor === _sq.floor && sideQuestAvailable(_sq)) {
           const _o = _sqOff[Math.min(_sqi++, _sqOff.length - 1)];
-          S.map.props.push({ x: T.storySpots.story.x + _o[0], y: T.storySpots.story.y + _o[1], label: _sq.npcName + "（E）", kind: _sq.npcKind, color: "#7be495", sideQuestId: _sq.id });
+          S.map.props.push({ x: T.storySpots.story.x + _o[0] * townScale1066(S.player.floor), y: T.storySpots.story.y + _o[1] * townScale1066(S.player.floor), label: _sq.npcName + "（E）", kind: _sq.npcKind, color: "#7be495", sideQuestId: _sq.id });
         }
       } }
     if (S.player.floor === 17) /* 10-3-1 成就專攻修復：同上 */
@@ -1339,7 +1343,7 @@ function enterScene(scene, floor, opts) {
       const _q = currentQuest();
       const _tgt = _q && _q.floor === S.player.floor ? questTarget(_q) : null;
       if (_tgt && _tgt.scene === "TOWN" && !S.map.props.some((p) => p.kind === _tgt.kind))
-        S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y - 2.5, label: (_q.npcName || "任務NPC") + "（E）", kind: _tgt.kind, color: "#ffd76a", questEnsure: true });
+        S.map.props.push({ x: T.storySpots.story.x, y: T.storySpots.story.y - 2.5 * townScale1066(S.player.floor), label: (_q.npcName || "任務NPC") + "（E）", kind: _tgt.kind, color: "#ffd76a", questEnsure: true });
     }
     { /* 10-3-3 NPC 座標錯開回歸鎖定：支線/羈絆/駐守/劇情 NPC 與所有城鎮 prop 間距 >=1.15，
          重疊時以確定性偏移環避讓（功能 NPC/傳送門/木樁不移動）；解鎖後駐守 NPC 不消失（resident） */
@@ -1356,7 +1360,7 @@ function enterScene(scene, floor, opts) {
     }
     if (opts && opts.spawn === "plaza") {
       S.player.x = T.portal.x;
-      S.player.y = T.portal.y + 3.5;
+      S.player.y = T.portal.y + 3.5 * townScale1066(S.player.floor); /* 10-6-6 廣場落點 x2 */
     } else {
       S.player.x = T.spawn.x;
       S.player.y = T.spawn.y;
@@ -1626,7 +1630,8 @@ function maybeSpawnLost() {
     S.map.props.push({ x: lx, y: ly, label: "遺失光點：" + ITEM_CONFIG[S.player.lost.itemId].name, kind: "lost" });
   }
 }
-function buyItem(id, after) {
+function buyItem(id, after, qty1066) { /* 10-6-6：道具商店數量（消耗品 1~99；裝備單件 qty 恆 1） */
+  qty1066 = qty1066 == null ? 1 : qty1066;
   const it = ITEM_CONFIG[id];
   if (!it)
     return false;
@@ -1652,15 +1657,22 @@ function buyItem(id, after) {
     S.bannerT = 1.5;
     return false;
   }
-  if (S.player.col < it.price) {
+  if (!Number.isInteger(qty1066) || qty1066 < 1 || qty1066 > 99 || (it.slot && qty1066 !== 1)) {
+    S.bannerColor = null;
+    S.banner = "購買數量不合法";
+    S.bannerT = 1.5;
+    return false;
+  }
+  const _total1066 = it.price * qty1066;
+  if (S.player.col < _total1066) {
     S.bannerColor = null;
     S.banner = "柯爾不足";
     S.bannerT = 1.5;
     return false;
   }
   S._buyLockUntil = _now + 350;
-  S.player.col -= it.price;
-  achEvent("buy", { id: id, price: it.price });
+  S.player.col -= _total1066;
+  achEvent("buy", { id: id, price: _total1066, qty: qty1066 });
   if (it.slot) {
     const old = S.player.equip[it.slot];
     if (old)
@@ -1668,11 +1680,11 @@ function buyItem(id, after) {
     S.player.equip[it.slot] = id;
     S.player.hp = Math.min(S.player.hp, maxHp());
   } else
-    addItem(id, 1);
+    addItem(id, qty1066);
   S.bannerColor = null;
-  S.banner = "已購買 " + it.name + (it.slot ? "（已自動裝備，舊裝備回背包）" : "");
+  S.banner = "已購買 " + it.name + (qty1066 > 1 ? " x" + qty1066 : "") + (it.slot ? "（已自動裝備，舊裝備回背包）" : "");
   S.bannerT = 2.5;
-  logMsg("system", "購買 " + it.name + "，-" + it.price + " Col");
+  logMsg("system", "購買 " + it.name + (qty1066 > 1 ? " x" + qty1066 : "") + "，-" + _total1066 + " Col");
   tutorialOnBuy(id);
   save(true);
   (after || openShop)();
@@ -4109,7 +4121,7 @@ function questGuideTarget() {
 }
 function _autoObstacle(x, y, excludeKind) {
   for (const d of S.map.decor || []) {
-    const r = d.kind === "stall" || d.kind === "workshop" || d.kind === "building" || d.kind === "lakeHouse" || d.kind === "krumlovHouse" ? 1.15 : d.kind === "furnace" || d.kind === "goldPillar" ? 0.85 : 0;
+    const r = (d.kind === "stall" || d.kind === "workshop" || d.kind === "building" || d.kind === "lakeHouse" || d.kind === "krumlovHouse" ? 1.15 : d.kind === "furnace" || d.kind === "goldPillar" ? 0.85 : 0) * (d.scale1066 || 1); /* 10-6-6 */
     if (r && Math.hypot(x - d.x, y - d.y) < r)
       return true;
   }
